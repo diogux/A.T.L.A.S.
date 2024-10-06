@@ -1,8 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Reportar um Bug
-    url: https://github.com/detiuaveiro/ies-24-25-group-project-202/issues/new?template=bug_report.md
-    about: Use este template para relatar bugs.
-  - name: Solicitar Funcionalidade
-    url: https://github.com/detiuaveiro/ies-24-25-group-project-202/issues/new?template=feature_request.md
-    about: Use este template para sugerir novas funcionalidades.
