@@ -1,10 +1,22 @@
-### Relatório editável
-[Relatório](https://docs.google.com/document/d/16gGilBfZF1LuVboUdbeBa7DO-dOnClDUpKn6aKX49dU/edit)
+### Project Abstract - A.T.L.A.S
 
+Advanced Tracking Legendary Automated Spaceship, also known as ATLAS, serves as a real-time monitoring system for a spaceship. It gathers and displays essential spaceship metrics and provides clear data visualization, with an alert system for any anomalies.
+
+
+
+### Project Team - P2 Group 02
 
 | **Role**          | **Name**          | **University Number** | **GitHub Profile**                          |
 |-------------------|-------------------|-----------------------|---------------------------------------------|
 | Team Manager      | Raquel Vinagre    |         113736        |  [raquel](https://github.com/raquelvinagre)  |
-| Product Owner     | Henrique Oliveira |         654321        |  [hbmo](https://github.com/hbmo1) |
+| Product Owner     | Henrique Oliveira |         113585        |  [hbmo](https://github.com/hbmo1) |
 | Architect         | Mateus Rocha      |         122949        |  [mateus](https://github.com/matnrocha)  |
 | DevOps Master     | Diogo Fernandes   |         114137        |  [diogux](https://github.com/diogux)  |
+
+
+### Architecture Diagram 
+(insert image afterwards)
+
+
+### Bookmarks
+[Report](https://docs.google.com/document/d/16gGilBfZF1LuVboUdbeBa7DO-dOnClDUpKn6aKX49dU/edit)
