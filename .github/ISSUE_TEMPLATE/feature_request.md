@@ -1,23 +1,24 @@
 ---
 name: Feature request
-about: Sugira uma nova funcionalidade para o projeto
-title: "[FEATURE] - Descrição da funcionalidade"
+about: Suggest a new feature for the project
+title: "[FEATURE] - Feature description"
 labels: enhancement
 assignees: ''
 
 ---
 
-**Descrição da funcionalidade**
-Descreva a funcionalidade desejada em detalhes.
+**Feature description**  
+Describe the desired feature in detail.
 
-**Motivação**
-Explique o motivo pelo qual essa funcionalidade seria útil.
+**Motivation**  
+Explain why this feature would be useful.
 
-**Soluções possíveis**
-Liste possíveis soluções para a implementação da funcionalidade.
+**Possible solutions**  
+List potential solutions for implementing the feature.
 
-**Alternativas consideradas**
-Mencione outras abordagens ou soluções que você já considerou.
+**Considered alternatives**  
+Mention other approaches or solutions you have considered.
 
-**Informações adicionais**
-Inclua qualquer outra informação relevante.
+**Additional information**  
+Include any other relevant information.
+

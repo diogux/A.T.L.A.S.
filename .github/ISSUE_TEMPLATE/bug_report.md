@@ -1,29 +1,30 @@
 ---
 name: Bug report
 about: Report an issue to help us improve
-title: "[BUG] - Título descritivo"
+title: "[BUG] - Descriptive title"
 labels: bug
 assignees: ''
 
 ---
 
-**Descrição do problema**
-Explique o problema de maneira clara e objetiva.
+**Problem description**  
+Explain the issue clearly and objectively.
 
-**Passos para reproduzir**
-1. Vá para '...'
-2. Clique em '...'
-3. Veja o erro
+**Steps to reproduce**  
+1. Go to '...'
+2. Click on '...'
+3. See the error
 
-**Comportamento esperado**
-Descreva o comportamento que você esperava.
+**Expected behavior**  
+Describe the behavior you expected.
 
-**Screenshots ou logs**
-Se aplicável, adicione capturas de tela ou logs para ajudar a entender o problema.
+**Screenshots or logs**  
+If applicable, add screenshots or logs to help understand the issue.
 
-**Ambiente**
-- Sistema operacional: [ex. Windows, macOS, Linux]
-- Versão do software: [ex. 1.0.0]
+**Environment**  
+- Operating system: [e.g. Windows, macOS, Linux]  
+- Software version: [e.g. 1.0.0]
 
-**Informações adicionais**
-Adicione qualquer outra informação relevante aqui.
+**Additional information**  
+Add any other relevant information here.
+
