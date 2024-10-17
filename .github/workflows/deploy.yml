@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - develop
+      - feature/docs/add-docusaurus
 
 permissions:
   contents: write
