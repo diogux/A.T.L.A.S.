@@ -1,3 +1,12 @@
+---
+name: Minute
+about: Meeting minutes
+title: "[MINUTE] - #"
+labels: minute
+assignees: ''
+
+---
+
 # Minute [Meeting Number]
 **Date:** [dd/mm]  
 **Time:** [hh:mm]  
