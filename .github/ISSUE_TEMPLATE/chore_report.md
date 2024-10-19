@@ -1,6 +1,6 @@
 ---
 name: chore task
-about: Report an issue to help us improve
+about: Create a chore Task
 title: "[CHORE] - Descriptive title"
 labels: chore
 assignees: ''
