@@ -1,59 +1,34 @@
 package ies.grupo202.ATLAS_api.spaceship.entity;
 
+import ies.grupo202.ATLAS_api.astronaut.entity.Astronaut;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-import ies.grupo202.ATLAS_api.astronaut.entity.Astronaut;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
+@Table(name = "messages")
 public class Message {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // If the sender is null, the message is from the spaceship itself
     @ManyToOne
-    @JoinColumn(name = "astronaut_id", nullable = false)
+    @JoinColumn(name = "astronaut_id", nullable = true)
     private Astronaut sender;
 
+    @Column(nullable = false)
     private String message;
 
+    @Column(nullable = false)
     private LocalDateTime timestamp;
-
-    public Message() {
-    }
-
-    public Message(Astronaut sender, String message, LocalDateTime timestamp) {
-        this.sender = sender;
-        this.message = message;
-        this.timestamp = timestamp;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Astronaut getSender() {
-        return sender;
-    }
-
-    public void setSender(Astronaut sender) {
-        this.sender = sender;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public LocalDateTime getTimestamp() {
-        return timestamp;
-    }
-
-    public void setTimestamp(LocalDateTime timestamp) {
-        this.timestamp = timestamp;
-    }
 }

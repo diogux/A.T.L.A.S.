@@ -3,7 +3,17 @@ package ies.grupo202.ATLAS_api.spaceship.entity;
 import jakarta.persistence.*;
 import java.util.List;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
+@Table(name = "message_logs")
 public class MessageLog {
 
     @Id
@@ -14,45 +24,9 @@ public class MessageLog {
     @JoinColumn(name = "message_log_id")
     private List<Message> messages;
 
+    @Column(nullable = false)
     private Long periodicity;
 
     @ElementCollection
     private List<Long> responseTimeArray;
-
-    public MessageLog() {
-    }
-
-    public MessageLog(List<Message> messages, Long periodicity, List<Long> responseTimeArray) {
-        this.messages = messages;
-        this.periodicity = periodicity;
-        this.responseTimeArray = responseTimeArray;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public List<Message> getMessages() {
-        return messages;
-    }
-
-    public void setMessages(List<Message> messages) {
-        this.messages = messages;
-    }
-
-    public Long getPeriodicity() {
-        return periodicity;
-    }
-
-    public void setPeriodicity(Long periodicity) {
-        this.periodicity = periodicity;
-    }
-
-    public List<Long> getResponseTimeArray() {
-        return responseTimeArray;
-    }
-
-    public void setResponseTimeArray(List<Long> responseTimeArray) {
-        this.responseTimeArray = responseTimeArray;
-    }
 }
