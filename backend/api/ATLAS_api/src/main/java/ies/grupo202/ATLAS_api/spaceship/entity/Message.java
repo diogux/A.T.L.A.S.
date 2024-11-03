@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.spacecraft.entity;
+package ies.grupo202.ATLAS_api.spaceship.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
