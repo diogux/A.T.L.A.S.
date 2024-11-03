@@ -1,9 +1,5 @@
 package ies.grupo202.ATLAS_api.spaceship.entity;
 
-
-
-
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,7 +15,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Entity
 @Table(name = "spaceship_reports")
-
 public class SpaceshipReport {
 
     @Id
@@ -33,11 +28,9 @@ public class SpaceshipReport {
     @Column(nullable = false)
     private String type;
 
-
     @OneToMany // Do we need to cascade the effects?
     @JoinColumn(name = "spaceship_report_id")
     private List<SpaceshipSensorData> sensorData;
-
 
     @OneToMany // Do we need to cascade the effects?
     @JoinColumn(name = "report_id")

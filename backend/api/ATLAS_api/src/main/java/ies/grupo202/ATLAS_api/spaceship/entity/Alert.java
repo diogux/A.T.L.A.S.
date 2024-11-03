@@ -1,9 +1,7 @@
 package ies.grupo202.ATLAS_api.spaceship.entity;
 
 import ies.grupo202.ATLAS_api.spaceship.entity.Enums.Priority;
-
 import ies.grupo202.ATLAS_api.spaceship.entity.Enums.ShipSystem;
-
 
 
 import lombok.AllArgsConstructor;

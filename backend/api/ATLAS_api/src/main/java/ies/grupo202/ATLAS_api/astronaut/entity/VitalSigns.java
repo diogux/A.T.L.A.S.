@@ -1,9 +1,18 @@
 package ies.grupo202.ATLAS_api.astronaut.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "vital_signs")
 @Entity
 public class VitalSigns {
 
@@ -12,74 +21,21 @@ public class VitalSigns {
     private Long id;
 
     @OneToOne(mappedBy = "vitalSigns", fetch = FetchType.LAZY)
+    @JoinColumn(name = "astronaut_id")
     private Long astronautId;
 
+    @Column(nullable = false)
     private Double heartRate;
+
+    @Column(nullable = false)
     private Double bloodPressure;
+
+    @Column(nullable = false)
     private Double bodyTemperature;
+
+    @Column(nullable = false)
     private Double oxygenLevel;
+
+    @Column(nullable = false)
     private LocalDateTime lastUpdate;
-
-    public VitalSigns(Long astronautId, Double heartRate, Double bloodPressure, Double bodyTemperature,
-            Double oxygenLevel) {
-        this.astronautId = astronautId;
-        this.heartRate = heartRate;
-        this.bloodPressure = bloodPressure;
-        this.bodyTemperature = bodyTemperature;
-        this.oxygenLevel = oxygenLevel;
-        // Set the last update to the instant the object is created
-        this.lastUpdate = LocalDateTime.now();
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Long getAstronautId() {
-        return astronautId;
-    }
-
-    public void setAstronautId(Long astronautId) {
-        this.astronautId = astronautId;
-    }
-
-    public Double getHeartRate() {
-        return heartRate;
-    }
-
-    public void setHeartRate(Double heartRate) {
-        this.heartRate = heartRate;
-    }
-
-    public Double getBloodPressure() {
-        return bloodPressure;
-    }
-
-    public void setBloodPressure(Double bloodPressure) {
-        this.bloodPressure = bloodPressure;
-    }
-
-    public Double getBodyTemperature() {
-        return bodyTemperature;
-    }
-
-    public void setBodyTemperature(Double bodyTemperature) {
-        this.bodyTemperature = bodyTemperature;
-    }
-
-    public Double getOxygenLevel() {
-        return oxygenLevel;
-    }
-
-    public void setOxygenLevel(Double oxygenLevel) {
-        this.oxygenLevel = oxygenLevel;
-    }
-
-    public LocalDateTime getLastUpdate() {
-        return lastUpdate;
-    }
-
-    public void setLastUpdate(LocalDateTime lastUpdate) {
-        this.lastUpdate = lastUpdate;
-    }
 }

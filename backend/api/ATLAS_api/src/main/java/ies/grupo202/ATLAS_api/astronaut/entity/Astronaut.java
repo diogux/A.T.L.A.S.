@@ -1,8 +1,17 @@
 package ies.grupo202.ATLAS_api.astronaut.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "astronauts")
 public class Astronaut {
 
     @Id
@@ -17,38 +26,4 @@ public class Astronaut {
 
     @Enumerated(EnumType.STRING)
     private String role;
-
-    public Astronaut(String name, VitalSigns vitalSigns, String role) {
-        this.name = name;
-        this.vitalSigns = vitalSigns;
-        this.role = role;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public VitalSigns getVitalSigns() {
-        return vitalSigns;
-    }
-
-    public void setVitalSigns(VitalSigns vitalSigns) {
-        this.vitalSigns = vitalSigns;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
 }
