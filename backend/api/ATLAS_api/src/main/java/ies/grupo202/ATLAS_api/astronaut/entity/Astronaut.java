@@ -1,5 +1,7 @@
 package ies.grupo202.ATLAS_api.astronaut.entity;
 
+import ies.grupo202.ATLAS_api.astronaut.entity.Enums.Role;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -25,5 +27,5 @@ public class Astronaut {
     private VitalSigns vitalSigns;
 
     @Enumerated(EnumType.STRING)
-    private String role;
+    private Role role;
 }
