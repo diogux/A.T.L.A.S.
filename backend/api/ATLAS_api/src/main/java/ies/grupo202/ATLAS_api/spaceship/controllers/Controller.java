@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.spaceship;
+package ies.grupo202.ATLAS_api.spaceship.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
