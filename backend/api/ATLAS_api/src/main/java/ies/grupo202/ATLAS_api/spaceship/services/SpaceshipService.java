@@ -1,11 +1,11 @@
-package ies.grupo202.ATLAS_api.spaceship.Services;
+package ies.grupo202.ATLAS_api.spaceship.services;
 
-import ies.grupo202.ATLAS_api.spaceship.repository.SpaceshipRepository;
-import ies.grupo202.ATLAS_api.spaceship.repository.SpaceshipSensorDataRepository;
 import lombok.AllArgsConstructor;
 
-import ies.grupo202.ATLAS_api.spaceship.entity.Spaceship;
-import ies.grupo202.ATLAS_api.spaceship.entity.SpaceshipSensorData;
+import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
 
 import java.util.List;
 import java.util.Optional;

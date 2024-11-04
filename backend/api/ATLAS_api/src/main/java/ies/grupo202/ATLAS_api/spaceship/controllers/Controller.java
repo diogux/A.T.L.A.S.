@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.spaceship.controller;
+package ies.grupo202.ATLAS_api.spaceship.controllers;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ies.grupo202.ATLAS_api.spaceship.entity.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.services.SpaceshipService;
 import lombok.AllArgsConstructor;
-import ies.grupo202.ATLAS_api.spaceship.Services.SpaceshipService;
 
 import org.springframework.http.HttpStatus;
 
