@@ -7,6 +7,8 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,6 +22,7 @@ public class VitalSigns {
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY) // Not sure if lazy is correct
     @JoinColumn(name = "astronaut_id",referencedColumnName = "id" ,nullable = false)
+    @JsonBackReference
     private Astronaut astronaut;
 
     @Column(nullable = false)
