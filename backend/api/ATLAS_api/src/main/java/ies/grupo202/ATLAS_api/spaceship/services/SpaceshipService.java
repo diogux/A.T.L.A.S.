@@ -45,7 +45,6 @@ public class SpaceshipService {
         spaceshipRepository.deleteAll();
     }
 
-
     public List<SpaceshipSensorData> getAllSpaceshipSensorData() {
         return spaceshipSensorDataRepository.findAll();
     }
@@ -55,7 +54,9 @@ public class SpaceshipService {
         return spaceshipSensorData.get();
     }
 
-    public SpaceshipSensorData createSpaceshipSensorData(SpaceshipSensorData spaceshipSensorData) {
+    public SpaceshipSensorData createSpaceshipSensorData(Long spaceshipId, SpaceshipSensorData spaceshipSensorData) {
+        Spaceship spaceship = getSpaceshipById(spaceshipId);
+        spaceshipSensorData.setSpaceship(spaceship);
         return spaceshipSensorDataRepository.save(spaceshipSensorData);
     }
 
