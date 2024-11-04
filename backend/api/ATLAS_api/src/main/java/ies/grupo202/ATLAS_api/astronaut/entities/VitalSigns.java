@@ -18,7 +18,7 @@ public class VitalSigns {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; //is this necessary? can the foreign key be used instead?
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY) // Not sure if lazy is correct
+    @ManyToOne(optional = false, fetch = FetchType.EAGER) // Not sure if lazy is correct
     @JoinColumn(name = "astronaut_id",referencedColumnName = "id" ,nullable = false)
     private Astronaut astronaut;
 
