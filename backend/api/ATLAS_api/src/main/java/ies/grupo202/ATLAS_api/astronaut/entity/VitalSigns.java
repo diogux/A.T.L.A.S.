@@ -1,5 +1,4 @@
 package ies.grupo202.ATLAS_api.astronaut.entity;
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,12 +14,11 @@ import java.time.LocalDateTime;
 @Table(name = "vital_signs")
 @Entity
 public class VitalSigns {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long id; //is this necessary? can the foreign key be used instead?
 
-    @OneToOne(mappedBy = "vitalSigns", fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "vitalSigns", fetch = FetchType.EAGER)
     @JoinColumn(name = "astronaut_id")
     private Long astronautId;
 
