@@ -32,4 +32,8 @@ public class MessageService {
     public void deleteMessage(Long id) {
         messageRepository.deleteById(id);
     }
+
+    public List<Message> getMessagesContaining(String substring) {
+        return messageRepository.findByMessageContaining(substring);
+    }
 }
