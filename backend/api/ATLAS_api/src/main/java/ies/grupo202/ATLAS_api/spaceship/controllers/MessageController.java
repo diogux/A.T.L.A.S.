@@ -105,7 +105,7 @@ public class MessageController {
     }
 
     @Operation(summary = "Delete a message log by id")
-    @ApiResponse(responseCode = "204", description = "Message log deleted")
+    @ApiResponse(responseCode = "200", description = "Message log deleted")
     @ApiResponse(responseCode = "404", description = "Message log not found")
     @DeleteMapping("/log/{id}")
     public ResponseEntity<Void> deleteMessageLog(@PathVariable Long id) {
