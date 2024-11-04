@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.astronaut.controller;
+package ies.grupo202.ATLAS_api.astronaut.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 
-import ies.grupo202.ATLAS_api.astronaut.entity.Astronaut;
-import ies.grupo202.ATLAS_api.astronaut.entity.VitalSigns;
-import ies.grupo202.ATLAS_api.astronaut.service.AstronautService;
+import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
+import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
+import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
 import java.util.List;
 
 @RestController

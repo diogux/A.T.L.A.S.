@@ -1,6 +1,6 @@
-package ies.grupo202.ATLAS_api.spaceship.entity;
+package ies.grupo202.ATLAS_api.spaceship.entities;
 
-import ies.grupo202.ATLAS_api.astronaut.entity.Astronaut;
+import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 

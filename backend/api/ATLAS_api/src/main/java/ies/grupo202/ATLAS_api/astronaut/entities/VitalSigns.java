@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.astronaut.entity;
+package ies.grupo202.ATLAS_api.astronaut.entities;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

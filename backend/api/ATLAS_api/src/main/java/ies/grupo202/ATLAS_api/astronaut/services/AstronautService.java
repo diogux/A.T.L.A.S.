@@ -1,13 +1,13 @@
-package ies.grupo202.ATLAS_api.astronaut.service;
+package ies.grupo202.ATLAS_api.astronaut.services;
 
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import ies.grupo202.ATLAS_api.astronaut.entity.Astronaut;
-import ies.grupo202.ATLAS_api.astronaut.entity.VitalSigns;
-import ies.grupo202.ATLAS_api.astronaut.repository.AstronautRepository;
+import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
+import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
+import ies.grupo202.ATLAS_api.astronaut.repositories.AstronautRepository;
 
 @Service
 public class AstronautService {

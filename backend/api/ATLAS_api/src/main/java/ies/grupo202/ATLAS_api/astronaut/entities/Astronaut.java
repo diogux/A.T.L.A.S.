@@ -1,6 +1,6 @@
-package ies.grupo202.ATLAS_api.astronaut.entity;
+package ies.grupo202.ATLAS_api.astronaut.entities;
 
-import ies.grupo202.ATLAS_api.astronaut.entity.Enums.Role;
+import ies.grupo202.ATLAS_api.astronaut.entities.Enums.Role;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

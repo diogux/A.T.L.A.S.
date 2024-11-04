@@ -1,9 +1,9 @@
-package ies.grupo202.ATLAS_api.spaceship.controller;
+package ies.grupo202.ATLAS_api.spaceship.controllers;
 
-import ies.grupo202.ATLAS_api.spaceship.entity.Message;
-import ies.grupo202.ATLAS_api.spaceship.entity.MessageLog;
-import ies.grupo202.ATLAS_api.spaceship.service.MessageLogService;
-import ies.grupo202.ATLAS_api.spaceship.service.MessageService;
+import ies.grupo202.ATLAS_api.spaceship.entities.Message;
+import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
+import ies.grupo202.ATLAS_api.spaceship.services.MessageLogService;
+import ies.grupo202.ATLAS_api.spaceship.services.MessageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

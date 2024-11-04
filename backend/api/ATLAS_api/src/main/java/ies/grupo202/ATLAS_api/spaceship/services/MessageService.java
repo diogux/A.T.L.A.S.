@@ -1,7 +1,7 @@
-package ies.grupo202.ATLAS_api.spaceship.service;
+package ies.grupo202.ATLAS_api.spaceship.services;
 
-import ies.grupo202.ATLAS_api.spaceship.entity.Message;
-import ies.grupo202.ATLAS_api.spaceship.repository.MessageRepository;
+import ies.grupo202.ATLAS_api.spaceship.entities.Message;
+import ies.grupo202.ATLAS_api.spaceship.repositories.MessageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

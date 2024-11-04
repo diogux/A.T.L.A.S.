@@ -1,6 +1,6 @@
-package ies.grupo202.ATLAS_api.spaceship.repository;
+package ies.grupo202.ATLAS_api.spaceship.repositories;
 
-import ies.grupo202.ATLAS_api.spaceship.entity.Message;
+import ies.grupo202.ATLAS_api.spaceship.entities.Message;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
