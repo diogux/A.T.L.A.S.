@@ -8,6 +8,8 @@ import lombok.Setter;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,6 +24,7 @@ public class SpaceshipSensorData {
     
     @ManyToOne(optional = false, fetch = FetchType.LAZY) // Not sure if lazy is correct
     @JoinColumn(name = "spaceship_id",referencedColumnName = "id" ,nullable = false)
+    @JsonBackReference
     private Spaceship spaceship;
     
     @Column(nullable = false)
