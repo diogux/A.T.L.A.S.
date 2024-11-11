@@ -1,0 +1,27 @@
+import React from 'react';
+import Home from './pages/Home';
+import Crew from './pages/Crew';
+import Communication from './pages/Communication';
+import Alerts from './pages/Alerts';
+import Reports from './pages/Reports';
+import Data from './pages/Data';
+
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+
+function App() {
+  return (
+    <BrowserRouter>
+        <Routes>
+          <Route path='/' element={<Home />} />
+          <Route path='/Home' element={<Home />} />
+          <Route path='/Crew' element={<Crew/>} />
+          <Route path='/Alerts' element={<Alerts />} />
+          <Route path='/Reports' element={<Reports />} />
+          <Route path='/Communication' element={<Communication />} />
+          <Route path='/Data' element={<Data />} />
+        </Routes>
+    </BrowserRouter>
+  )
+}
+
+export default App;

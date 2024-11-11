@@ -1,0 +1,202 @@
+/* Dashboard.css */
+
+body, html {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+}
+
+.dashboard-container {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-areas:
+    "header header header header"
+    "status metrics metrics progress"
+    "status metrics metrics progress"
+    "status connections connections progress"
+    "logo navbar navbar navbar";
+  grid-template-columns: 1fr 3fr 3fr 1fr;
+  grid-template-rows: auto 1fr 1fr 1fr auto;
+  gap: 20px;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+.status-section {
+  grid-area: status;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  font-size: 0.9rem;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9499C3;
+}
+
+.header {
+  grid-area: header;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.metrics-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.gauge-row {
+  display: flex;
+  justify-content: space-between;
+  width: 80%;
+  margin-bottom: 20px;
+}
+
+.gauge-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 45%;
+}
+
+.gauge-row-with-rocket {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 80%;
+  margin-bottom: 20px;
+}
+
+.rocket-container {
+  width: 10%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.rocket-placeholder {
+  width: 50px;
+  height: 150px;
+  border-radius: 10px;
+}
+
+.connection-section {
+  grid-area: connections;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  color: #c4c4c4;
+}
+
+.connection-title {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.progress-section {
+  grid-area: progress;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 25px;  /* Increased space between progress bars */
+  font-size: 0.9rem;
+}
+
+.logo-section {
+  grid-area: logo;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.logo-image {
+  width: 80px;
+  height: auto;
+}
+
+.navbar {
+  grid-area: navbar;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #161b3f;
+  padding: 10px 20px;
+  box-shadow: 0 4px 2px -2px gray;
+}
+
+.navbar-logo {
+  font-size: 1.8em;
+  font-weight: bold;
+  color: #fff;
+}
+
+.navbar-logo a {
+  text-decoration: none;
+  color: #fff;
+}
+
+.navbar-links {
+  display: flex;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar-links li {
+  margin: 0 15px;
+}
+
+.navbar-links a {
+  text-decoration: none;
+  color: #fff;
+  font-size: 1.2em;
+  transition: color 0.3s ease;
+}
+
+.navbar-links a:hover {
+  color: #ffb347; /* Highlight color when hovering */
+}
+
+@media (max-width: 768px) {
+  .navbar-links {
+    flex-direction: column;
+    align-items: center;
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    width: 100%;
+    background-color: #14113f;
+  }
+
+  .navbar-links li {
+    margin: 10px 0;
+  }
+
+  .navbar.active .navbar-links {
+    display: flex;
+  }
+}
+
+.status-item-power {
+  color: #FFA500; /* Custom color for power status item */
+}
+
+.status-item-navigation {
+  color: #40C110; /* Custom color for navigation status item */
+}
