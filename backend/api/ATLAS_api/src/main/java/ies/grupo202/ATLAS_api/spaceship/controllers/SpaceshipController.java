@@ -46,6 +46,19 @@ public class SpaceshipController {
         return new ResponseEntity<>(saved_spaceship, HttpStatus.CREATED);
     }
 
+    @Operation(summary = "Get the latest sensor data from a spaceship")
+    @ApiResponse(responseCode = "404", description = "Not found")
+    @GetMapping("{id}/latest_sensor_data/")
+    public ResponseEntity<SpaceshipSensorData> getLatestSensorData(@PathVariable Long id) {
+        SpaceshipSensorData sensorData = spaceshipService.getLatestSpaceshipSensorData(id);
+
+        if (sensorData == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } else {
+            return new ResponseEntity<>(sensorData, HttpStatus.OK);
+        }
+    }
+
 
     @Operation(summary = "Add sensor data to a spaceship")
     @ApiResponse(responseCode = "404", description = "Not found")

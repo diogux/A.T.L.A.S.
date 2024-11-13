@@ -117,4 +117,12 @@ public class SpaceshipService {
         return spaceshipRepository.save(spaceship); 
     }
 
+    public SpaceshipSensorData getLatestSpaceshipSensorData(Long id) {
+        Spaceship spaceship = getSpaceshipById(id);
+        List<SpaceshipSensorData> sensorData = spaceship.getSensorData();
+        if (sensorData.isEmpty()) {
+            return null;
+        }
+        return sensorData.get(sensorData.size() - 1);
+    }
 }
