@@ -25,6 +25,9 @@ function Navbar() {
         <li>
           <Link to="/Data">Data</Link>
         </li>
+        <li>
+          <Link to="/Testing">Testing</Link>
+        </li>
       </ul>
     </nav>
   );
