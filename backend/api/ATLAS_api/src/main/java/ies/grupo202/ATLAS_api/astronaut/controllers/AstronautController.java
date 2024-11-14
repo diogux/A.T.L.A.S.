@@ -15,7 +15,10 @@ import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
 import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
 import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
 import java.util.List;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
+
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/astronaut")
 public class AstronautController {
