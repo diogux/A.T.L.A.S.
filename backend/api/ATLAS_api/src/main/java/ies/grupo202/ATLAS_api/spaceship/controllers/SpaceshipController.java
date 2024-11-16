@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import ies.grupo202.ATLAS_api.spaceship.services.SpaceshipService;
 import lombok.AllArgsConstructor;
@@ -130,6 +131,44 @@ public class SpaceshipController {
         String newStatus = statusUpdate.get("status");
         Spaceship updatedSpaceship = spaceshipService.updateSpaceshipStatus(id, newStatus);
         return new ResponseEntity<>(updatedSpaceship, HttpStatus.OK);
+    }
+
+
+    @Operation(summary = "Post a new alert to a spaceship")
+    @ApiResponse(responseCode = "404", description = "Not found")
+    @PostMapping("{id}/alerts/")
+    public ResponseEntity<Alert> addAlert(@PathVariable Long id, @RequestBody Alert alert) {
+        Alert saved_alert = spaceshipService.createAlert(id, alert);
+        return new ResponseEntity<>(saved_alert, HttpStatus.OK);
+
+    }
+
+    // @Operation(summary = "Get sensor data from a spaceship")
+    // @ApiResponse(responseCode = "404", description = "Not found")
+    // @GetMapping("{id}/sensor_data/")
+    // public ResponseEntity<List<SpaceshipSensorData>> getSensorDataById(@PathVariable Long id) {
+    //     List<SpaceshipSensorData> sensorData = spaceshipService.getSpaceshipSensorDataBySpaceshipId(id);
+
+    //     if (sensorData.isEmpty()) {
+    //         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    //     } else {
+    //         return new ResponseEntity<>(sensorData, HttpStatus.OK);
+    //     }
+    // }
+
+
+
+    @Operation(summary = "Get all the alerts from a spaceship")
+    @ApiResponse(responseCode = "404", description = "Not found")
+    @GetMapping("{id}/alerts/")
+    public ResponseEntity<List<Alert>> getAlerts(@PathVariable Long id) {
+        List<Alert> alerts = spaceshipService.getAlerts(id);
+
+        if (alerts.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } else {
+            return new ResponseEntity<>(alerts, HttpStatus.OK);
+        }
     }
 
 

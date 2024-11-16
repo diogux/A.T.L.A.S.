@@ -1,10 +1,11 @@
 package ies.grupo202.ATLAS_api.spaceship.services;
 
 import lombok.AllArgsConstructor;
-
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
 import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,6 +27,7 @@ public class SpaceshipService {
 
     private SpaceshipRepository spaceshipRepository;
     private SpaceshipSensorDataRepository spaceshipSensorDataRepository;
+    private AlertRepository alertRepository;
 
     public List<Spaceship> getAllSpaceships() {
         return spaceshipRepository.findAll();
@@ -95,7 +97,6 @@ public class SpaceshipService {
 
     public List<SpaceshipSensorData> getSpaceshipSensorDataByTimestamp(String TIMESTAMP) {
         List<SpaceshipSensorData> sensorData = getAllSpaceshipSensorData();
-        // 2024-11-04T10:30:00
         LocalDateTime timestamp = LocalDateTime.parse(TIMESTAMP);
         System.out.println(timestamp);
         List<SpaceshipSensorData> result = new ArrayList<>();
@@ -117,6 +118,7 @@ public class SpaceshipService {
         return spaceshipRepository.save(spaceship); 
     }
 
+
     public SpaceshipSensorData getLatestSpaceshipSensorData(Long id) {
         Spaceship spaceship = getSpaceshipById(id);
         List<SpaceshipSensorData> sensorData = spaceship.getSensorData();
@@ -125,4 +127,16 @@ public class SpaceshipService {
         }
         return sensorData.get(sensorData.size() - 1);
     }
+
+    public Alert createAlert(Long id, Alert alert) {
+        Spaceship spaceship = getSpaceshipById(id);
+        alert.setSpaceship(spaceship);
+        return alertRepository.save(alert);
+    }
+
+    public List<Alert> getAlerts(Long id) {
+        Spaceship spaceship = getSpaceshipById(id);
+        return spaceship.getAlerts();
+    }
+
 }

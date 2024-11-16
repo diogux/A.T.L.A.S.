@@ -1,0 +1,57 @@
+import React, { useContext } from "react";
+
+const AlertCard = ({ alert , onExpand}) => {
+  const getSeverityClass = (severity) => {
+    switch (severity) {
+      case "HIGH":
+        return "alert-high";
+      case "MEDIUM":
+        return "alert-medium";
+      case "LOW":
+        return "alert-low";
+      default:
+        return "";
+    }
+  };
+
+  const getTitle = (shipSystem) => {
+    switch (shipSystem) {
+        case "LIFE_SUPPORT":
+            return "Life Support";
+        case "SURROUNDINGS":
+            return "Surroundings";
+        case "NAVIGATION_SYSTEM":
+            return "Navigation System";
+        case "THERMAL_SYSTEM":
+            return "Thermal System";
+        case "POWER_SYSTEM":
+            return "Power System";
+        case "COMMUNICATIONS":
+            return "Communications";
+        default:
+            return "";
+    }
+  };
+
+
+return (
+    <div className={`alert-card ${getSeverityClass(alert.priority)}`}>
+      <div className="alert-title">
+<h3>{getTitle(alert.shipSystem)}</h3>
+      <p>{alert.status}</p>
+      </div>
+      <p>
+     {alert.timestamp}
+      </p>
+ 
+      <p>
+        <strong>Cause:</strong> {alert.cause}
+      </p>
+      <button className="expand-btn"
+        onClick={() => onExpand(alert)}
+      >EXPAND</button>
+    </div>
+  );
+};
+
+export default AlertCard;
