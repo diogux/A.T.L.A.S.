@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.astronaut.controller;
+package ies.grupo202.ATLAS_api.astronaut.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -7,11 +7,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 
-import ies.grupo202.ATLAS_api.astronaut.entity.Astronaut;
-import ies.grupo202.ATLAS_api.astronaut.entity.VitalSigns;
-import ies.grupo202.ATLAS_api.astronaut.service.AstronautService;
+import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
+import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
+import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
 import java.util.List;
 
 @RestController
@@ -26,18 +28,27 @@ public class AstronautController {
 
     //-------------------Astronaut Endpoints-------------------
     
+    @Operation(summary = "Get an astronaut by id")
+    @ApiResponse(responseCode = "200", description = "Astronaut found")
+    @ApiResponse(responseCode = "404", description = "Astronaut not found")
     @GetMapping("/astronaut/{id}")
     public ResponseEntity<Astronaut> getAstronautById(Long id) {
         Astronaut astronaut = astronautService.getAstronautById(id);
         return astronaut != null ? ResponseEntity.ok(astronaut) : ResponseEntity.badRequest().build();
     }
 
+    @Operation(summary = "Get all astronauts")
+    @ApiResponse(responseCode = "200", description = "Astronauts found")
+    @ApiResponse(responseCode = "404", description = "Astronauts not found")
     @GetMapping("/astronauts")
     public ResponseEntity<List<Astronaut>> getAllAstronauts() {
         List<Astronaut> astronauts = astronautService.getAllAstronauts();
         return astronauts != null ? ResponseEntity.ok(astronauts) : ResponseEntity.badRequest().build();
     }
     
+    @Operation(summary = "Create a new astronaut")
+    @ApiResponse(responseCode = "201", description = "Astronaut created")
+    @ApiResponse(responseCode = "400", description = "Invalid input")
     @PostMapping("/astronaut")
     public ResponseEntity<Astronaut> createAstronaut(@RequestBody Astronaut astronaut) {
         Astronaut newAstronaut = astronautService.createAstronaut(astronaut);
@@ -47,12 +58,18 @@ public class AstronautController {
 
     //-------------------VitalSigns Endpoints-------------------
 
+    @Operation(summary = "Get vital signs by id")
+    @ApiResponse(responseCode = "200", description = "Vital signs found")
+    @ApiResponse(responseCode = "404", description = "Vital signs not found")
     @GetMapping("/vitalSigns/{id}")
     public ResponseEntity<VitalSigns> getVitalSignsById(Long id) {
         VitalSigns vitalSigns = astronautService.getVitalSignsById(id);
         return vitalSigns != null ? ResponseEntity.ok(vitalSigns) : ResponseEntity.badRequest().build();
     }
 
+    @Operation(summary = "Create new vital signs")
+    @ApiResponse(responseCode = "201", description = "Vital signs created")
+    @ApiResponse(responseCode = "400", description = "Invalid input")
     @PostMapping("/vitalSigns/{id}")
     public ResponseEntity<VitalSigns> updateVitalSigns(Long id, VitalSigns vitalSigns) {
         Astronaut astronaut = astronautService.getAstronautById(id);

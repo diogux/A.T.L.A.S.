@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.astronaut.entity;
+package ies.grupo202.ATLAS_api.astronaut.entities;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
 @Getter
 @Setter
@@ -18,9 +20,10 @@ public class VitalSigns {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; //is this necessary? can the foreign key be used instead?
 
-    @OneToOne(mappedBy = "vitalSigns", fetch = FetchType.EAGER)
-    @JoinColumn(name = "astronaut_id")
-    private Long astronautId;
+    @ManyToOne(optional = false, fetch = FetchType.EAGER) // Not sure if lazy is correct
+    @JoinColumn(name = "astronaut_id",referencedColumnName = "id" ,nullable = false)
+    @JsonBackReference
+    private Astronaut astronaut;
 
     @Column(nullable = false)
     private Double heartRate;

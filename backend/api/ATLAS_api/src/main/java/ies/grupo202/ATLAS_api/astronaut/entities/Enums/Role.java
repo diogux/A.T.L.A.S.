@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.astronaut.entity.Enums;
+package ies.grupo202.ATLAS_api.astronaut.entities.Enums;
 
 // Enum for the role of an astronaut
 

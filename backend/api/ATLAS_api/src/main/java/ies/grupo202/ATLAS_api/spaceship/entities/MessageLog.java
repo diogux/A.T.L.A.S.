@@ -1,4 +1,4 @@
-package ies.grupo202.ATLAS_api.spaceship.entity;
+package ies.grupo202.ATLAS_api.spaceship.entities;
 
 import jakarta.persistence.*;
 import java.util.List;
