@@ -6,6 +6,14 @@ body, html {
   box-sizing: border-box;
   font-family: 'Lato', sans-serif;
   font-weight: 700;
+  gap: 20px;
+  box-sizing: border-box;
+  justify-content: center;
+  padding-right: 40px;
+  padding-left: 40px;
+  background-image: url("assets/bg.png");
+  background-size: cover;
+  background-position: center;
 }
 
 .dashboard-container {
@@ -13,23 +21,29 @@ body, html {
   height: 100vh;
   display: grid;
   grid-template-areas:
-    "header header header header"
-    "status metrics metrics progress"
-    "status metrics metrics progress"
-    "status connections connections progress"
-    "logo navbar navbar navbar";
-  grid-template-columns: 1fr 3fr 3fr 1fr;
-  grid-template-rows: auto 1fr 1fr 1fr auto;
-  gap: 20px;
-  padding: 30px;
+    "header header header"
+    "status metrics progress"
+    "status metrics progress"
+    "logo connections progress"
+    "logo navbar navbar";
+  grid-template-columns: 1fr 6fr 1fr;
+  grid-template-rows: 1fr 6fr 1fr;
+  gap: px;
+  padding: 0px;
   box-sizing: border-box;
+  justify-content: center;
+  padding-top: 30px;
+  padding-right: 40px;
+  padding-left: 40px;
+  background-size: cover;
+  background-position: center;
 }
 
 .status-section {
   grid-area: status;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 45px;
   font-size: 0.9rem;
 }
 
@@ -54,13 +68,13 @@ body, html {
   align-items: center;
   justify-content: center;
   width: 100%;
+  margin-top: 10px;
 }
 
 .gauge-row {
   display: flex;
   justify-content: space-between;
   width: 80%;
-  margin-bottom: 20px;
 }
 
 .gauge-column {
@@ -68,6 +82,7 @@ body, html {
   flex-direction: column;
   justify-content: space-between;
   width: 45%;
+  margin-bottom: 150px;
 }
 
 .gauge-row-with-rocket {
@@ -75,7 +90,6 @@ body, html {
   justify-content: space-between;
   align-items: center;
   width: 80%;
-  margin-bottom: 20px;
 }
 
 .rocket-container {
@@ -83,12 +97,34 @@ body, html {
   display: flex;
   justify-content: center;
   align-items: center;
+  margin-right: 50px;
+  margin-left: 50px;
 }
 
 .rocket-placeholder {
-  width: 50px;
-  height: 150px;
+  width: 320px;
+  height: 100%;
   border-radius: 10px;
+  padding-top: 10px;
+  animation: float 3s ease-in-out infinite; 
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  /* 25% {
+    transform: translateY(-10px) rotate(0deg);
+  } */
+  50% {
+    transform: translateY(20px) rotate(0deg);
+  }
+  /* 75% {
+    transform: translateY(10px) rotate(0deg);
+  } */
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
 }
 
 .connection-section {
@@ -119,78 +155,76 @@ body, html {
 .logo-section {
   grid-area: logo;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
 }
 
+
 .logo-image {
-  width: 80px;
+  width: 120px;
   height: auto;
 }
 
 .navbar {
   grid-area: navbar;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  background-color: #161b3f;
-  padding: 10px 20px;
-  box-shadow: 0 4px 2px -2px gray;
-}
-
-.navbar-logo {
-  font-size: 1.8em;
-  font-weight: bold;
-  color: #fff;
-}
-
-.navbar-logo a {
-  text-decoration: none;
-  color: #fff;
+  background-color: #181b39;
+  padding: 15px 0px;
+  border-radius: 24px; /* Rounded corners */
+  width: 60%; /* Adjust width to match the screenshot */
+  margin: 0 auto; /* Center the navbar horizontally */
+  box-shadow: 0 8px 16px rgba(10, 15, 37, 0.8); /* Shadow effect for depth */
+  position: relative; /* Required for inner shapes */
+  margin-left: 210px;
+  margin-bottom: 10px;
 }
 
 .navbar-links {
   display: flex;
+  justify-content: space-around;
   list-style-type: none;
-  margin: 0;
+  margin: -0;
   padding: 0;
+  width: 90%; /* Spread items across the navbar */
 }
 
 .navbar-links li {
-  margin: 0 15px;
+  text-align: center;
 }
 
 .navbar-links a {
   text-decoration: none;
   color: #fff;
-  font-size: 1.2em;
-  transition: color 0.3s ease;
+  font-size: 1em;
+  transition: color ease;
 }
 
 .navbar-links a:hover {
-  color: #ffb347; /* Highlight color when hovering */
+  color: #ffb347; /* Highlight on hover */
 }
 
-@media (max-width: 768px) {
-  .navbar-links {
-    flex-direction: column;
-    align-items: center;
-    display: none;
-    position: absolute;
-    top: 60px;
-    left: 0;
-    width: 100%;
-    background-color: #14113f;
-  }
+.navbar-links .nav-icon {
+  font-size: 1.5em;
+  margin-bottom: 5px;
+  color: #fff; /* Icon color */
+}
 
-  .navbar-links li {
-    margin: 10px 0;
-  }
+.navbar-links li.active a {
+  color: #ffb347; /* Highlight active link */
+}
 
-  .navbar.active .navbar-links {
-    display: flex;
-  }
+/* Custom shape effect for the navbar background */
+.navbar::before {
+  content: "";
+  position: absolute;
+  top: -10px; /* Adjust to fine-tune the shape position */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(145deg, #0b102b, #141a3b);
+  border-radius: 50px; /* Ensure the shape aligns with the navbar's rounded corners */
+  z-index: -1; /* Push shape behind the navbar content */
+  box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.1);
 }
 
 .status-item-power {
@@ -200,3 +234,172 @@ body, html {
 .status-item-navigation {
   color: #40C110; /* Custom color for navigation status item */
 }
+
+.app-container {
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-icon {
+  margin-right: 8px;
+  font-size: 1.2em;
+  color: #9499C3; /* Customize icon color */
+  vertical-align: middle;
+}
+
+.nav-icon {
+  margin-right: 8px;
+  font-size: 1.3em; /* Adjust icon size */
+  color: #9499C3; /* Set icon color */
+  padding-left: 30%;
+}
+
+.navbar-links a:hover .nav-icon {
+  color: #ffb347; /* Change icon color on hover */
+}
+
+.crew-container {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-areas:
+    "header header header"
+    "status vitals-dashboard progress"
+    "status vitals-dashboard progress"
+    "logo connections progress"
+    "logo navbar navbar";
+  grid-template-columns: 1fr 6fr 1fr;
+  grid-template-rows: 1fr 6fr 1fr;
+  gap: px;
+  padding: 0px;
+  box-sizing: border-box;
+  justify-content: center;
+  padding-top: 30px;
+  padding-right: 40px;
+  padding-left: 40px;
+  background-size: cover;
+  background-position: center;
+}
+
+
+.vitals-dashboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  color: #ffffff;
+}
+
+.vital {
+  position: absolute;
+  background: rgba(10, 15, 37, 0.8);
+  padding: 10px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.vital-body-temp { top: 10%; left: 20%; }
+.vital-heart-rate { top: 10%; right: 20%; }
+.vital-respiratory-rate { bottom: 10%; left: 20%; }
+.vital-blood-pressure { bottom: 10%; right: 20%; }
+
+.vital p {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.vital h2 {
+  margin: 5px 0;
+  font-size: 1.5em;
+}
+
+.body-image {
+  text-align: center;
+  width: 500px;  
+  animation: float 3s ease-in-out infinite; 
+}
+
+.satellite-image {
+  text-align: center;
+  width: 500px; 
+  padding-top: 100px; 
+  animation: float 3s ease-in-out infinite; 
+}
+
+.other-vitals {
+  margin-top: 20px;
+}
+
+.other-vitals h3 {
+  margin-bottom: 10px;
+}
+
+.other-vitals p {
+  margin: 5px 0;
+}
+
+.other-vitals span {
+  font-weight: bold;
+}
+
+.astronaut-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-left: 40px;
+  margin-top: 170px;
+}
+
+.add-astronaut-button {
+  background-color: #ffb347;
+  color: #0a0c24;
+  border: none;
+  padding: 10px 20px;
+  font-size: 1em;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: background-color 0.3s ease;
+}
+
+.add-astronaut-button:hover {
+  background-color: #ffa500;
+}
+
+.astronaut {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  color: #ffffff;
+}
+
+.astronaut-image {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.astronaut-info h4 {
+  margin: 0;
+  font-size: 1em;
+}
+
+.astronaut-info p {
+  margin: 0;
+  font-size: 0.9em;
+  color: #cccccc;
+}
+
+.astronaut-info span {
+  font-weight: bold;
+}
+
+
+
+
+
