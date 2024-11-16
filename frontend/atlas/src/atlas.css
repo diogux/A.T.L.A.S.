@@ -399,7 +399,88 @@ body, html {
   font-weight: bold;
 }
 
+.alerts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  color: white;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 10px;
+}
 
+.alert-card {
+  display: flex;
+  flex-direction: row;
+  border: none;
+  /* border: 1px solid #7292de; */
+  border-radius: 8px;
+  padding: 12px;
+  gap: 10px;
+  width: 60%;
+  height: auto;
+  background-color: rgba(26,27,62,0.4)
+}
+
+.alert-card h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #e6e6e6;
+}
+
+.alert-card p {
+  margin: 4px 0;
+  color: #b8b8b8;
+}
+
+.alert-high div h3{
+  color: red;
+}
+
+.alert-medium div h3{
+  color: orange;
+}
+
+.alert-low div h3{
+  color: green
+}
+
+.expand-btn {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border-width: 2px;
+  border-color:grey;
+  background-color: #141a40;
+  color: rgb(196, 195, 195);
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: auto; /* Pushes the button to the right */
+  align-self: flex-start; 
+}
+
+.expand-btn:hover {
+  background-color: #13161b;
+  margin-left: auto; /* Pushes the button to the right */
+  align-self: flex-start; 
+
+}
+
+.alert-card p {
+  word-wrap: break-word; 
+  overflow-wrap: break-word; 
+  white-space: normal; 
+}
+
+.alert-card :nth-child(1) {
+  flex: 0 0 30%; 
+}
+
+.alert-card :nth-child(2) {
+  flex: 0 0 10%; 
+}
 
 
 
