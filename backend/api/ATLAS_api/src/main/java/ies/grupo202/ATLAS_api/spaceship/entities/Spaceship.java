@@ -29,4 +29,7 @@ public class Spaceship {
     
     @OneToMany(mappedBy = "spaceship")//, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SpaceshipSensorData> sensorData;
+
+    @OneToMany(mappedBy = "spaceship")//, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Alert> alerts;
 }

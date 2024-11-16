@@ -400,13 +400,16 @@ body, html {
 }
 
 .alerts-container {
+  /* flex:1; */
   display: flex;
   flex-direction: column;
+  flex-wrap: wrap;
   gap: 16px;
   padding: 20px;
   color: white;
   align-items: center;
-  justify-content: center;
+  /* justify-content: center; */
+  justify-content: flex-start;
   width: 100%;
   margin-top: 10px;
 }
@@ -419,7 +422,7 @@ body, html {
   border-radius: 8px;
   padding: 12px;
   gap: 10px;
-  width: 60%;
+  width: 75%;
   height: auto;
   background-color: rgba(26,27,62,0.4)
 }
@@ -446,6 +449,20 @@ body, html {
 .alert-low div h3{
   color: green
 }
+
+.alert-high > h3{
+  color: red;
+}
+
+.alert-medium > h3{
+  color: orange;
+}
+
+.alert-low > h3{
+  color: green
+}
+
+
 
 .expand-btn {
   margin-top: 10px;
@@ -475,12 +492,57 @@ body, html {
 }
 
 .alert-card :nth-child(1) {
-  flex: 0 0 30%; 
+  flex: 0 0 25%; 
 }
 
 .alert-card :nth-child(2) {
-  flex: 0 0 10%; 
+  flex: 0 0 15%; 
 }
 
 
 
+
+.expanded-alert {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 25px;  
+  font-size: 0.9rem;
+  background-color: #141a3b;
+  border-radius: 10px;
+  padding: 14px;
+  width: 95%;
+  overflow:hidden;
+  margin-right: 10px;
+}
+
+.expanded-alert > * {
+  width: 95%;
+  word-wrap: break-word; 
+  overflow-wrap: break-word; 
+  white-space: normal; 
+}
+
+
+.alert-container {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-areas:
+    "header header header"
+    "status vitals-dashboard progress"
+    "status vitals-dashboard progress"
+    "logo connections progress"
+    "logo navbar navbar";
+  grid-template-columns: 1fr 6fr 1fr;
+  grid-template-rows: 1fr 6fr 1fr;
+  gap: px;
+  padding: 0px;
+  box-sizing: border-box;
+  justify-content: center;
+  padding-top: 30px;
+  padding-right: 40px;
+  padding-left: 40px;
+  background-size: cover;
+  background-position: center;
+}
