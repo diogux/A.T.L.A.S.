@@ -43,9 +43,6 @@ function Navbar() {
         <li>
           <Link to="/Testing">Testing</Link>
         </li>
-        <li>
-          <Link to="/Testing">Testing</Link>
-        </li>
       </ul>
     </nav>
   );
