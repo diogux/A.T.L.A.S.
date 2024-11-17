@@ -35,12 +35,39 @@ public class SpaceshipSensorData {
     
     @Column(nullable = false)
     private double co2Level;
+
+    @Column(nullable = false)
+    private double ppo2Level;
+
+    @Column(nullable = false)
+    private double intTemperature;
+
+    @Column(nullable = false)
+    private double extTemperature;
+
+    @Column(nullable = false)
+    private double humidity;
+
+    @Column(nullable = false)
+    private double battery;
     
     @Column(nullable = false)
     private double velocity;
     
     @Column(nullable = false)
     private double altitude;
+
+    @Column(nullable = false)
+    private double apogee;
+
+    @Column(nullable = false)
+    private double perigee;
+
+    @Column(nullable = false)
+    private double inclination;
+
+    @Column(nullable = false)
+    private double range;
     
     @Column(nullable = false)
     private LocalDateTime timestamp;
