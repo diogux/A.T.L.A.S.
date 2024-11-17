@@ -7,12 +7,13 @@ import Reports from './pages/Reports';
 import Data from './pages/Data';
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Login from './components/Login';
 
 function App() {
   return (
     <BrowserRouter>
         <Routes>
-          <Route path='/' element={<Home />} />
+          <Route path='/' element={<Login />} />
           <Route path='/Home' element={<Home />} />
           <Route path='/Crew' element={<Crew/>} />
           <Route path='/Alerts' element={<Alerts />} />
