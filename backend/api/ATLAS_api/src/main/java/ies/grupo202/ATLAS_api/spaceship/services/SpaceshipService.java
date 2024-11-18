@@ -20,6 +20,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import java.util.stream.Collectors;
+
 
 @Service
 @AllArgsConstructor
@@ -138,5 +140,19 @@ public class SpaceshipService {
         Spaceship spaceship = getSpaceshipById(id);
         return spaceship.getAlerts();
     }
+
+    public List<SpaceshipSensorData> getSpaceshipSensorDataByTimeFrame(Long id, LocalDateTime start, LocalDateTime end) {
+
+        // FIrst get all the sensor data from the spaceship
+        List<SpaceshipSensorData> sensorData = getSpaceshipSensorDataBySpaceshipId(id);
+
+        // Then filter the data by the time frame
+        return sensorData.stream()
+                .filter(data -> !data.getTimestamp().isBefore(start) && !data.getTimestamp().isAfter(end))
+                .collect(Collectors.toList());
+
+
+
+        }
 
 }
