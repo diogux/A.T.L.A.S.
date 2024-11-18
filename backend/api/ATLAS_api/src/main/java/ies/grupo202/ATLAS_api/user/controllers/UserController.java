@@ -2,6 +2,9 @@ package ies.grupo202.ATLAS_api.user.controllers;
 
 import ies.grupo202.ATLAS_api.user.entities.User;
 import ies.grupo202.ATLAS_api.user.services.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+
 import org.springframework.http.ResponseEntity;
 //import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -21,6 +24,8 @@ public class UserController {
         this.userService = userService;
     }
 
+    @Operation(summary = "Get authenticated user")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved authenticated user")
     @GetMapping("/me")
     //@PreAuthorize("isAuthenticated()")
     public ResponseEntity<User> authenticatedUser() {
@@ -31,6 +36,9 @@ public class UserController {
         return ResponseEntity.ok(currentUser);
     }
 
+    @Operation(summary = "Get all users")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved list of all users")
+    @ApiResponse(responseCode = "403", description = "Forbidden, not authorized to view users")
     @GetMapping
     //@PreAuthorize("hasAnyRole('CEO', 'DIRECTOR', 'ENGINEER')")
     public ResponseEntity<List<User>> allUsers() {

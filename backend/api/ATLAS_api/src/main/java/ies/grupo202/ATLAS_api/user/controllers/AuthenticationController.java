@@ -6,6 +6,9 @@ import ies.grupo202.ATLAS_api.user.dtos.RegisterUserDto;
 import ies.grupo202.ATLAS_api.user.responses.LoginResponse;
 import ies.grupo202.ATLAS_api.user.services.AuthenticationService;
 import ies.grupo202.ATLAS_api.user.services.JwtService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,6 +28,9 @@ public class AuthenticationController {
         this.authenticationService = authenticationService;
     }
 
+    @Operation(summary = "User registration")
+    @ApiResponse(responseCode = "200", description = "User registered successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid input")
     @PostMapping("/signup")
     public ResponseEntity<User> register(@RequestBody RegisterUserDto registerUserDto) {
         User registeredUser = authenticationService.signup(registerUserDto);
@@ -32,6 +38,9 @@ public class AuthenticationController {
         return ResponseEntity.ok(registeredUser);
     }
 
+    @Operation(summary = "User login")
+    @ApiResponse(responseCode = "200", description = "User authenticated successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid credentials")
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> authenticate(@RequestBody LoginUserDto loginUserDto) {
         User authenticatedUser = authenticationService.authenticate(loginUserDto);
