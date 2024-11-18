@@ -21,6 +21,10 @@ import org.springframework.http.HttpStatus;
 import java.util.Map;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
 
 import java.util.List;
 
@@ -143,21 +147,6 @@ public class SpaceshipController {
 
     }
 
-    // @Operation(summary = "Get sensor data from a spaceship")
-    // @ApiResponse(responseCode = "404", description = "Not found")
-    // @GetMapping("{id}/sensor_data/")
-    // public ResponseEntity<List<SpaceshipSensorData>> getSensorDataById(@PathVariable Long id) {
-    //     List<SpaceshipSensorData> sensorData = spaceshipService.getSpaceshipSensorDataBySpaceshipId(id);
-
-    //     if (sensorData.isEmpty()) {
-    //         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-    //     } else {
-    //         return new ResponseEntity<>(sensorData, HttpStatus.OK);
-    //     }
-    // }
-
-
-
     @Operation(summary = "Get all the alerts from a spaceship")
     @ApiResponse(responseCode = "404", description = "Not found")
     @GetMapping("{id}/alerts/")
@@ -173,7 +162,30 @@ public class SpaceshipController {
 
 
 
+@GetMapping("{id}/report/{TIMESTAMP0}/{TIMESTAMP1}")
+public ResponseEntity<List<SpaceshipSensorData>> getSensorDataByTimeFrame(
+        @PathVariable Long id,
+        @PathVariable String TIMESTAMP0,
+        @PathVariable String TIMESTAMP1) {
+    try {
+        LocalDateTime start = LocalDateTime.parse(TIMESTAMP0);
+        LocalDateTime end = LocalDateTime.parse(TIMESTAMP1);
 
+        if (start.isAfter(end)) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST); 
+        }
+
+        List<SpaceshipSensorData> sensorData = spaceshipService.getSpaceshipSensorDataByTimeFrame(id, start, end);
+
+        if (sensorData.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        return new ResponseEntity<>(sensorData, HttpStatus.OK);
+    } catch (DateTimeParseException e) {
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST); 
+    }
+}
 
 }
 
