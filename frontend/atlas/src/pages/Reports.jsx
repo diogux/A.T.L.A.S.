@@ -123,7 +123,7 @@ function App() {
                 borderRadius: "4px",
                 cursor: "pointer",
 
-                backgroundColor: "#14172b"
+                // backgroundColor: "#14172b"
               }}
             >
               Create Reports
@@ -142,8 +142,8 @@ function App() {
           )}
 
           {!averages && reports.length === 0 && (
-            <div className="reports-container" style={{ fontSize: "60px" }}>
-              Search for a timeframe...
+            <div className="metrics-container">
+              <p>Search for a timeframe...</p>
             </div>
           )}
         </div>
