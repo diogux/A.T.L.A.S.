@@ -1,8 +1,8 @@
 package ies.grupo202.ATLAS_api.user.controllers;
 
 import ies.grupo202.ATLAS_api.user.entities.User;
-import ies.grupo202.ATLAS_api.user.dto.LoginUserDto;
-import ies.grupo202.ATLAS_api.user.dto.RegisterUserDto;
+import ies.grupo202.ATLAS_api.user.dtos.LoginUserDto;
+import ies.grupo202.ATLAS_api.user.dtos.RegisterUserDto;
 import ies.grupo202.ATLAS_api.user.responses.LoginResponse;
 import ies.grupo202.ATLAS_api.user.services.AuthenticationService;
 import ies.grupo202.ATLAS_api.user.services.JwtService;
@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class AuthenticationController {
     private final JwtService jwtService;
-    
     private final AuthenticationService authenticationService;
 
     public AuthenticationController(JwtService jwtService, AuthenticationService authenticationService) {
