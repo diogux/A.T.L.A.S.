@@ -80,8 +80,8 @@ function App() {
 
         {alerts.length === 0 && 
         
-        <div className="alerts-container"style={{ fontSize: "80px" }}>
-          No alerts to display yet...
+        <div className="metrics-container">
+         <p> No alerts to display yet...</p>
         </div>
 
         }

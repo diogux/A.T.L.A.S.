@@ -350,7 +350,7 @@ body, html {
   flex-direction: column;
   align-items: flex-start;
   margin-left: 40px;
-  margin-top: 170px;
+  margin-top: 200px;
 }
 
 .add-astronaut-button {
@@ -366,6 +366,11 @@ body, html {
   transition: background-color 0.3s ease;
 }
 
+.add-astronaut-button:disabled {
+  background-color: gray;
+  cursor: not-allowed;
+}
+
 .add-astronaut-button:hover {
   background-color: #ffa500;
 }
@@ -375,6 +380,17 @@ body, html {
   align-items: center;
   margin-bottom: 20px;
   color: #ffffff;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border 0.3s ease;
+}
+
+.astronaut:hover {
+  color: #ffa500;
+}
+
+.astronaut.selected {
+  color: #ffa500;
 }
 
 .astronaut-image {
@@ -439,27 +455,27 @@ body, html {
 }
 
 .alert-high div h3{
-  color: red;
+  color: rgb(223, 16, 16);
 }
 
 .alert-medium div h3{
-  color: orange;
+  color: #ffa500;
 }
 
 .alert-low div h3{
-  color: green
+  color: #40C110
 }
 
 .alert-high > h3{
-  color: red;
+  color: rgb(223, 16, 16);
 }
 
 .alert-medium > h3{
-  color: orange;
+  color: #ffa500;
 }
 
 .alert-low > h3{
-  color: green
+  color: #40C110
 }
 
 
@@ -498,9 +514,6 @@ body, html {
 .alert-card :nth-child(2) {
   flex: 0 0 15%; 
 }
-
-
-
 
 .expanded-alert {
   display: flex;

@@ -1,8 +1,10 @@
 package ies.grupo202.ATLAS_api.astronaut.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,13 +16,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
 import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
 import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
+import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
+
 import java.util.List;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
 
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
-@RequestMapping("/api/astronaut")
+@RequestMapping("/api/v1/astronaut")
 public class AstronautController {
     private AstronautService astronautService;
 
@@ -65,7 +69,7 @@ public class AstronautController {
     @ApiResponse(responseCode = "200", description = "Vital signs found")
     @ApiResponse(responseCode = "404", description = "Vital signs not found")
     @GetMapping("/vitalSigns/{id}")
-    public ResponseEntity<VitalSigns> getVitalSignsById(Long id) {
+    public ResponseEntity<VitalSigns> getVitalSignsById(@PathVariable Long id) {
         VitalSigns vitalSigns = astronautService.getVitalSignsById(id);
         return vitalSigns != null ? ResponseEntity.ok(vitalSigns) : ResponseEntity.badRequest().build();
     }
@@ -74,37 +78,8 @@ public class AstronautController {
     @ApiResponse(responseCode = "201", description = "Vital signs created")
     @ApiResponse(responseCode = "400", description = "Invalid input")
     @PostMapping("/vitalSigns/{id}")
-    public ResponseEntity<VitalSigns> updateVitalSigns(Long id, VitalSigns vitalSigns) {
-        Astronaut astronaut = astronautService.getAstronautById(id);
-        if (astronaut == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        astronaut.setVitalSigns(vitalSigns);
-        return ResponseEntity.ok(astronautService.getVitalSignsById(id));
+    public ResponseEntity<VitalSigns> addVitalSigns(@PathVariable Long id, @RequestBody VitalSigns vitalSigns) {
+        VitalSigns saved_vitalSigns = astronautService.createVitalSigns(id,vitalSigns);
+        return new ResponseEntity<>(saved_vitalSigns, HttpStatus.CREATED);
     }
-
-    // @GetMapping("/heartRate/{id}")
-    // public ResponseEntity<Double> getHeartRate(Long id) {
-    //     double heartRate = astronautService.getHeartRate(id);
-    //     return heartRate > 0 ? ResponseEntity.ok(heartRate) : ResponseEntity.badRequest().build();
-    // }
-
-    // @GetMapping("/bloodPressure/{id}")
-    // public ResponseEntity<Double> getbloodPressure(Long id) {
-    //     double bloodPressure = astronautService.getBloodPressure(id);
-    //     return bloodPressure > 0 ? ResponseEntity.ok(bloodPressure) : ResponseEntity.badRequest().build();
-    // }
-
-    // @GetMapping("/bodyTemperature/{id}")
-    // public ResponseEntity<Double> getBodyTemperature(Long id) {
-    //     double bodyTemperature = astronautService.getBodyTemperature(id);
-    //     return bodyTemperature > 0 ? ResponseEntity.ok(bodyTemperature) : ResponseEntity.badRequest().build();
-    // }
-
-    // @GetMapping("/oxygenLevel/{id}")
-    // public ResponseEntity<Double> getOxygenLevel(Long id) {
-    //     double oxygenLevel = astronautService.getOxygenLevel(id);
-    //     return oxygenLevel > 0 ? ResponseEntity.ok(oxygenLevel) : ResponseEntity.badRequest().build();
-    // }
-
 }
