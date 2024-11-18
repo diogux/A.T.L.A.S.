@@ -34,8 +34,24 @@ public class UserService {
         return users;
     }
 
-    public User createAdministrator(RegisterUserDto input) {
-        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.ADMIN);
+    public User createEngineer(RegisterUserDto input) {
+        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.ENGINEER);
+
+        if (optionalRole.isEmpty()) {
+            return null;
+        }
+
+        var user = new User()
+                .setFullName(input.getFullName())
+                .setEmail(input.getEmail())
+                .setPassword(passwordEncoder.encode(input.getPassword()))
+                .setRole(optionalRole.get());
+
+        return userRepository.save(user);
+    }
+
+    public User createDirector(RegisterUserDto input) {
+        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.DIRECTOR);
 
         if (optionalRole.isEmpty()) {
             return null;
