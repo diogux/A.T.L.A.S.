@@ -2,6 +2,7 @@ package ies.grupo202.ATLAS_api.user.responses;
 
 public class LoginResponse {
     private String token;
+
     private long expiresIn;
 
     public String getToken() {
@@ -20,6 +21,14 @@ public class LoginResponse {
     public LoginResponse setExpiresIn(long expiresIn) {
         this.expiresIn = expiresIn;
         return this;
+    }
+
+    @Override
+    public String toString() {
+        return "LoginResponse{" +
+                "token='" + token + '\'' +
+                ", expiresIn=" + expiresIn +
+                '}';
     }
 }
 
