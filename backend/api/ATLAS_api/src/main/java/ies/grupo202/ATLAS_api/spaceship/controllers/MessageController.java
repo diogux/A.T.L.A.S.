@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 import java.util.List;
 
+@CrossOrigin
 @RestController
 @RequestMapping("/api/messages")
 public class MessageController {

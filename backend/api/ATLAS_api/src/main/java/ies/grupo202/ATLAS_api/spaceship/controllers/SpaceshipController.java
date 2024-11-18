@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import ies.grupo202.ATLAS_api.spaceship.services.SpaceshipService;
 import lombok.AllArgsConstructor;
@@ -18,10 +19,16 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 import org.springframework.http.HttpStatus;
 import java.util.Map;
+import org.springframework.web.bind.annotation.CrossOrigin;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
 
 import java.util.List;
 
-
+@CrossOrigin
 @RestController
 @AllArgsConstructor
 @RequestMapping("api/v1/spaceship")
@@ -44,6 +51,19 @@ public class SpaceshipController {
     public ResponseEntity<Spaceship> addSpaceship(@RequestBody Spaceship spaceship) {
         Spaceship saved_spaceship = spaceshipService.createSpaceship(spaceship);
         return new ResponseEntity<>(saved_spaceship, HttpStatus.CREATED);
+    }
+
+    @Operation(summary = "Get the latest sensor data from a spaceship")
+    @ApiResponse(responseCode = "404", description = "Not found")
+    @GetMapping("{id}/latest_sensor_data/")
+    public ResponseEntity<SpaceshipSensorData> getLatestSensorData(@PathVariable Long id) {
+        SpaceshipSensorData sensorData = spaceshipService.getLatestSpaceshipSensorData(id);
+
+        if (sensorData == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } else {
+            return new ResponseEntity<>(sensorData, HttpStatus.OK);
+        }
     }
 
 
@@ -118,8 +138,54 @@ public class SpaceshipController {
     }
 
 
+    @Operation(summary = "Post a new alert to a spaceship")
+    @ApiResponse(responseCode = "404", description = "Not found")
+    @PostMapping("{id}/alerts/")
+    public ResponseEntity<Alert> addAlert(@PathVariable Long id, @RequestBody Alert alert) {
+        Alert saved_alert = spaceshipService.createAlert(id, alert);
+        return new ResponseEntity<>(saved_alert, HttpStatus.OK);
+
+    }
+
+    @Operation(summary = "Get all the alerts from a spaceship")
+    @ApiResponse(responseCode = "404", description = "Not found")
+    @GetMapping("{id}/alerts/")
+    public ResponseEntity<List<Alert>> getAlerts(@PathVariable Long id) {
+        List<Alert> alerts = spaceshipService.getAlerts(id);
+
+        if (alerts.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } else {
+            return new ResponseEntity<>(alerts, HttpStatus.OK);
+        }
+    }
 
 
+
+@GetMapping("{id}/report/{TIMESTAMP0}/{TIMESTAMP1}")
+public ResponseEntity<List<SpaceshipSensorData>> getSensorDataByTimeFrame(
+        @PathVariable Long id,
+        @PathVariable String TIMESTAMP0,
+        @PathVariable String TIMESTAMP1) {
+    try {
+        LocalDateTime start = LocalDateTime.parse(TIMESTAMP0);
+        LocalDateTime end = LocalDateTime.parse(TIMESTAMP1);
+
+        if (start.isAfter(end)) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST); 
+        }
+
+        List<SpaceshipSensorData> sensorData = spaceshipService.getSpaceshipSensorDataByTimeFrame(id, start, end);
+
+        if (sensorData.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        return new ResponseEntity<>(sensorData, HttpStatus.OK);
+    } catch (DateTimeParseException e) {
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST); 
+    }
+}
 
 }
 
