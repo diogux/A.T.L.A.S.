@@ -1,20 +1,19 @@
 package ies.grupo202.ATLAS_api.user.entities;
 
 import jakarta.persistence.*;
-
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import java.util.List;
+
 import java.util.Collection;
-
 import java.util.Date;
-
+import java.util.List;
 
 @Table(name = "users")
 @Entity
-public class User implements UserDetails{
+public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(nullable = false)
@@ -37,68 +36,15 @@ public class User implements UserDetails{
     @Column(name = "updated_at")
     private Date updatedAt;
 
-    public User() {} 
-    
-    public User(Integer id, String fullName, String email, String password, Date createdAt, Date updatedAt) { 
-        this.id = id; 
-        this.fullName = fullName; 
-        this.email = email; 
-        this.password = password; 
-        this.createdAt = createdAt; 
-        this.updatedAt = updatedAt;
-    }
-
-    public Integer getId() { 
-        return id; 
-    } 
-    
-    public void setId(Integer id) { 
-        this.id = id; 
-    } 
-    
-    public String getFullName() { 
-        return fullName; 
-    } 
-    
-    public User setFullName(String fullName) { 
-        this.fullName = fullName; 
-        return this;
-    } 
-    
-    public String getEmail() { 
-        return email; 
-    } 
-    
-    public User setEmail(String email) { 
-        this.email = email; 
-        return this;
-    } 
-    
-    public User setPassword(String password) { 
-        this.password = password; 
-        return this;
-    } 
-    
-    public Date getCreatedAt() { 
-        return createdAt; 
-    } 
-    
-    public void setCreatedAt(Date createdAt) { 
-        this.createdAt = createdAt; 
-    } 
-    
-    public Date getUpdatedAt() { 
-        return updatedAt; 
-    } 
-    
-    public void setUpdatedAt(Date updatedAt) { 
-        this.updatedAt = updatedAt;
-    }
-
+    @ManyToOne(cascade = CascadeType.REMOVE)
+    @JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)
+    private Role role;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role.getName().toString());
+
+        return List.of(authority);
     }
 
     public String getPassword() {
@@ -128,5 +74,76 @@ public class User implements UserDetails{
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public User setId(Integer id) {
+        this.id = id;
+        return this;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public User setFullName(String fullName) {
+        this.fullName = fullName;
+        return this;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public User setEmail(String email) {
+        this.email = email;
+        return this;
+    }
+
+    public User setPassword(String password) {
+        this.password = password;
+        return this;
+    }
+
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+
+    public User setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
+        return this;
+    }
+
+    public Date getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public User setUpdatedAt(Date updatedAt) {
+        this.updatedAt = updatedAt;
+        return this;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public User setRole(Role role) {
+        this.role = role;
+        return this;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", fullName='" + fullName + '\'' +
+                ", email='" + email + '\'' +
+                ", password='" + password + '\'' +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                '}';
     }
 }
