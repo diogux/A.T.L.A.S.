@@ -54,7 +54,7 @@ const Signup = () => {
     <div className="signup-container">
       <form onSubmit={handleSignup} className="signup-form">
         <img className="logo" src={myLogo} alt="Logo" />
-        <h1 className="title">Cadastro</h1>
+        <h1 className="title">Signup</h1>
         {error && <p className="error">{error}</p>}
         <div className="input-group">
           <label htmlFor="email">Email</label>
@@ -67,7 +67,7 @@ const Signup = () => {
           />
         </div>
         <div className="input-group">
-          <label htmlFor="password">Senha</label>
+          <label htmlFor="password">Password</label>
           <input
             type="password"
             id="password"
@@ -77,7 +77,7 @@ const Signup = () => {
           />
         </div>
         <div className="input-group">
-          <label htmlFor="full_name">Nome Completo</label>
+          <label htmlFor="full_name">Full Name</label>
           <input
             type="text"
             id="full_name"
@@ -87,25 +87,25 @@ const Signup = () => {
           />
         </div>
         <div className="input-group">
-          <label htmlFor="preferred_role">Escolha seu Role</label>
+          <label htmlFor="preferred_role">Role</label>
           <select
             id="preferred_role"
             value={preferredRole}
             onChange={(e) => setPreferredRole(e.target.value)} // Atualiza o estado do preferredRole
             required
           >
-            <option value="">Selecione</option>
+            <option value="">Select</option>
             <option value="Director">Director</option>
             <option value="Engineer">Engineer</option>
             <option value="Astronaut">Astronaut</option>
           </select>
         </div>
         <button type="submit" className="signup-button">
-          Cadastrar
+          Signup
         </button>
         <div className="login-link">
             <button onClick={goToLogin} className="login-button">
-            Faça login
+            Login
             </button>
         </div>
       </form>
