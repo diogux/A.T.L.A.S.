@@ -19,11 +19,27 @@ public class AdminController {
         this.userService = userService;
     }
 
-    @PostMapping
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
-    public ResponseEntity<User> createAdministrator(@RequestBody RegisterUserDto registerUserDto) {
-        User createdAdmin = userService.createAdministrator(registerUserDto);
+    // @PostMapping
+    // @PreAuthorize("hasRole('CEO')")
+    // public ResponseEntity<User> createAdministrator(@RequestBody RegisterUserDto registerUserDto) {
+    //     User createdAdmin = userService.createAdministrator(registerUserDto);
 
-        return ResponseEntity.ok(createdAdmin);
+    //     return ResponseEntity.ok(createdAdmin);
+    // }
+
+    // Endpoint para criar um DIRECTOR - acessível somente por CEO
+    @PostMapping("/director")
+    @PreAuthorize("hasRole('CEO')")
+    public ResponseEntity<User> createDirector(@RequestBody RegisterUserDto registerUserDto) {
+        User createdDirector = userService.createDirector(registerUserDto);
+        return ResponseEntity.ok(createdDirector);
+    }
+
+    // Endpoint para criar um ENGINEER - acessível somente por CEO
+    @PostMapping("/engineer")
+    @PreAuthorize("hasRole('CEO')")
+    public ResponseEntity<User> createEngineer(@RequestBody RegisterUserDto registerUserDto) {
+        User createdEngineer = userService.createEngineer(registerUserDto);
+        return ResponseEntity.ok(createdEngineer);
     }
 }

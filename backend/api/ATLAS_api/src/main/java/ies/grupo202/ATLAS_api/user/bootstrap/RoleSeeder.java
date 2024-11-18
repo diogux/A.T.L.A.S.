@@ -24,11 +24,12 @@ public class RoleSeeder implements ApplicationListener<ContextRefreshedEvent> {
     }
 
     private void loadRoles() {
-        RoleEnum[] roleNames = new RoleEnum[] { RoleEnum.USER, RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN };
+        RoleEnum[] roleNames = new RoleEnum[] { RoleEnum.CEO, RoleEnum.ASTRONAUT, RoleEnum.DIRECTOR, RoleEnum.ENGINEER };
         Map<RoleEnum, String> roleDescriptionMap = Map.of(
-            RoleEnum.USER, "Default user role",
-            RoleEnum.ADMIN, "Administrator role",
-            RoleEnum.SUPER_ADMIN, "Super Administrator role"
+            RoleEnum.CEO, "CEO role",
+            RoleEnum.ASTRONAUT, "Astronaut role",
+            RoleEnum.DIRECTOR, "Director role",
+            RoleEnum.ENGINEER, "Engineer role"
         );
 
         Arrays.stream(roleNames).forEach((roleName) -> {

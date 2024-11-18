@@ -36,7 +36,7 @@ public class AuthenticationService {
     }
 
     public User signup(RegisterUserDto input) {
-        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.USER);
+        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.ASTRONAUT); //ALL WHEN SIGNUP ARE ASTRONAUTS
 
         if (optionalRole.isEmpty()) {
             return null;
