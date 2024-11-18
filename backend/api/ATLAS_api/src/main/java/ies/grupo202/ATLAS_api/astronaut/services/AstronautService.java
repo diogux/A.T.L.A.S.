@@ -1,26 +1,28 @@
 package ies.grupo202.ATLAS_api.astronaut.services;
 
 import java.util.List;
+import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
 import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
 import ies.grupo202.ATLAS_api.astronaut.repositories.AstronautRepository;
+import ies.grupo202.ATLAS_api.astronaut.repositories.VitalSignsRepository;
+import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
+import lombok.AllArgsConstructor;
 
 @Service
+@AllArgsConstructor
 public class AstronautService {
 
-    private final AstronautRepository astronautRepository;
-
-    @Autowired
-    public AstronautService(AstronautRepository astronautRepository) {
-        this.astronautRepository = astronautRepository;
-    }
+    private AstronautRepository astronautRepository;
+    private VitalSignsRepository vitalSignsRepository;
 
     public Astronaut getAstronautById(Long id) {
-        return astronautRepository.findById(id).orElse(null);
+        return astronautRepository.findById(id).get();
     }
 
     public List<Astronaut> getAllAstronauts() {
@@ -31,8 +33,23 @@ public class AstronautService {
         return astronautRepository.save(astronaut);
     }
 
+    public Astronaut updateSpaceship(Astronaut astronaut) {
+        return astronautRepository.save(astronaut);
+    }
+
+    public void deleteAstronaut(Long id) {
+        astronautRepository.deleteById(id);
+    }
+
     public VitalSigns getVitalSignsById(Long id) {
-        return getAstronautById(id).getVitalSigns();
+        Optional<VitalSigns> vitalSigns = vitalSignsRepository.findById(id);
+        return vitalSigns.get();    
+    }
+
+    public VitalSigns createVitalSigns(Long id, VitalSigns vitalSigns) {
+        Astronaut astronaut = getAstronautById(id);
+        vitalSigns.setAstronaut(astronaut);
+        return vitalSignsRepository.save(vitalSigns);
     }
 
     public VitalSigns updateVitalSigns(Long id, VitalSigns vitalSigns) {
@@ -44,21 +61,5 @@ public class AstronautService {
         astronautRepository.save(astronaut);
         return vitalSigns;
     }
-
-    // public double getHeartRate(Long id) {
-    //     return getVitalSignsById(id).getHeartRate();
-    // }
-
-    // public double getBloodPressure(Long id) {
-    //     return getVitalSignsById(id).getBloodPressure();
-    // }
-
-    // public double getBodyTemperature(Long id) {
-    //     return getVitalSignsById(id).getBodyTemperature();
-    // }
-
-    // public double getOxygenLevel(Long id) {
-    //     return getVitalSignsById(id).getOxygenLevel();
-    // }
     
 }
