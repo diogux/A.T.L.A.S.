@@ -7,6 +7,7 @@ import Data from './pages/Data';
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from './components/Login';
+import Signup from './components/Signup'; // Importando a página de Signup
 
 function App() {
   return (
@@ -22,7 +23,7 @@ function App() {
           {/* <Route path='/Testing' element={<Testing />} /> */}
         </Routes>
     </BrowserRouter>
-  )
+  );
 }
 
 export default App;
