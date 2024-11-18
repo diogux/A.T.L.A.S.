@@ -4,6 +4,7 @@ import ies.grupo202.ATLAS_api.spaceship.entities.Message;
 import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
 import ies.grupo202.ATLAS_api.spaceship.services.MessageLogService;
 import ies.grupo202.ATLAS_api.spaceship.services.MessageService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +16,7 @@ import java.util.List;
 
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
-@RequestMapping("/api/messages")
+@RequestMapping("/api/v1/messages")
 public class MessageController {
 
     private final MessageService messageService;
@@ -32,9 +33,10 @@ public class MessageController {
     @Operation(summary = "Create a new message")
     @ApiResponse(responseCode = "201", description = "Message created")
     @ApiResponse(responseCode = "400", description = "Invalid input")
-    @PostMapping("/message")
-    public ResponseEntity<Message> createMessage(@RequestBody Message message) {
-        Message createdMessage = messageService.createMessage(message);
+    @PostMapping("{id}/message")
+    public ResponseEntity<Message> createMessage(@PathVariable Long id,
+            @RequestBody Message message) {
+        Message createdMessage = messageService.createMessage(id, message);
         return new ResponseEntity<>(createdMessage, HttpStatus.CREATED);
     }
 
@@ -44,17 +46,35 @@ public class MessageController {
     @GetMapping("/message/{id}")
     public ResponseEntity<Message> getMessageById(@PathVariable Long id) {
         Message message = messageService.getMessageById(id);
-        return message != null ? new ResponseEntity<>(message, HttpStatus.OK)
-                : new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        if (message == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } else {
+            return new ResponseEntity<>(message, HttpStatus.OK);
+        }
     }
+
+    // @Operation(summary = "Get sensor data from a spaceship")
+    // @ApiResponse(responseCode = "404", description = "Not found")
+    // @GetMapping("{id}/sensor_data/")
+    // public ResponseEntity<List<SpaceshipSensorData>>
+    // getSensorDataById(@PathVariable Long id) {
+    // List<SpaceshipSensorData> sensorData =
+    // spaceshipService.getSpaceshipSensorDataBySpaceshipId(id);
+
+    // if (sensorData.isEmpty()) {
+    // return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    // } else {
+    // return new ResponseEntity<>(sensorData, HttpStatus.OK);
+    // }
+    // }
 
     @Operation(summary = "Get all messages")
     @ApiResponse(responseCode = "200", description = "Messages found")
     @ApiResponse(responseCode = "404", description = "Messages not found")
     @GetMapping("/messages")
-    public ResponseEntity<List<Message>> getAllMessages() {
-        List<Message> messages = messageService.getAllMessages();
-        return new ResponseEntity<>(messages, HttpStatus.OK);
+    public List<Message> getAllMessages() {
+        return messageService.getAllMessages();
+        // return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
     @Operation(summary = "Delete a message by id")
@@ -75,14 +95,25 @@ public class MessageController {
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
+    // @Operation(summary = "Get messages by sender", description = "Given a sender,
+    // return all messages sent by it")
+    // @ApiResponse(responseCode = "200", description = "Messages found")
+    // @ApiResponse(responseCode = "404", description = "Messages not found")
+    // @GetMapping("/messages/sender")
+    // public ResponseEntity<List<Message>> getMessagesBySender(@RequestParam String
+    // sender) {
+    // List<Message> messages = messageService.getMessagesBySender(sender);
+    // return new ResponseEntity<>(messages, HttpStatus.OK);
+    // }
+
     // ------------------- MessageLog Endpoints -------------------
 
     @Operation(summary = "Create a new message log")
     @ApiResponse(responseCode = "201", description = "Message log created")
     @ApiResponse(responseCode = "400", description = "Invalid input")
-    @PostMapping("/log")
-    public ResponseEntity<MessageLog> createMessageLog(@RequestBody MessageLog messageLog) {
-        MessageLog createdLog = messageLogService.createMessageLog(messageLog);
+    @PostMapping("{id}/log")
+    public ResponseEntity<MessageLog> createMessageLog(@PathVariable Long id, @RequestBody MessageLog messageLog) {
+        MessageLog createdLog = messageLogService.createMessageLog(id, messageLog);
         return new ResponseEntity<>(createdLog, HttpStatus.CREATED);
     }
 
