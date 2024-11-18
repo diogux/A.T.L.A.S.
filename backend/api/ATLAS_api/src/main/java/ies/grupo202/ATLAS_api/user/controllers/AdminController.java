@@ -22,15 +22,6 @@ public class AdminController {
         this.userService = userService;
     }
 
-    // @PostMapping
-    // @PreAuthorize("hasRole('CEO')")
-    // public ResponseEntity<User> createAdministrator(@RequestBody RegisterUserDto registerUserDto) {
-    //     User createdAdmin = userService.createAdministrator(registerUserDto);
-
-    //     return ResponseEntity.ok(createdAdmin);
-    // }
-
-    // Endpoint para criar um DIRECTOR - acessível somente por CEO
     @Operation(summary = "Create a new Director")
     @ApiResponse(responseCode = "200", description = "Director created successfully")
     @ApiResponse(responseCode = "400", description = "Invalid input")
@@ -41,7 +32,6 @@ public class AdminController {
         return ResponseEntity.ok(createdDirector);
     }
 
-    // Endpoint para criar um ENGINEER - acessível somente por CEO
     @Operation(summary = "Create a new Engineer")
     @ApiResponse(responseCode = "200", description = "Engineer created successfully")
     @ApiResponse(responseCode = "400", description = "Invalid input")

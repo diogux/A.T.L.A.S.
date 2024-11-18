@@ -40,7 +40,7 @@ public class AuthenticationService {
         if (choseRole == null || choseRole.isBlank()) {
             choseRole = "ASTRONAUT";
         }
-        //Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.ASTRONAUT); //ALL WHEN SIGNUP ARE ASTRONAUTS
+        
         Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.valueOf(choseRole.toUpperCase()));
 
         if (optionalRole.isEmpty()) {
