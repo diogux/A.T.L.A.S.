@@ -40,9 +40,6 @@ function Navbar() {
             <FontAwesomeIcon icon={faDatabase} className="nav-icon" /><br/> DATA
           </Link>
         </li>
-        <li>
-          <Link to="/Testing">Testing</Link>
-        </li>
       </ul>
     </nav>
   );

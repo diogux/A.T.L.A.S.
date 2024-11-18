@@ -1,67 +1,108 @@
-// App.js
 import React from "react";
 import "../atlas.css";
 import Navbar from "../components/Navbar";
 import Status from "../components/Status";
 import logo from "../assets/atlas_logo.png";
-import { faCheckCircle, faHeartbeat, faGlobe, faCompass, faThermometerHalf, faBatteryHalf, faSatelliteDish } from "@fortawesome/free-solid-svg-icons";
 import satellite from "../assets/satellite.png";
-import joao from "../assets/joaocuco.png"
-import lua from "../assets/luadipa.png"
-import juan from "../assets/juan.png"
-import ana from "../assets/ana.png"
-import Gauge from "../components/Gauge";
+import { LineChart } from '@mui/x-charts/LineChart';
+import { axisClasses } from '@mui/x-charts/ChartsAxis';
 
-
-// esta info terá de ser fetched pela API
-const statusData = [
-  { title: "ALL SYSTEMS CHECK", status: "Normal", icon: faCheckCircle },
-  { title: "LIFE SUPPORT", status: "Normal", icon: faHeartbeat },
-  { title: "SURROUNDINGS", status: "No threats detected", icon: faGlobe },
-  { title: "NAVIGATION SYSTEM", status: "New trajectory defined", icon: faCompass, className: "status-item-navigation" },
-  { title: "THERMAL SYSTEM", status: "Normal", icon: faThermometerHalf },
-  { title: "POWER SYSTEM", status: "Battery level: 45%", icon: faBatteryHalf, className: "status-item-power" },
-  { title: "COMMUNICATIONS", status: "Normal", icon: faSatelliteDish }
-];
-
-const astronauts = [
-  { name: 'JOÃO CUCO', status: 'Normal', imgSrc: joao },
-  { name: 'LUA DIPA', status: 'Normal', imgSrc: lua },
-  { name: 'JUAN DIRECTION', status: 'Asleep', imgSrc: juan },
-  { name: 'ANA CONDA', status: 'Injured', imgSrc: ana },
-];
 
 function App() {
+  // Placeholder log data
+  const logs = [
+    { time: "11:10", name: "João Cuco", message: "Good job, everyone! Also, need someone to help me fix the toilet :(" },
+    { time: "11:05", name: "Lua Dipa", message: "Adjusting sensor sensitivity to account for radiation spike. System response looks stable." },
+    { time: "11:01", name: "Mona Luísa", message: "Juan, please confirm fuel levels. We’re seeing a slight discrepancy in the readings." },
+    { time: "10:18", name: "Lua Dipa", message: "Acknowledging temperature alert. I’ll monitor the external cooling systems closely and advise on necessary adjustments." },
+    { time: "10:12", name: "Ana Conda", message: "Running diagnostics on the navigation system. I’ll confirm if the recalibration fixed the drift issue shortly." },
+  ];
+
   return (
     <div className="app-container">
       <div className="crew-container">
-      <div className="header">A.T.L.A.S. COMMUNICATION</div>
+        <div className="header">A.T.L.A.S. COMMUNICATION</div>
 
-      <Status statusItems={statusData} />
-      <div className="metrics-container">
-        <div className="gauge-row">
-          <Gauge label="Body Temp" value={37.5} unit="°C" />
-          <p>RESPONSE TIME</p>
-          <Gauge label="Heart Rate" value={76} unit="BPM" />
+        <Status />
+
+        {/* Main Content */}
+        <div className="comms-container">
+          <div className="graph-row">
+
+            {/* Placeholder for the graph */}
+            <div className="response-time-graph">
+
+              <div style={{ textAlign: 'center' }}>
+            <h2>Response Time</h2>
+
+                <LineChart
+                  sx={() => ({
+                    [`.${axisClasses.root}`]: {
+                      [`.${axisClasses.tick}, .${axisClasses.line}`]: {
+                        stroke: '#ffffff',
+                        strokeWidth: 3,
+                      },
+                      [`.${axisClasses.tickLabel}`]: {
+                        fill: '#ffffff',
+                      },
+                    },
+                  })}
+                  xAxis={[{ data: [1, 2, 3, 5, 8, 10] }]}
+                  series={[
+                    {
+                      data: [2, 5.5, 2, 8.5, 1.5, 5],
+                    },
+                  ]}
+                  width={600}
+                  height={280}
+                  grid={{ vertical: true, horizontal: true }}
+                />
+              </div>
+
+            </div>
+          </div>
+
+          <div className="gauge-row-with-rocket">
+            <div className="gauge-column">
+              {/* Empty column for layout symmetry */}
+            </div>
+            <div className="rocket-container">
+              <img className="satellite-image" src={satellite} alt="Satellite" />
+            </div>
+            <div className="gauge-column">
+              {/* Empty column for layout symmetry */}
+            </div>
+          </div>
         </div>
 
-        <div className="gauge-row-with-rocket">
-          <div className="gauge-column">
-            <Gauge label="Respiratory Rate" value={16} unit="°C" />
+        {/* Intercom Log Section */}
+        <div className="intercom-log-section">
+          <div className="intercom-log-header">
+            <input
+              type="text"
+              className="intercom-search"
+              placeholder="Search for messages"
+            />
           </div>
-          <div className="rocket-container">
-            <img className="satellite-image" src={satellite} alt="Rocket" />
+          <div className="intercom-log">
+            {logs.map((log, index) => (
+              <div key={index} className="intercom-log-item">
+                <p>
+                  <span className="log-time">[{log.time}]</span>
+                  <span className="log-name">{log.name}:</span>
+                  <span className="log-message">“{log.message}”</span>
+                </p>
+              </div>
+            ))}
           </div>
-          <div className="gauge-column">
-          <Gauge label="Blood Pressure" value={"100/70"} unit="mmHg" />
-          </div>
+          <button className="load-more-button">Load More</button>
         </div>
-      </div>
 
-      <Navbar />
-      <div className="logo-section">
-        <img className="logo-image" src={logo} alt="ATLAS Logo" />
-      </div>
+        {/* Navbar and Logo */}
+        <Navbar />
+        <div className="logo-section">
+          <img className="logo-image" src={logo} alt="ATLAS Logo" />
+        </div>
       </div>
     </div>
   );
