@@ -4,7 +4,7 @@ import ies.grupo202.ATLAS_api.user.dtos.RegisterUserDto;
 import ies.grupo202.ATLAS_api.user.entities.User;
 import ies.grupo202.ATLAS_api.user.services.UserService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+//import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,7 +29,7 @@ public class AdminController {
 
     // Endpoint para criar um DIRECTOR - acessível somente por CEO
     @PostMapping("/director")
-    @PreAuthorize("hasRole('CEO')")
+    // @PreAuthorize("hasRole('CEO')")
     public ResponseEntity<User> createDirector(@RequestBody RegisterUserDto registerUserDto) {
         User createdDirector = userService.createDirector(registerUserDto);
         return ResponseEntity.ok(createdDirector);
@@ -37,7 +37,7 @@ public class AdminController {
 
     // Endpoint para criar um ENGINEER - acessível somente por CEO
     @PostMapping("/engineer")
-    @PreAuthorize("hasRole('CEO')")
+    // @PreAuthorize("hasRole('CEO')")
     public ResponseEntity<User> createEngineer(@RequestBody RegisterUserDto registerUserDto) {
         User createdEngineer = userService.createEngineer(registerUserDto);
         return ResponseEntity.ok(createdEngineer);
