@@ -1,99 +1,90 @@
-/* Container principal da página */
 .signup-container {
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
-    background-color: #f9fafb; /* Um tom mais suave de cinza claro */
-    padding: 20px;
+    background-color: #0B1C2C; /* Dark navy blue background */
   }
   
-  /* Formulário de Signup */
   .signup-form {
-    width: 100%;
-    max-width: 400px;
-    background-color: #ffffff; /* Cor de fundo clara para o formulário */
-    padding: 30px;
+    background-color: #F5F5F5; /* Light grey form background */
+    padding: 40px;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Sombra suave para destacar o formulário */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: 400px;
   }
   
-  /* Logo */
   .logo {
     display: block;
     margin: 0 auto 20px;
-    width: 120px;
+    width: 150px;
+    height: auto;
   }
   
-  /* Título */
   .title {
     text-align: center;
-    font-size: 24px;
-    color: #333; /* Cor escura para o título */
+    color: #333;
+    margin-bottom: 30px;
+  }
+  
+  .input-group {
     margin-bottom: 20px;
   }
   
-  /* Grupo de entrada */
-  .input-group {
-    margin-bottom: 15px;
-  }
-  
-  /* Rótulo dos campos de entrada */
   .input-group label {
-    font-size: 14px;
-    color: #666; /* Cor de texto suave para os rótulos */
-    margin-bottom: 5px;
     display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
   }
   
-  /* Estilo dos campos de entrada e seleção */
   .input-group input,
   .input-group select {
     width: 100%;
     padding: 12px;
-    font-size: 16px;
-    color: #333; /* Texto escuro para fácil leitura */
-    border: 1px solid #ddd; /* Borda suave */
+    border: 1px solid #ccc;
     border-radius: 4px;
-    background-color: #f9f9f9; /* Fundo claro para os campos de entrada */
-    box-sizing: border-box;
-  }
-  
-  /* Aparência ao focar nos campos */
-  .input-group input:focus,
-  .input-group select:focus {
-    border-color: #7da9d8; /* Cor de borda azul suave no foco */
-    outline: none;
-  }
-  
-  /* Mensagem de erro */
-  .error {
-    color: #d9534f; /* Vermelho mais suave */
-    font-size: 14px;
-    margin-bottom: 15px;
-    text-align: center;
-  }
-  
-  /* Estilo do botão de signup */
-  .signup-button {
-    width: 100%;
-    padding: 12px;
     font-size: 16px;
-    color: white;
-    background-color: #5bc0de; /* Cor de fundo do botão suave */
+    background-color: white;
+    color: #333; /* Set text color to black */
+  }
+  
+  .signup-button {
+    display: block;
+    width: 100%;
+    background-color: #007bff; /* Blue button color */
+    color: #fff;
+    padding: 12px;
     border: none;
     border-radius: 4px;
+    font-size: 16px;
     cursor: pointer;
-    transition: background-color 0.3s ease;
+    transition: background-color 0.3s;
   }
   
-  /* Efeito de hover no botão */
   .signup-button:hover {
-    background-color: #31b0d5; /* Cor do botão ao passar o mouse */
+    background-color: #0056b3; /* Darker blue on hover */
   }
   
-  /* Efeito de pressionar o botão */
-  .signup-button:active {
-    background-color: #1a8fb1; /* Cor mais escura ao clicar */
+  .error {
+    color: #dc3545; /* Red error message color */
+    text-align: center;
+    margin-bottom: 20px;
   }
   
+  .login-link {
+    text-align: center;
+    margin-top: 20px;
+  }
+  
+  .login-button {
+    background-color: transparent;
+    color: #007bff;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  
+  .login-button:hover {
+    text-decoration: underline;
+  }
