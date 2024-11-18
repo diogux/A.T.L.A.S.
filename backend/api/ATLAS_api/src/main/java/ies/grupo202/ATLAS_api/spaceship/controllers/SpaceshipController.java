@@ -28,7 +28,7 @@ import java.time.format.DateTimeParseException;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin
 @RestController
 @AllArgsConstructor
 @RequestMapping("api/v1/spaceship")
