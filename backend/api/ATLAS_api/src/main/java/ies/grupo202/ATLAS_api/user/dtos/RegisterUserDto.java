@@ -4,6 +4,7 @@ public class RegisterUserDto {
     private String email;
     private String password;
     private String fullName;
+    private String preferredRole; // Novo campo adicionado
 
     public String getEmail() {
         return email;
@@ -32,12 +33,22 @@ public class RegisterUserDto {
         return this;
     }
 
+    public String getPreferredRole() { // Getter para o preferredRole
+        return preferredRole;
+    }
+
+    public RegisterUserDto setPreferredRole(String preferredRole) { // Setter para o preferredRole
+        this.preferredRole = preferredRole;
+        return this;
+    }
+
     @Override
     public String toString() {
         return "RegisterUserDto{" +
                 "email='" + email + '\'' +
                 ", password='" + password + '\'' +
                 ", fullName='" + fullName + '\'' +
+                ", preferredRole='" + preferredRole + '\'' + // Incluindo no toString
                 '}';
     }
 }
