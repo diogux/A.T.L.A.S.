@@ -1,12 +1,9 @@
-import axios from 'axios';
+import apiClient from "./api";
 
-const client = axios.create({
-    baseURL: 'http://localhost:8080/api/v1'
-});
 
 export const getAllAstronauts = async () => {
     try {
-      const response = await client.get(`/astronaut/astronauts`);
+      const response = await apiClient.get(`/astronaut/astronauts`);
       return response.data;
     } catch (error) {
       console.error("Error fetching astronauts:", error);

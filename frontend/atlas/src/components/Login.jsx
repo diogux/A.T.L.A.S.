@@ -14,6 +14,9 @@ const Login = () => {
     e.preventDefault();
     setError('');
 
+    
+    
+
     try {
       const response = await fetch('http://localhost:8080/auth/login', {
         method: 'POST',

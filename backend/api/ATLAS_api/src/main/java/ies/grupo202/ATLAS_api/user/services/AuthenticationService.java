@@ -7,12 +7,15 @@ import ies.grupo202.ATLAS_api.user.entities.RoleEnum;
 import ies.grupo202.ATLAS_api.user.entities.User;
 import ies.grupo202.ATLAS_api.user.repositories.RoleRepository;
 import ies.grupo202.ATLAS_api.user.repositories.UserRepository;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +25,9 @@ public class AuthenticationService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+
+    @Value("${cors.allowed-origins}")
+    private String stringCors;  //testeeeeeeeeeeeee
 
     public AuthenticationService(
         UserRepository userRepository,
@@ -73,5 +79,13 @@ public class AuthenticationService {
         userRepository.findAll().forEach(users::add);
 
         return users;
+    }
+
+    public void printCorsValue() {
+        List<String> corsOriginsList = Arrays.asList(stringCors.split(","));
+
+        // Imprime cada item da lista
+        System.out.println("Lista de cors.allowed-origins:");
+        corsOriginsList.forEach(System.out::println);
     }
 }
