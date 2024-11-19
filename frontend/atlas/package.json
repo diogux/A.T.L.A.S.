@@ -10,14 +10,19 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "atlas": "file:",
+    "@emotion/react": "^11.13.3",
+    "@emotion/styled": "^11.13.0",
     "@fortawesome/fontawesome-svg-core": "^6.6.0",
     "@fortawesome/free-solid-svg-icons": "^6.6.0",
     "@fortawesome/react-fontawesome": "^0.2.2",
-    "atlas": "file:",
+    "@mui/material": "^6.1.7",
+    "@mui/x-charts": "^7.22.2",
     "axios": "^1.7.7",
     "react": "^18.3.1",
     "react-circular-progressbar": "^2.1.0",
     "react-dom": "^18.3.1",
+    "react-modal": "^3.16.1",
     "react-router-dom": "^6.28.0",
     "styled-components": "^6.1.13"
   },

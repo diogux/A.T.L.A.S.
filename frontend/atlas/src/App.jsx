@@ -4,7 +4,6 @@ import Communication from './pages/Communication';
 import Alerts from './pages/Alerts';
 import Reports from './pages/Reports';
 import Data from './pages/Data';
-import Testing from './pages/Testing';
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from './components/Login';
@@ -22,7 +21,6 @@ function App() {
         <Route path='/reports' element={<Reports />} />
         <Route path='/communication' element={<Communication />} />
         <Route path='/data' element={<Data />} />
-        <Route path='/testing' element={<Testing />} />
       </Routes>
     </BrowserRouter>
   );
