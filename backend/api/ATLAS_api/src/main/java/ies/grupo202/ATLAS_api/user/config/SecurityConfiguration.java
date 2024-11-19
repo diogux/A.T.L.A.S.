@@ -24,7 +24,7 @@ import java.util.Arrays;
 public class SecurityConfiguration {
 
     @Value("${cors.allowed-origins}")
-    private String[] allowedOrigins;
+    private String stringCors;  //testeeeeeeeeeeeee
 
     private final AuthenticationProvider authenticationProvider;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -61,9 +61,13 @@ public class SecurityConfiguration {
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(Arrays.asList(allowedOrigins));
+        List<String> corsOriginsList = Arrays.asList(stringCors.split(","));
+
+        configuration.setAllowedOrigins(corsOriginsList);
         configuration.setAllowedMethods(List.of("GET","POST"));
         configuration.setAllowedHeaders(List.of("Authorization","Content-Type"));
+        configuration.setExposedHeaders(List.of("Authorization"));
+
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 

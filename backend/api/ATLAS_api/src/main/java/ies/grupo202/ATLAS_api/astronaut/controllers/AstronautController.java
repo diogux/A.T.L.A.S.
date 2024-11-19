@@ -21,8 +21,6 @@ import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import java.util.List;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
-
-@CrossOrigin
 @RestController
 @RequestMapping("/api/v1/astronaut")
 public class AstronautController {
