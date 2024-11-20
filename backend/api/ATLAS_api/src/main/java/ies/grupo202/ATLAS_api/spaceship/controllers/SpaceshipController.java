@@ -28,7 +28,6 @@ import java.time.format.DateTimeParseException;
 
 import java.util.List;
 
-@CrossOrigin
 @RestController
 @AllArgsConstructor
 @RequestMapping("api/v1/spaceship")
