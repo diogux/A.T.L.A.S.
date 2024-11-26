@@ -15,6 +15,6 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("SELECT m FROM Message m WHERE m.message LIKE %:substring%")
     List<Message> findByMessageContaining(@Param("substring") String substring);
 
-    @Query("SELECT m FROM Message m WHERE m.sender = :sender")
-    List<Message> findBySender(@Param("sender") String sender);
+    List<Message> findBySender_Name(String senderName);
+
 }

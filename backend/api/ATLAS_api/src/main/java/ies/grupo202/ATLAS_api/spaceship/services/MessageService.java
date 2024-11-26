@@ -47,7 +47,10 @@ public class MessageService {
         return messageRepository.findByMessageContaining(substring);
     }
 
-    public List<Message> getMessagesBySender(String sender) {
-        return messageRepository.findBySender(sender);
+    // "_Name" is a reserved keyword in JPA used to reference the name of the entity
+    public List<Message> getMessagesBySenderName(String senderName) {
+        return messageRepository.findBySender_Name(senderName);
     }
+
+    
 }
