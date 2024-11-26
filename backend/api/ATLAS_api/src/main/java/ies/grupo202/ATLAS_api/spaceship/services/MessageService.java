@@ -46,4 +46,8 @@ public class MessageService {
     public List<Message> getMessagesContaining(String substring) {
         return messageRepository.findByMessageContaining(substring);
     }
+
+    public List<Message> getMessagesBySender(String sender) {
+        return messageRepository.findBySender(sender);
+    }
 }
