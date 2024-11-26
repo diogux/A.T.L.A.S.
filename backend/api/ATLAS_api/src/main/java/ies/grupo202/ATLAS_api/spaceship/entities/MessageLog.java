@@ -29,10 +29,4 @@ public class MessageLog {
 
     @OneToMany(mappedBy = "messageLog")
     private List<Message> messages;
-
-    @Column(nullable = false)
-    private Long periodicity;
-
-    @ElementCollection
-    private List<Long> responseTimeArray;
 }

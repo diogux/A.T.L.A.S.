@@ -52,28 +52,12 @@ public class MessageController {
         }
     }
 
-    // @Operation(summary = "Get sensor data from a spaceship")
-    // @ApiResponse(responseCode = "404", description = "Not found")
-    // @GetMapping("{id}/sensor_data/")
-    // public ResponseEntity<List<SpaceshipSensorData>>
-    // getSensorDataById(@PathVariable Long id) {
-    // List<SpaceshipSensorData> sensorData =
-    // spaceshipService.getSpaceshipSensorDataBySpaceshipId(id);
-
-    // if (sensorData.isEmpty()) {
-    // return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-    // } else {
-    // return new ResponseEntity<>(sensorData, HttpStatus.OK);
-    // }
-    // }
-
     @Operation(summary = "Get all messages")
     @ApiResponse(responseCode = "200", description = "Messages found")
     @ApiResponse(responseCode = "404", description = "Messages not found")
     @GetMapping("/messages")
     public List<Message> getAllMessages() {
         return messageService.getAllMessages();
-        // return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
     @Operation(summary = "Delete a message by id")
@@ -94,16 +78,14 @@ public class MessageController {
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
-    // @Operation(summary = "Get messages by sender", description = "Given a sender,
-    // return all messages sent by it")
-    // @ApiResponse(responseCode = "200", description = "Messages found")
-    // @ApiResponse(responseCode = "404", description = "Messages not found")
-    // @GetMapping("/messages/sender")
-    // public ResponseEntity<List<Message>> getMessagesBySender(@RequestParam String
-    // sender) {
-    // List<Message> messages = messageService.getMessagesBySender(sender);
-    // return new ResponseEntity<>(messages, HttpStatus.OK);
-    // }
+    @Operation(summary = "Get messages by sender", description = "Given a sender, return all messages sent by it")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/messages/sender")
+    public ResponseEntity<List<Message>> getMessagesBySender(@RequestParam String sender) {
+        List<Message> messages = messageService.getMessagesBySender(sender);
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
 
     // ------------------- MessageLog Endpoints -------------------
 
