@@ -125,4 +125,13 @@ public class MessageController {
         messageLogService.deleteMessageLog(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+
+    @Operation(summary = "Get message logs by Spaceship id", description = "Given an id, return all message logs attached to it")
+    @ApiResponse(responseCode = "200", description = "Message logs found")
+    @ApiResponse(responseCode = "404", description = "Message logs not found")
+    @GetMapping("/logs/spaceship")
+    public ResponseEntity<List<MessageLog>> getMessageLogsBySpaceshipId(@RequestParam Long id) {
+        List<MessageLog> messageLogs = messageLogService.getMessageLogsBySpaceshipId(id);
+        return new ResponseEntity<>(messageLogs, HttpStatus.OK);
+    }
 }

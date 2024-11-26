@@ -51,6 +51,5 @@ public class MessageService {
     public List<Message> getMessagesBySenderName(String senderName) {
         return messageRepository.findBySender_Name(senderName);
     }
-
     
 }

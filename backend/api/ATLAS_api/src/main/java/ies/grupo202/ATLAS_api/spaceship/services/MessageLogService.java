@@ -47,7 +47,8 @@ public class MessageLogService {
         messageLogRepository.deleteById(id);
     }
 
-    public List<MessageLog> getMessageLogsBySpaceshipId(Long spaceship_id) {
-        return messageLogRepository.findBySpaceshipId(spaceship_id);
+    // "_Id" is a reserved keyword in JPA used to reference the id of the entity
+    public List<MessageLog> getMessageLogsBySpaceshipId(Long spaceshipId) {
+        return messageLogRepository.findBySpaceship_Id(spaceshipId);
     }
 }

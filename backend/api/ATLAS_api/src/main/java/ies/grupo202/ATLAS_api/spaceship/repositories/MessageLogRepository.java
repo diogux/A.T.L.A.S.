@@ -8,6 +8,6 @@ import java.util.List;
 
 @Repository
 public interface MessageLogRepository extends JpaRepository<MessageLog, Long> {
-    // Define custom queries here if needed
-    public List<MessageLog> findBySpaceshipId(Long spaceship_id);
+
+    List<MessageLog> findBySpaceship_Id(Long spaceshipId);
 }
