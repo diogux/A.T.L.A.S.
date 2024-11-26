@@ -83,7 +83,7 @@ public class MessageController {
     @ApiResponse(responseCode = "404", description = "Messages not found")
     @GetMapping("/messages/sender")
     public ResponseEntity<List<Message>> getMessagesBySender(@RequestParam String sender) {
-        List<Message> messages = messageService.getMessagesBySender(sender);
+        List<Message> messages = messageService.getMessagesBySenderName(sender);
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
