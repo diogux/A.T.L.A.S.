@@ -73,6 +73,28 @@ public class SpaceshipService {
         return spaceshipSensorDataRepository.save(spaceshipSensorData);
     }
 
+    public SpaceshipSensorData createSensorDataByMessage(Long spaceshipId, List<Double> values, LocalDateTime timestamp) {
+        Spaceship spaceship = getSpaceshipById(spaceshipId);
+        SpaceshipSensorData sensorData = new SpaceshipSensorData();
+        sensorData.setSpaceship(spaceship);
+        sensorData.setCabinTemperature(values.get(0));
+        sensorData.setCabinPressure(values.get(1));
+        sensorData.setCo2Level(values.get(2));
+        sensorData.setPpo2Level(values.get(3));
+        sensorData.setIntTemperature(values.get(4));
+        sensorData.setExtTemperature(values.get(5));
+        sensorData.setHumidity(values.get(6));
+        sensorData.setBattery(values.get(7));
+        sensorData.setVelocity(values.get(8));
+        sensorData.setAltitude(values.get(9));
+        sensorData.setApogee(values.get(10));
+        sensorData.setPerigee(values.get(11));
+        sensorData.setInclination(values.get(12));
+        sensorData.setRange(values.get(13));
+        sensorData.setTimestamp(timestamp);
+        return spaceshipSensorDataRepository.save(sensorData);
+    }
+
     public void deleteAllSpaceshipSensorData() {
         spaceshipSensorDataRepository.deleteAll();
     }
