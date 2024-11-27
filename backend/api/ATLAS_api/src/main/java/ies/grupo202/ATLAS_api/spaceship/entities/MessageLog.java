@@ -3,6 +3,8 @@ package ies.grupo202.ATLAS_api.spaceship.entities;
 import jakarta.persistence.*;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,13 +22,11 @@ public class MessageLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "message_log_id")
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "spaceship_id", referencedColumnName = "id", nullable = false)
+    @JsonBackReference
+    private Spaceship spaceship;
+
+    @OneToMany(mappedBy = "messageLog")
     private List<Message> messages;
-
-    @Column(nullable = false)
-    private Long periodicity;
-
-    @ElementCollection
-    private List<Long> responseTimeArray;
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Gauge from "../components/Gauge";
 import ProgressBar from "../components/ProgressBar";
 import "../atlas.css";
@@ -17,6 +17,7 @@ function App() {
       const data = await getLatestData(1); // Replace with dynamic spaceship ID if needed
       if (data) {
         setSensorData(data);
+        console.log(data);           //TIRAR ISSO DEPOIS
       }
     };
 
