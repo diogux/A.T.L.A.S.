@@ -1,10 +1,11 @@
 package ies.grupo202.ATLAS_api.spaceship.services;
 
 import lombok.AllArgsConstructor;
-
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
 import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,11 +14,15 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
 
-import org.springframework.cglib.core.Local;
+//import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+//import java.time.format.DateTimeFormatter;
+
+import java.util.stream.Collectors;
+
+import java.util.stream.Collectors;
 
 
 @Service
@@ -26,6 +31,7 @@ public class SpaceshipService {
 
     private SpaceshipRepository spaceshipRepository;
     private SpaceshipSensorDataRepository spaceshipSensorDataRepository;
+    private AlertRepository alertRepository;
 
     public List<Spaceship> getAllSpaceships() {
         return spaceshipRepository.findAll();
@@ -95,7 +101,6 @@ public class SpaceshipService {
 
     public List<SpaceshipSensorData> getSpaceshipSensorDataByTimestamp(String TIMESTAMP) {
         List<SpaceshipSensorData> sensorData = getAllSpaceshipSensorData();
-        // 2024-11-04T10:30:00
         LocalDateTime timestamp = LocalDateTime.parse(TIMESTAMP);
         System.out.println(timestamp);
         List<SpaceshipSensorData> result = new ArrayList<>();
@@ -116,5 +121,40 @@ public class SpaceshipService {
         spaceship.setStatus(newStatus); 
         return spaceshipRepository.save(spaceship); 
     }
+
+
+    public SpaceshipSensorData getLatestSpaceshipSensorData(Long id) {
+        Spaceship spaceship = getSpaceshipById(id);
+        List<SpaceshipSensorData> sensorData = spaceship.getSensorData();
+        if (sensorData.isEmpty()) {
+            return null;
+        }
+        return sensorData.get(sensorData.size() - 1);
+    }
+
+    public Alert createAlert(Long id, Alert alert) {
+        Spaceship spaceship = getSpaceshipById(id);
+        alert.setSpaceship(spaceship);
+        return alertRepository.save(alert);
+    }
+
+    public List<Alert> getAlerts(Long id) {
+        Spaceship spaceship = getSpaceshipById(id);
+        return spaceship.getAlerts();
+    }
+
+    public List<SpaceshipSensorData> getSpaceshipSensorDataByTimeFrame(Long id, LocalDateTime start, LocalDateTime end) {
+
+        // FIrst get all the sensor data from the spaceship
+        List<SpaceshipSensorData> sensorData = getSpaceshipSensorDataBySpaceshipId(id);
+
+        // Then filter the data by the time frame
+        return sensorData.stream()
+                .filter(data -> !data.getTimestamp().isBefore(start) && !data.getTimestamp().isAfter(end))
+                .collect(Collectors.toList());
+
+
+
+        }
 
 }
