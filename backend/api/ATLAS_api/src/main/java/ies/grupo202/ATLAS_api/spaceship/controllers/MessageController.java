@@ -5,27 +5,22 @@ import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
 import ies.grupo202.ATLAS_api.spaceship.services.MessageLogService;
 import ies.grupo202.ATLAS_api.spaceship.services.MessageService;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import lombok.AllArgsConstructor;
 
 import java.util.List;
 
 @RestController
+@AllArgsConstructor
 @RequestMapping("/api/v1/messages")
 public class MessageController {
 
     private final MessageService messageService;
     private final MessageLogService messageLogService;
-
-    @Autowired
-    public MessageController(MessageService messageService, MessageLogService messageLogService) {
-        this.messageService = messageService;
-        this.messageLogService = messageLogService;
-    }
 
     // ------------------- Message Endpoints -------------------
 
@@ -52,12 +47,13 @@ public class MessageController {
         }
     }
 
-    @Operation(summary = "Get all messages")
+    @Operation(summary = "Get all messages in a messageLog")
     @ApiResponse(responseCode = "200", description = "Messages found")
     @ApiResponse(responseCode = "404", description = "Messages not found")
-    @GetMapping("/messages")
-    public List<Message> getAllMessages() {
-        return messageService.getAllMessages();
+    @GetMapping("/{id}/messages")
+    public ResponseEntity<List<Message>> getMessagesByMessageLogId(@PathVariable Long id) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
     @Operation(summary = "Delete a message by id")

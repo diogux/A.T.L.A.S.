@@ -4,24 +4,19 @@ import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
 import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
 import ies.grupo202.ATLAS_api.spaceship.repositories.MessageLogRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import lombok.AllArgsConstructor;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@AllArgsConstructor
 public class MessageLogService {
 
     private MessageLogRepository messageLogRepository;
     private SpaceshipRepository spaceshipRepository;
-
-    @Autowired
-    public MessageLogService(MessageLogRepository messageLogRepository, SpaceshipRepository spaceshipRepository) {
-        this.messageLogRepository = messageLogRepository;
-        this.spaceshipRepository = spaceshipRepository;
-    }
 
     public MessageLog createMessageLog(Long spaceship_id, MessageLog messageLog) {
         Spaceship spaceship = getSpaceshipById(spaceship_id);
