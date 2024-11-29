@@ -22,9 +22,6 @@ import java.time.LocalDateTime;
 
 import java.util.stream.Collectors;
 
-import java.util.stream.Collectors;
-
-
 @Service
 @AllArgsConstructor
 public class SpaceshipService {
@@ -36,7 +33,7 @@ public class SpaceshipService {
     public List<Spaceship> getAllSpaceships() {
         return spaceshipRepository.findAll();
     }
-    
+
     public Spaceship getSpaceshipById(Long id) {
         Optional<Spaceship> spaceship = spaceshipRepository.findById(id);
         return spaceship.get();
@@ -73,6 +70,28 @@ public class SpaceshipService {
         return spaceshipSensorDataRepository.save(spaceshipSensorData);
     }
 
+    public SpaceshipSensorData createSensorDataByMessage(Long spaceshipId, List<Double> values, LocalDateTime timestamp) {
+        Spaceship spaceship = getSpaceshipById(spaceshipId);
+        SpaceshipSensorData sensorData = new SpaceshipSensorData();
+        sensorData.setSpaceship(spaceship);
+        sensorData.setCabinTemperature(values.get(0));
+        sensorData.setCabinPressure(values.get(1));
+        sensorData.setCo2Level(values.get(2));
+        sensorData.setPpo2Level(values.get(3));
+        sensorData.setIntTemperature(values.get(4));
+        sensorData.setExtTemperature(values.get(5));
+        sensorData.setHumidity(values.get(6));
+        sensorData.setBattery(values.get(7));
+        sensorData.setVelocity(values.get(8));
+        sensorData.setAltitude(values.get(9));
+        sensorData.setApogee(values.get(10));
+        sensorData.setPerigee(values.get(11));
+        sensorData.setInclination(values.get(12));
+        sensorData.setRange(values.get(13));
+        sensorData.setTimestamp(timestamp);
+        return spaceshipSensorDataRepository.save(sensorData);
+    }
+
     public void deleteAllSpaceshipSensorData() {
         spaceshipSensorDataRepository.deleteAll();
     }
@@ -92,12 +111,10 @@ public class SpaceshipService {
         return result;
     }
 
-
     public List<SpaceshipSensorData> getSpaceshipSensorDataBySpaceshipId(Long id) {
         Spaceship spaceship = getSpaceshipById(id);
         return spaceship.getSensorData();
     }
-
 
     public List<SpaceshipSensorData> getSpaceshipSensorDataByTimestamp(String TIMESTAMP) {
         List<SpaceshipSensorData> sensorData = getAllSpaceshipSensorData();
@@ -112,16 +129,16 @@ public class SpaceshipService {
 
         return null;
     }
+
     public Spaceship updateSpaceshipStatus(Long id, String newStatus) {
         Optional<Spaceship> spaceshipOptional = spaceshipRepository.findById(id);
         if (spaceshipOptional.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Spaceship not found");
         }
         Spaceship spaceship = spaceshipOptional.get();
-        spaceship.setStatus(newStatus); 
-        return spaceshipRepository.save(spaceship); 
+        spaceship.setStatus(newStatus);
+        return spaceshipRepository.save(spaceship);
     }
-
 
     public SpaceshipSensorData getLatestSpaceshipSensorData(Long id) {
         Spaceship spaceship = getSpaceshipById(id);
@@ -143,7 +160,8 @@ public class SpaceshipService {
         return spaceship.getAlerts();
     }
 
-    public List<SpaceshipSensorData> getSpaceshipSensorDataByTimeFrame(Long id, LocalDateTime start, LocalDateTime end) {
+    public List<SpaceshipSensorData> getSpaceshipSensorDataByTimeFrame(Long id, LocalDateTime start,
+            LocalDateTime end) {
 
         // FIrst get all the sensor data from the spaceship
         List<SpaceshipSensorData> sensorData = getSpaceshipSensorDataBySpaceshipId(id);
@@ -153,8 +171,6 @@ public class SpaceshipService {
                 .filter(data -> !data.getTimestamp().isBefore(start) && !data.getTimestamp().isAfter(end))
                 .collect(Collectors.toList());
 
-
-
-        }
+    }
 
 }

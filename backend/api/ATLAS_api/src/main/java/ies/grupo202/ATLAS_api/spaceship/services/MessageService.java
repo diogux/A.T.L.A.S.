@@ -4,22 +4,18 @@ import ies.grupo202.ATLAS_api.spaceship.entities.Message;
 import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
 import ies.grupo202.ATLAS_api.spaceship.repositories.MessageLogRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.MessageRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@AllArgsConstructor
 public class MessageService {
 
     private MessageRepository messageRepository;
     private MessageLogRepository messageLogRepository;
-
-    @Autowired
-    public MessageService(MessageRepository messageRepository, MessageLogRepository messageLogRepository) {
-        this.messageRepository = messageRepository;
-        this.messageLogRepository = messageLogRepository;
-    }
 
     public Message createMessage(Long messageLog_id, Message message) {
         MessageLog messageLog = getMessageLogById(messageLog_id);
@@ -35,8 +31,12 @@ public class MessageService {
         return messageRepository.findById(id).orElse(null);
     }
 
-    public List<Message> getAllMessages() {
-        return messageRepository.findAll();
+    public Message getLatestMessageByMessageLogId(Long id) {
+        return messageRepository.findTopByMessageLog_IdOrderByIdDesc(id);
+    }
+
+    public List<Message> getMessagesByMessageLogId(Long id) {
+        return messageRepository.findByMessageLog_Id(id);
     }
 
     public void deleteMessage(Long id) {
@@ -47,9 +47,8 @@ public class MessageService {
         return messageRepository.findByMessageContaining(substring);
     }
 
-    // "_Name" is a reserved keyword in JPA used to reference the name of the entity
     public List<Message> getMessagesBySenderName(String senderName) {
         return messageRepository.findBySender_Name(senderName);
     }
-    
+
 }
