@@ -31,6 +31,10 @@ public class MessageService {
         return messageRepository.findById(id).orElse(null);
     }
 
+    public Message getLatestMessageByMessageLogId(Long id) {
+        return messageRepository.findTopByMessageLog_IdOrderByIdDesc(id);
+    }
+
     public List<Message> getMessagesByMessageLogId(Long id) {
         return messageRepository.findByMessageLog_Id(id);
     }

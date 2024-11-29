@@ -18,4 +18,6 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     List<Message> findByMessageLog_Id(Long messageLogId);
 
+    Message findTopByMessageLog_IdOrderByIdDesc(Long messageLogId);
+
 }
