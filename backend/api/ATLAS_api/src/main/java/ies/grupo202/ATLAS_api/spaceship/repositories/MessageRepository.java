@@ -10,11 +10,14 @@ import java.util.List;
 
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
-    // Define custom queries here if needed
-    // Should it be defined like this??
+
     @Query("SELECT m FROM Message m WHERE m.message LIKE %:substring%")
     List<Message> findByMessageContaining(@Param("substring") String substring);
 
     List<Message> findBySender_Name(String senderName);
+
+    List<Message> findByMessageLog_Id(Long messageLogId);
+
+    Message findTopByMessageLog_IdOrderByIdDesc(Long messageLogId);
 
 }
