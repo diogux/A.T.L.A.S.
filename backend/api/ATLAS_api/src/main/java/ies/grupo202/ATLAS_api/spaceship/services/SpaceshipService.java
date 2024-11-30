@@ -7,6 +7,8 @@ import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
+import jakarta.annotation.PostConstruct;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -29,6 +31,21 @@ public class SpaceshipService {
     private SpaceshipRepository spaceshipRepository;
     private SpaceshipSensorDataRepository spaceshipSensorDataRepository;
     private AlertRepository alertRepository;
+
+
+    @PostConstruct
+    public void init() {
+        createDefaultSpaceship();
+    }
+    
+    public void createDefaultSpaceship(){
+        if (spaceshipRepository.count() == 0) {
+            Spaceship ship = new Spaceship();
+            ship.setName("Spaceship 1");
+            ship.setStatus("Active");
+            spaceshipRepository.save(ship);
+        }
+    }
 
     public List<Spaceship> getAllSpaceships() {
         return spaceshipRepository.findAll();
