@@ -10,6 +10,7 @@ import ies.grupo202.ATLAS_api.kafka.Entities.SensorData;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import java.util.List;
 import java.time.LocalDateTime;
+import ies.grupo202.ATLAS_api.kafka.Entities.VitalSignsMsg;
 
 
 @Service
@@ -21,7 +22,7 @@ public class SensorDataConsumer {
     // @Autowired
     // private SimpMessagingTemplate messagingTemplate;
 
-    @KafkaListener(topics = "sensor-data", groupId = "ATLAS")
+    @KafkaListener(topics = "sensor-data", groupId = "ATLAS", properties = "spring.json.value.default.type=ies.grupo202.ATLAS_api.kafka.Entities.SensorData")
     public void consume(SensorData data) {
         // Quote savedQuote = quoteService.createQuoteByMessage(quote.getMovie_id(), quote.getQuote());
         // messagingTemplate.convertAndSend("/topic/quotes", quote);
