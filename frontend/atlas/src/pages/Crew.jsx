@@ -90,7 +90,7 @@ function App() {
               </div>
             </>
           ) : (
-            <p>Loading vitals...</p>
+            <p>No astronaut vitals to display.</p>
           )}
         </div>
 

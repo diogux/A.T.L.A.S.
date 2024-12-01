@@ -47,13 +47,6 @@ body, html {
   font-size: 0.9rem;
 }
 
-.status-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #9499C3;
-}
-
 .header {
   grid-area: header;
   text-align: center;
@@ -227,16 +220,9 @@ body, html {
   box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.1);
 }
 
-.status-item-power {
-  color: #FFA500; /* Custom color for power status item */
-}
-
-.status-item-navigation {
-  color: #40C110; /* Custom color for navigation status item */
-}
 
 .app-container {
-  color: white;
+  color: #9499C3;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -325,7 +311,7 @@ body, html {
 .satellite-image {
   text-align: center;
   width: 500px; 
-  height: 340px;
+  height: 330px;
   animation: float 3s ease-in-out infinite; 
 }
 
@@ -434,13 +420,13 @@ body, html {
   display: flex;
   flex-direction: row;
   border: none;
-  /* border: 1px solid #7292de; */
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
   border-radius: 8px;
-  padding: 12px;
+  padding: 20px;
   gap: 10px;
   width: 75%;
   height: auto;
-  background-color: rgba(26,27,62,0.4);
+  background-color: rgba(255, 255, 255, 0.04);
   transition: opacity 300ms ease-in-out;
 }
 
@@ -452,7 +438,7 @@ body, html {
 
 .alert-card p {
   margin: 4px 0;
-  color: #b8b8b8;
+  color: #d2d4eb;
 }
 
 .alert-high div h3{
@@ -464,7 +450,7 @@ body, html {
 }
 
 .alert-low div h3{
-  color: #40C110
+  color: #ffd930
 }
 
 .alert-high > h3{
@@ -476,17 +462,16 @@ body, html {
 }
 
 .alert-low > h3{
-  color: #40C110
+  color: #ffd930
 }
 
 .expand-btn {
   margin-top: 10px;
-  padding: 6px 12px;
+  padding: 6px 18px;
   border-radius: 6px;
   border-width: 2px;
-  border-color:grey;
-  background-color: #141a40;
-  color: rgb(196, 195, 195);
+  background-color: #007bff;
+  color: rgb(255, 255, 255);
   font-weight: bold;
   cursor: pointer;
   margin-left: auto; /* Pushes the button to the right */
@@ -494,7 +479,7 @@ body, html {
 }
 
 .expand-btn:hover {
-  background-color: #13161b;
+  background-color: #344fb0;
   margin-left: auto; /* Pushes the button to the right */
   align-self: flex-start; 
 
@@ -520,13 +505,15 @@ body, html {
   align-items: flex-start;
   gap: 25px;  
   font-size: 0.9rem;
-  background-color: #1A1A2E;
+  background-color: rgba(255, 255, 255, 0.04);
   border-radius: 10px;
   padding: 14px;
   width: 95%;
   overflow:hidden;
-  margin-right: 30px;
+  margin-right: 50px;
   height: 500px;
+  padding-right: 1px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3)
 }
 
 .expanded-alert > * {
@@ -534,6 +521,7 @@ body, html {
   word-wrap: break-word; 
   overflow-wrap: break-word; 
   white-space: normal; 
+  color: #e7e7f5
 }
 
 
@@ -554,31 +542,99 @@ body, html {
   box-sizing: border-box;
   justify-content: center;
   padding-top: 30px;
-  padding-right: 40px;
+  padding-right: 70px;
   padding-left: 40px;
   background-size: cover;
   background-position: center;
 }
 
-.reports-container{
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 20px;
-  color: white;
-  align-items: center;
-  /* justify-content: center; */
-  justify-content: flex-start;
-  width: 100%;
-  margin-top: 10px;
-}
-.averages-container{
- font-size: 20px;
-  margin-top: 20px;
-  background-color: rgba(26,27,62,0.9);
-  padding: 20px;
+.reports-container {
+  width: 90%;
+  max-width: 900px;
+  background-color: rgba(255, 255, 255, 0.05);
   border-radius: 10px;
+  padding: 20px;
+  margin-left: 220px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.reports-container input,
+.reports-container button {
+  margin-bottom: 15px;
+}
+
+.reports-container input {
+  width: 300px;
+  margin-right: 10px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #1c1f2e;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.reports-container button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 200ms ease-in-out;
+  margin-left: 50px;
+}
+
+.reports-container button:hover {
+  background-color: #0056b3;
+}
+
+.averages-container {
+  background-color: rgba(0, 0, 0, 0.1);
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  color: #ffffff;
+}
+
+.averages-container p {
+  margin: 8px 0;
+  font-size: 1rem;
+}
+
+.report-template {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: linear-gradient(145deg, #1a1d2f, #121428);
+  box-shadow: 5px 5px 10px #0d0e18, -5px -5px 10px #1f2234;
+  color: #fff;
+}
+
+.report-template h3 {
+  font-size: 1.5rem;
+  color: #00bfff;
+  margin-bottom: 10px;
+}
+
+.report-template p {
+  font-size: 1rem;
+  margin: 5px 0;
+}
+
+.report-template .date {
+  font-size: 0.9rem;
+  font-style: italic;
+  margin-bottom: 10px;
+  color: #b3b3b3;
+}
+
+.report-template .astronaut {
+  margin-top: 15px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #e5e5e5;
 }
 
 .ReactModal__Overlay {
@@ -645,6 +701,7 @@ body, html {
   color: #fff;
   height: 600px;
   width:310px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3)
 }
 
 .intercom-log-header {
@@ -730,7 +787,11 @@ body, html {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  width: 1000px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  margin-left: 180px;
 }
 
 .query-bar {

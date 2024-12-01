@@ -37,13 +37,10 @@ const AlertCard = ({ alert , onExpand}) => {
 return (
     <div className={`alert-card ${getSeverityClass(alert.priority)}`}>
       <div className="alert-title">
-<h3>{getTitle(alert.shipSystem)}</h3>
-      <p>{alert.status}</p>
+      <h3>{getTitle(alert.shipSystem)}</h3>
+        <p>{alert.status}</p>
       </div>
-      <p>
-     {alert.timestamp}
-      </p>
- 
+      <p>{new Date(alert.timestamp).toLocaleString()}</p>
       <p>
         <strong>Cause:</strong> {alert.cause}
       </p>
