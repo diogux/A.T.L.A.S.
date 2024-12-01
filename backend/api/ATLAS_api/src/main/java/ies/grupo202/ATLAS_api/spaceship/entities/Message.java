@@ -24,8 +24,8 @@ public class Message {
     private Long id;
 
     // If the sender is null, the message is from the spaceship itself
-    @ManyToOne(optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "astronaut_id", referencedColumnName = "id", nullable = false)
+    @ManyToOne(optional = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "astronaut_id", referencedColumnName = "id", nullable = true)
     // @JsonBackReference
     private Astronaut sender;
 

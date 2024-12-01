@@ -9,6 +9,8 @@ import { axisClasses } from '@mui/x-charts/ChartsAxis';
 
 
 function App() {
+
+  const interval = 2000;
   // Placeholder log data
   const logs = [
     { time: "11:10", name: "João Cuco", message: "Good job, everyone! Also, need someone to help me fix the toilet :(" },
@@ -47,9 +49,10 @@ function App() {
                       },
                     },
                   })}
-                  xAxis={[{ data: [1, 2, 3, 5, 8, 10] }]}
+                  xAxis={[{ data: [0, interval, interval*2, interval*3, interval*4, interval*5] }]}
                   series={[
                     {
+                      // Change daata to the actual response time data
                       data: [2, 5.5, 2, 8.5, 1.5, 5],
                     },
                   ]}
