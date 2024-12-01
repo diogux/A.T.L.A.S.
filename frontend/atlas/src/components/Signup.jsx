@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import '../signup.css';
+import '../login.css';
 
 import myLogo from '../assets/atlas_logo.png';
 
@@ -35,7 +35,7 @@ const Signup = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Erro ao cadastrar usuário');
+        throw new Error('We could not create your account. Please try again.');
       }
 
       // Se o cadastro for bem-sucedido, redireciona para a página de login
@@ -86,7 +86,7 @@ const Signup = () => {
             required
           />
         </div>
-        <div className="input-group">
+        <div className="role">
           <label htmlFor="preferred_role">Role</label>
           <select
             id="preferred_role"

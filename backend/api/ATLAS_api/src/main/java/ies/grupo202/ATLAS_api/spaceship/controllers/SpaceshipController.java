@@ -138,14 +138,14 @@ public class SpaceshipController {
     }
 
 
-    @Operation(summary = "Post a new alert to a spaceship")
-    @ApiResponse(responseCode = "404", description = "Not found")
-    @PostMapping("{id}/alerts/")
-    public ResponseEntity<Alert> addAlert(@PathVariable Long id, @RequestBody Alert alert) {
-        Alert saved_alert = spaceshipService.createAlert(id, alert);
-        return new ResponseEntity<>(saved_alert, HttpStatus.OK);
+    // @Operation(summary = "Post a new alert to a spaceship")
+    // @ApiResponse(responseCode = "404", description = "Not found")
+    // @PostMapping("{id}/alerts/")
+    // public ResponseEntity<Alert> addAlert(@PathVariable Long id, @RequestBody Alert alert) {
+    //     Alert saved_alert = spaceshipService.createAlert(id, alert);
+    //     return new ResponseEntity<>(saved_alert, HttpStatus.OK);
 
-    }
+    // }
 
     @Operation(summary = "Get all the alerts from a spaceship")
     @ApiResponse(responseCode = "404", description = "Not found")

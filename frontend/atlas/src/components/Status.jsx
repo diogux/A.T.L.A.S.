@@ -1,41 +1,97 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-    faCheckCircle, 
-    faHeartbeat, 
-    faGlobe, 
-    faCompass, 
-    faThermometerHalf, 
-    faBatteryHalf, 
-    faSatelliteDish 
+import {
+    faCheckCircle,
+    faHeartbeat,
+    faGlobe,
+    faCompass,
+    faThermometerHalf,
+    faBatteryHalf,
+    faSatelliteDish
 } from '@fortawesome/free-solid-svg-icons';
-
+import { getAlerts } from "../api/alerts-consumer"; // Assuming you have an API to fetch alerts
 
 function Status() {
+  const [alerts, setAlerts] = useState([]);
 
-const statusItems =  [
-    { title: "ALL SYSTEMS CHECK", status: "Normal", icon: faCheckCircle },
-    { title: "LIFE SUPPORT", status: "Normal", icon: faHeartbeat },
-    { title: "SURROUNDINGS", status: "No threats detected", icon: faGlobe },
-    { title: "NAVIGATION SYSTEM", status: "New trajectory defined", icon: faCompass, className: "status-item-navigation" },
-    { title: "THERMAL SYSTEM", status: "Normal", icon: faThermometerHalf },
-    { title: "POWER SYSTEM", status: "Battery level: 45%", icon: faBatteryHalf, className: "status-item-power" },
-    { title: "COMMUNICATIONS", status: "Normal", icon: faSatelliteDish }
-]
+  // Fetch alerts within the component
+  useEffect(() => {
+    const fetchAlerts = async () => {
+      const spaceshipId = 1; // Replace with actual spaceship ID if needed
+      const fetchedAlerts = await getAlerts(spaceshipId);
+      setAlerts(fetchedAlerts || []);
+    };
 
-    return (
-        <div className="status-section">
-            {statusItems.map((item, index) => (
-                <div key={index} className={`status-item ${item.className || ''}`}>
-                    <span className="status-icon">
-                        <FontAwesomeIcon icon={item.icon} />
-                    </span>
-                    {item.title}<br/>
-                    {item.status}
-                </div>
-            ))}
+    fetchAlerts();
+    const intervalId = setInterval(fetchAlerts, 10000); // Refresh every 10 seconds
+
+    return () => clearInterval(intervalId); // Cleanup interval on unmount
+  }, []);
+
+  // Default statuses for systems
+  const defaultStatus = {
+    "ALL SYSTEMS CHECK": "Normal",
+    "LIFE SUPPORT": "Normal",
+    "SURROUNDINGS": "No threats detected",
+    "NAVIGATION SYSTEM": "New trajectory defined",
+    "THERMAL SYSTEM": "Normal",
+    "POWER SYSTEM": "Battery level: Normal",
+    "COMMUNICATIONS": "Normal",
+  };
+
+  // Map ship systems to icons
+  const systemIcons = {
+    "ALL SYSTEMS CHECK": faCheckCircle,
+    "LIFE SUPPORT": faHeartbeat,
+    "SURROUNDINGS": faGlobe,
+    "NAVIGATION SYSTEM": faCompass,
+    "THERMAL SYSTEM": faThermometerHalf,
+    "POWER SYSTEM": faBatteryHalf,
+    "COMMUNICATIONS": faSatelliteDish,
+  };
+
+  // Update statuses based on alerts
+  const systemStatuses = { ...defaultStatus };
+  const systemColors = {}; // Store color for each system
+
+  alerts.forEach(alert => {
+    const system = alert.shipSystem.replace("_", " ").toUpperCase();
+    if (alert.priority === "HIGH") {
+      systemStatuses[system] = "Critical Issue";
+      systemColors[system] = "rgb(223, 16, 16)"; // High-priority alerts in red
+    } else if (alert.priority === "MEDIUM") {
+      systemStatuses[system] = "Warning";
+      systemColors[system] = "#ffa500"; // Medium-priority alerts in orange
+    } else if (alert.priority === "LOW") {
+      systemStatuses[system] = "Needs attention";
+      systemColors[system] = "#ffd930"; // Low-priority alerts in yellow
+    }
+  });
+
+  // Generate the status items dynamically
+  const statusItems = Object.keys(defaultStatus).map((system) => ({
+    title: system,
+    status: systemStatuses[system],
+    icon: systemIcons[system],
+    color: systemColors[system] || "#40C110", // Default to green for normal status
+  }));
+
+  return (
+    <div className="status-section">
+      {statusItems.map((item, index) => (
+        <div
+          key={index}
+          className="status-item"
+        >
+          <span className="status-icon" style={{ color: item.color }}>
+            <FontAwesomeIcon icon={item.icon} />
+          </span>
+          <strong style={{ color: item.color }}>{item.title}</strong><br />
+          <span>{item.status}</span>
         </div>
-    );
+      ))}
+    </div>
+  );
 }
 
 export default Status;

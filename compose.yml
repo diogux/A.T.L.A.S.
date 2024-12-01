@@ -22,16 +22,16 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
 
-  frontend:
-    build:
-      context: ./frontend/atlas
-      dockerfile: Dockerfile
-    ports:
-      - "80:80"
-    env_file:
-      - .env
-    depends_on:
-      - atlas-api
+  # frontend:
+  #   build:
+  #     context: ./frontend/atlas
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "80:80"
+  #   env_file:
+  #     - .env
+  #   depends_on:
+  #     - atlas-api
 
 
   zookeeper:

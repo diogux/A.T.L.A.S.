@@ -36,17 +36,25 @@ const AlertExpanded = ({ alert }) => {
 
 
 return (
-            <div
-            className={`expanded-alert ${getSeverityClass(
-              alert.priority
-            )}`}
-          >
-            <h3>{getTitle(alert.shipSystem)}</h3>
-            <p>Status: {alert.status}</p>
-            <p>Date: {alert.timestamp}</p>
-            <p>Status: {alert.status}</p>
-            <p>Cause: {alert.cause}</p>
-          </div>
+  <div className={`expanded-alert ${getSeverityClass(alert.priority)}`}>
+  <h3>{getTitle(alert.shipSystem)}</h3>
+  <p>
+    <strong>Status:</strong> {alert.status}
+  </p>
+  <p>
+    <strong>Date:</strong> {new Date(alert.timestamp).toLocaleString()}
+  </p>
+  <p>
+    <strong>Priority:</strong>{" "}
+    <span className={`priority-${alert.priority.toLowerCase()}`}>
+      {alert.priority}
+    </span>
+  </p>
+  <p>
+    <strong>Cause:</strong> {alert.cause}
+  </p>
+</div>
+
   );
 };
 
