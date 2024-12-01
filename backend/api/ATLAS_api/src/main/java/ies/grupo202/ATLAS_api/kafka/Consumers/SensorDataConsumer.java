@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cglib.core.Local;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
-// import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import ies.grupo202.ATLAS_api.spaceship.services.SpaceshipService;
 import ies.grupo202.ATLAS_api.kafka.Entities.SensorData;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
@@ -19,13 +19,13 @@ public class SensorDataConsumer {
     @Autowired
     private SpaceshipService spaceshipService;
 
-    // @Autowired
-    // private SimpMessagingTemplate messagingTemplate;
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
 
     @KafkaListener(topics = "sensor-data", groupId = "ATLAS", properties = "spring.json.value.default.type=ies.grupo202.ATLAS_api.kafka.Entities.SensorData")
     public void consume(SensorData data) {
         // Quote savedQuote = quoteService.createQuoteByMessage(quote.getMovie_id(), quote.getQuote());
-        // messagingTemplate.convertAndSend("/topic/quotes", quote);
+        messagingTemplate.convertAndSend("/topic/sensor", data);
         Long id = Long.valueOf(data.getSpaceship_id());
         List<Double> values = data.getDoubles();
         LocalDateTime timestamp = data.getTimestamp();
