@@ -47,7 +47,7 @@ const Signup = () => {
 
   // Função para navegar para a página de login
   const goToLogin = () => {
-    navigate('/login');
+    navigate('/');
   };
 
   return (

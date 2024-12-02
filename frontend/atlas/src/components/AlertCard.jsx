@@ -10,7 +10,7 @@ const AlertCard = ({ alert , onExpand}) => {
       case "LOW":
         return "alert-low";
       default:
-        return "";
+        return "alert-fixed";
     }
   };
 
@@ -41,9 +41,9 @@ return (
         <p>{alert.status}</p>
       </div>
       <p>{new Date(alert.timestamp).toLocaleString()}</p>
-      <p>
-        <strong>Cause:</strong> {alert.cause}
-      </p>
+      {/* <p>
+        <strong style={{color: "white"}}>Cause:</strong> {alert.cause}
+      </p> */}
       <button className="expand-btn"
         onClick={() => onExpand(alert)}
       >EXPAND</button>
