@@ -6,80 +6,96 @@ import logo from "../assets/atlas_logo.png";
 import satellite from "../assets/satellite.png";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { axisClasses } from "@mui/x-charts/ChartsAxis";
-import { getMessages, getLatestMessage } from "../api/communication-consumer";
+import { getMessages, getLatestMessage, getMessagesByMatchingSubstring } from "../api/communication-consumer";
 
 function App() {
-  const [messages, setMessages] = useState([]); // To store all messages  
-  const [responseTimes, setResponseTimes] = useState([]); // To store response time data
-  const interval = 2000; // Update interval (ms)
+  const [messages, setMessages] = useState([]);
+  const [responseTimes, setResponseTimes] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1); // Added page state for pagination
+  const interval = 2000;
+
+  // Utility function to handle response times
+  const updateResponseTimes = (message) => {
+    if (message.sender === null) {
+      const responseTime = parseFloat(message.message);
+      if (!isNaN(responseTime)) {
+        setResponseTimes((prev) => [...prev, responseTime].slice(-6));
+      }
+    }
+  };
+
+  // Utility function to handle messages
+  const updateMessages = (message) => {
+    if (message.sender !== null) {
+      setMessages((prev) => [...prev, message].slice(-6));
+    }
+  };
+
+  // Fetch all messages and process
+  const fetchAllMessages = async () => {
+    try {
+      const data = await getMessages(page);
+      data.forEach((message) => {
+        updateResponseTimes(message);
+        updateMessages(message);
+      });
+    } catch (error) {
+      console.error("Error fetching all messages:", error);
+    }
+  };
+
+  // Fetch the latest message and process
+  const fetchLatestMessage = async () => {
+    try {
+      const data = await getLatestMessage(1);
+      if (data) {
+        updateResponseTimes(data);
+      }
+    } catch (error) {
+      console.error("Error fetching the latest message:", error);
+    }
+  };
+
+  // Handle search input changes
+  const handleSearchChange = async (e) => {
+    const substring = e.target.value;
+    setSearchTerm(substring);
+    if (!substring) {
+      fetchAllMessages();
+    } else {
+      try {
+        const searchResults = await getMessagesByMatchingSubstring(1, substring);
+        updateMessages(searchResults);
+        setMessages(searchResults);
+      } catch (error) {
+        console.error("Error fetching messages by substring:", error);
+      }
+    }
+  };
+
+  // Load more messages for pagination
+  const handleLoadMore = async () => {
+    try {
+      const olderMessages = await getMessages(page + 1);
+      setMessages((prev) => [...prev, ...olderMessages]);
+      setPage((prev) => prev + 1);
+    } catch (error) {
+      console.error("Error loading more messages:", error);
+    }
+  };
 
   useEffect(() => {
+    if (!searchTerm) fetchAllMessages();
 
-    const fetchAllMessages = async () => {
-      const data = await getMessages(1);
-      console.log("All messages:", data);
-      // if data is not empty and sender is not null
-      if (data.length > 0) {
-        // For each message, if sender is null, it is a response time
-        for (let i = 0; i < data.length; i++) {
-          if (data[i].sender === null) {
-            const responseTime = parseFloat(data[i].message);
-            console.log("Response Time:", responseTime);
+    const fetchAllInterval = setInterval(fetchAllMessages, interval * 10);
+    const fetchLatestInterval = setInterval(fetchLatestMessage, interval);
 
-            if (!isNaN(responseTime)) {
-              setResponseTimes((prev) => {
-                const newTimes = [...prev, responseTime];
-                return newTimes.slice(-6); // Keep only the last 6 values
-              });
-            } else {
-              console.warn("Invalid response time:", responseTime);
-            }
-          } else {
-            // If sender is not null, it is a message, add it to the messages array
-            setMessages((prev) => {
-              const newMessages = [...prev, data[i]];
-              console.log("New messages:", newMessages);
-              return newMessages.slice(-6); // Keep only the last 6 values
-            });
-          }
-        }
-      }
-
-    };
-
-    // Used to fetch the periodic spaceship messages for the graph
-    const fetchLatestMessage = async () => {
-      console.log("Fetching latest message...");
-      const data = await getLatestMessage(1);
-      console.log("Latest message:", data);
-      if (!data) {
-        console.warn("No new message found.");
-        return;
-      }
-      if (data.sender === null) {
-        const responseTime = parseFloat(data.message);
-        console.log("Response Time:", responseTime);
-
-        if (!isNaN(responseTime)) {
-          setResponseTimes((prev) => {
-            const newTimes = [...prev, responseTime];
-            return newTimes.slice(-6); // Keep only the last 6 values
-          });
-        } else {
-          console.warn("Invalid response time:", responseTime);
-        }
-      }
-    };
-
-    const fetchAllInterval = setInterval(fetchAllMessages, interval * 10); // Fetch all messages every 10 cycles
-    const fetchLatestInterval = setInterval(fetchLatestMessage, interval); // Fetch the latest message every cycle
-  
-    // Cleanup intervals on unmount
     return () => {
       clearInterval(fetchAllInterval);
       clearInterval(fetchLatestInterval);
     };
-  }, [interval]);
+  }, [interval, searchTerm]);
 
   return (
     <div className="app-container">
@@ -88,44 +104,38 @@ function App() {
 
         <Status />
 
-        {/* Main Content */}
         <div className="comms-container">
+          {/* Response Time Graph */}
           <div className="graph-row">
             <div className="response-time-graph">
-              <div style={{ textAlign: "center" }}>
-                <h2>Response Time</h2>
-                <LineChart
-                  sx={() => ({
-                    [`.${axisClasses.root}`]: {
-                      [`.${axisClasses.tick}, .${axisClasses.line}`]: {
-                        stroke: "#ffffff",
-                        strokeWidth: 3,
-                      },
-                      [`.${axisClasses.tickLabel}`]: {
-                        fill: "#ffffff",
-                      },
-                    },
-                  })}
-                  xAxis={[{ data: responseTimes.length ? responseTimes.map((_, index) => index * interval / 1000) : [0] }]}
-                  series={[
-                    {
-                      data: responseTimes.length ? responseTimes : [0], // Fallback to [0]
-                    },
-                  ]}
-                  width={600}
-                  height={280}
-                  grid={{ vertical: true, horizontal: true }}
-                />
-              </div>
+              <h2 style={{ textAlign: "center" }}>Response Time</h2>
+              <LineChart
+                sx={() => ({
+                  [`.${axisClasses.root}`]: {
+                    [`.${axisClasses.tick}, .${axisClasses.line}`]: { stroke: "#ffffff", strokeWidth: 3 },
+                    [`.${axisClasses.tickLabel}`]: { fill: "#ffffff" },
+                  },
+                })}
+                xAxis={[
+                  {
+                    data: responseTimes.map((_, index) => (index * interval) / 1000),
+                  },
+                ]}
+                series={[{ data: responseTimes }]}
+                width={600}
+                height={280}
+                grid={{ vertical: true, horizontal: true }}
+              />
             </div>
           </div>
 
+          {/* Satellite Image */}
           <div className="gauge-row-with-rocket">
-            <div className="gauge-column">{/* Empty column for layout symmetry */}</div>
+            <div className="gauge-column"></div>
             <div className="rocket-container">
               <img className="satellite-image" src={satellite} alt="Satellite" />
             </div>
-            <div className="gauge-column">{/* Empty column for layout symmetry */}</div>
+            <div className="gauge-column"></div>
           </div>
         </div>
 
@@ -136,6 +146,8 @@ function App() {
               type="text"
               className="intercom-search"
               placeholder="Search for messages"
+              value={searchTerm}
+              onChange={handleSearchChange}
             />
           </div>
           <div className="intercom-log">
@@ -143,16 +155,18 @@ function App() {
               .slice()
               .reverse()
               .map((message, index) => (
-              <div key={index} className="intercom-log-item">
-                <p>
-                  <span className="log-time">[{message.timestamp}]</span>
-                  <span className="log-name">{message.sender.name}:</span>
-                  <span className="log-message">“{message.message}”</span>
-                </p>
-              </div>
-            ))}
+                <div key={index} className="intercom-log-item">
+                  <p>
+                    <span className="log-time">[{message?.timestamp || "Unknown Time"}]</span>
+                    <span className="log-name">{message?.sender?.name || "Unknown Sender"}:</span>
+                    <span className="log-message">“{message?.message || "No Message"}”</span>
+                  </p>
+                </div>
+              ))}
           </div>
-          <button className="load-more-button">Load More</button>
+          <button className="load-more-button" onClick={handleLoadMore}>
+            Load More
+          </button>
         </div>
 
         {/* Navbar and Logo */}

@@ -39,4 +39,13 @@ public class Message {
 
     @Column(nullable = false)
     private LocalDateTime timestamp;
+
+    // // OVerride getter for getSender, for cases where it is null
+    // public Astronaut getSender() {
+    // if (sender == null) {
+    // return new Astronaut();
+    // }
+    // return sender;
+    // }
+
 }

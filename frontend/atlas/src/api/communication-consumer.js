@@ -13,7 +13,7 @@ export const getMessages = async (id) => {
 
 export const getMessagesBySenderName = async (id, sender) => {
     try {
-        const response = await apiClient.get(`/messages/${id}/sender/${sender}`);
+        const response = await apiClient.get(`/messages/messages/${id}/sender/${sender}`);
         return response.data;
     } catch (error) {
         console.error("Error fetching messages:", error);
@@ -22,18 +22,21 @@ export const getMessagesBySenderName = async (id, sender) => {
 };
 
 export const getMessagesByMatchingSubstring = async (id, substring) => {
-    try {
-        const response = await apiClient.get(`/messages/${id}/search/${substring}`);
-        return response.data;
-    } catch (error) {
-        console.error("Error fetching messages:", error);
-        return [];
-    }
-}
+  try {
+      const response = await apiClient.get(`/messages/messages/${id}/search`, {
+          params: { substring }, // Use query parameters properly
+      });
+      return response.data;
+  } catch (error) {
+      console.error("Error fetching messages:", error);
+      return [];
+  }
+};
+
 
 export const getMessagesByMatchingSubstringAndSender = async (id, substring, sender) => {
     try {
-        const response = await apiClient.get(`/messages/${id}/sender/search/${sender}/${substring}`);
+        const response = await apiClient.get(`/messages/messages/${id}/sender/search/?sender=${sender}&substring=${substring}`);
         return response.data;
     } catch (error) {
         console.error("Error fetching messages:", error);
@@ -41,4 +44,13 @@ export const getMessagesByMatchingSubstringAndSender = async (id, substring, sen
     }
 }
 
+export const getLatestMessage = async (id) => {
+    try {
+        const response = await apiClient.get(`/messages/${id}/message/latest`);
+        return response.data;
+    } catch (error) {
+        console.error("Error fetching latest message:", error);
+        return null;
+    }
+}
 
