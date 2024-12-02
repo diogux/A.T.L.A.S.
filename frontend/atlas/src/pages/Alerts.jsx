@@ -1,3 +1,4 @@
+import { AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Status from "../components/Status";
 import logo from "../assets/atlas_logo.png";
@@ -10,7 +11,6 @@ function App() {
   const [expandedAlert, setExpandedAlert] = useState(null);
   const [alerts, setAlerts] = useState([]);
 
-  // Fetch existing alerts
   useEffect(() => {
     const fetchAlerts = async () => {
       const spaceshipId = 1; // Replace with dynamic spaceship ID if needed
@@ -23,6 +23,10 @@ function App() {
 
   const handleExpandAlert = (alert) => {
     setExpandedAlert(alert);
+  };
+
+  const handleCloseAlert = () => {
+    setExpandedAlert(null); // Close the expanded alert
   };
 
   return (
@@ -42,12 +46,20 @@ function App() {
             {alerts
               .slice(-5) // Get the last 5 alerts
               .map((alert, index) => (
-                <AlertCard key={index} alert={alert} onExpand={handleExpandAlert} />
+                <AlertCard
+                  key={index}
+                  alert={alert}
+                  onExpand={handleExpandAlert}
+                />
               ))}
           </div>
         )}
 
-        {expandedAlert && <AlertExpanded alert={expandedAlert} />}
+        <AnimatePresence>
+          {expandedAlert && (
+            <AlertExpanded alert={expandedAlert} onClose={handleCloseAlert} />
+          )}
+        </AnimatePresence>
 
         <Navbar />
         <div className="logo-section">

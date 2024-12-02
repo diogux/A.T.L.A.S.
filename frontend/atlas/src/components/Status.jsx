@@ -33,7 +33,7 @@ function Status() {
     "ALL SYSTEMS CHECK": "Normal",
     "LIFE SUPPORT": "Normal",
     "SURROUNDINGS": "No threats detected",
-    "NAVIGATION SYSTEM": "New trajectory defined",
+    "NAVIGATION SYSTEM": "Trajectory: Normal",
     "THERMAL SYSTEM": "Normal",
     "POWER SYSTEM": "Battery level: Normal",
     "COMMUNICATIONS": "Normal",
@@ -58,13 +58,16 @@ function Status() {
     const system = alert.shipSystem.replace("_", " ").toUpperCase();
     if (alert.priority === "HIGH") {
       systemStatuses[system] = "Critical Issue";
-      systemColors[system] = "rgb(223, 16, 16)"; // High-priority alerts in red
+      systemColors[system] = "rgb(217, 35, 35)"; // High-priority alerts in red
     } else if (alert.priority === "MEDIUM") {
       systemStatuses[system] = "Warning";
       systemColors[system] = "#ffa500"; // Medium-priority alerts in orange
     } else if (alert.priority === "LOW") {
       systemStatuses[system] = "Needs attention";
-      systemColors[system] = "#ffd930"; // Low-priority alerts in yellow
+      systemColors[system] = "#d8ba32"; // Low-priority alerts in yellow
+    } else if (alert.priority === "FIXED") {
+      systemStatuses[system] = "Resolved";
+      systemColors[system] = "#40C110"; // Fixed alerts in green
     }
   });
 
