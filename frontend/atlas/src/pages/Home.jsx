@@ -45,7 +45,7 @@ const [sensorData, setSensorData] = useState(() => {
   //     const data = await getLatestData(1); // Replace with dynamic spaceship ID if needed
   //     if (data) {
   //       setSensorData(data);
-  //       console.log(data);           //TIRAR ISSO DEPOIS
+  //        console.log(data);           //TIRAR ISSO DEPOIS
   //     }
   //   };
 
@@ -56,7 +56,8 @@ const [sensorData, setSensorData] = useState(() => {
   // }, []);
 
 useEffect(() => {
-  const socket = new SockJS("http://localhost:8080/ws");
+  const url = import.meta.env.VITE_API_URL;
+  const socket = new SockJS(`${url}/ws`);
   const stompClient = Stomp.over(socket);
 
   stompClient.connect({}, () => {

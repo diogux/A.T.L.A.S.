@@ -41,11 +41,11 @@ function App() {
   const [averages, setAverages] = useState(null);
 
   const handleApiCall = () => {
-    console.log("Start Time:", startTime);
-    console.log("End Time:", endTime);
+    // console.log("Start Time:", startTime);
+    // console.log("End Time:", endTime);
 
     getReport(1, startTime, endTime).then((data) => {
-      console.log(data);
+      // console.log(data);
       setReports(data || []);
       calculateAverages(data || []);
     });
