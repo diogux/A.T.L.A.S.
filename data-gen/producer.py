@@ -5,41 +5,94 @@ import time
 # import os
 from datetime import datetime, timezone
 
-topic = 'sensor-data'
-topic1 = 'vital-signs'
+sensor_topic = 'sensor-data'
+vital_topic = 'vital-signs'
 # bootstrap_servers = os.getenv('KAFKA_BROKER_URL', 'kafka:9092')
 bootstrap_servers = "localhost:29092"
 
-def generate_spaceship_data():
-    return {
-        "spaceship_id": 1,
-        "cabinTemperature": round(random.uniform(15.0, 30.0), 2),
-        "cabinPressure": round(random.uniform(0.9, 1.2), 2),
-        "co2Level": round(random.uniform(300.0, 500.0), 2),
-        "ppo2Level": round(random.uniform(19.5, 23.5), 2),
-        "intTemperature": round(random.uniform(10.0, 35.0), 2),
-        "extTemperature": round(random.uniform(-100.0, 50.0), 2),
-        "humidity": round(random.uniform(20.0, 80.0), 2),
-        "battery": round(random.uniform(20.0, 100.0), 2),
-        "velocity": round(random.uniform(1000.0, 8000.0), 2),
-        "altitude": round(random.uniform(200.0, 400000.0), 2),
-        "apogee": round(random.uniform(300.0, 500000.0), 2),
-        "perigee": round(random.uniform(200.0, 300000.0), 2),
-        "inclination": round(random.uniform(0.0, 180.0), 2),
-        "range": round(random.uniform(100.0, 5000.0), 2),
-        "timestamp": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
-    }
+last_sensor_data = {
+    "spaceship_id": 1,
+    "battery": 80.0,
+    "cabinTemperature": 22.0,
+    "cabinPressure": 1.0,
+    "co2Level": 400.0,
+    "ppo2Level": 21.0,
+    "intTemperature": 25.0,
+    "extTemperature": -60.0,
+    "humidity": 50.0,
+    "velocity": 4000.0,
+    "altitude": 15000.0,
+    "apogee": 350000.0,
+    "perigee": 250000.0,
+    "inclination": 90.0,
+    "range": 2000.0,
+    "timestamp": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+}
 
-def generate_astronaut_data(id):
-    return {
-        "astronaut_id": id,
-        "heartRate": round(random.uniform(50.0, 100.0), 2),
-        "bloodPressure": round(random.uniform(80.0, 120.0), 2),
-        "bodyTemperature": round(random.uniform(36.0, 39.0), 2),
-        "oxygenLevel": round(random.uniform(90.0, 100.0), 2),
-        "lastUpdate": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
-    }
-    
+def generate_spaceship_data():
+    global last_sensor_data
+    # gradual changes
+    last_sensor_data["battery"] += random.uniform(-2.0, 2.0)
+    last_sensor_data["cabinTemperature"] += random.uniform(-0.95, 0.95)
+    last_sensor_data["intTemperature"] = last_sensor_data["cabinTemperature"]  + random.uniform(-0.5, 0.5)
+    last_sensor_data["cabinPressure"] += random.uniform(-0.93, 0.93)
+    last_sensor_data["co2Level"] += random.uniform(-5.0, 5.0)
+    last_sensor_data["ppo2Level"] += random.uniform(-1.3, 1.3)
+    last_sensor_data["extTemperature"] += random.uniform(-1.2, 1.2)
+    last_sensor_data["humidity"] += random.uniform(-1.1, 1.1)
+    last_sensor_data["velocity"] += random.uniform(-100.0, 100.0)
+    last_sensor_data["altitude"] += random.uniform(-500.0, 500.0)
+    last_sensor_data["apogee"] += random.uniform(-500.0, 500.0)
+    last_sensor_data["perigee"] += random.uniform(-500.0, 500.0)
+    last_sensor_data["inclination"] += random.uniform(-1, 1)
+    last_sensor_data["range"] += random.uniform(-20.0, 20.0)
+    last_sensor_data["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+
+    # limiting values and rounding
+    last_sensor_data["battery"] = round(max(0, min(100, last_sensor_data["battery"])), 2)
+    last_sensor_data["cabinTemperature"] = round(max(15.0, min(50.0, last_sensor_data["cabinTemperature"])), 2)
+    last_sensor_data["intTemperature"] = round(max(15.0, min(50.0, last_sensor_data["intTemperature"])), 2)
+    last_sensor_data["ppo2Level"] = round(max(19.5, min(23.5, last_sensor_data["ppo2Level"])), 2)
+    last_sensor_data["extTemperature"] = round(max(-100.0, min(50.0, last_sensor_data["extTemperature"])), 2)
+    last_sensor_data["humidity"] = round(max(20.0, min(100.0, last_sensor_data["humidity"])), 2)
+    last_sensor_data["inclination"] = round(max(0.0, min(180.0, last_sensor_data["inclination"])), 2)
+    last_sensor_data["range"] = round(last_sensor_data["range"])
+    last_sensor_data["velocity"] = round(last_sensor_data["velocity"], 2)
+    last_sensor_data["altitude"] = round(last_sensor_data["altitude"],2)
+    last_sensor_data["apogee"] = round(last_sensor_data["apogee"],2)
+    last_sensor_data["perigee"] = round(last_sensor_data["perigee"],2)
+    last_sensor_data["cabinPressure"] = round(last_sensor_data["cabinPressure"], 2)
+    last_sensor_data["co2Level"] = round(last_sensor_data["co2Level"], 2)
+
+    return last_sensor_data
+
+last_astronaut_data = {
+    "astronaut_id": 1,
+    "heartRate": 65.0,
+    "bloodPressure": 100.0,
+    "bodyTemperature": 37.0,
+    "oxygenLevel": 95.0,
+    "lastUpdate": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+}
+
+def generate_astronaut_data():
+    global last_astronaut_data
+    data = []
+    for id in range(1,5):
+        last_astronaut_data["astronaut_id"] = id
+        last_astronaut_data["heartRate"] += random.uniform(-2.0, 2.0)
+        last_astronaut_data["bloodPressure"] += random.uniform(-2.0, 2.0)
+        last_astronaut_data["bodyTemperature"] += random.uniform(-1, 1)
+        last_astronaut_data["oxygenLevel"] += random.uniform(-1, 1)
+        last_astronaut_data["lastUpdate"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+
+        last_astronaut_data["heartRate"] = round(max(50.0, min(120.0, last_astronaut_data["heartRate"])), 2) # they dead fr
+        last_astronaut_data["bloodPressure"] = round(max(80.0, min(120.0, last_astronaut_data["bloodPressure"])), 2) # they dead fr
+        last_astronaut_data["bodyTemperature"] = round(max(36.0, min(45.0, last_astronaut_data["bodyTemperature"])), 2) # they dead fr
+        last_astronaut_data["oxygenLevel"] = round(max(90.0, min(100.0, last_astronaut_data["oxygenLevel"])), 2) 
+        data.append(last_astronaut_data.copy())
+    return data
+
 
 
 producer = KafkaProducer(
@@ -50,11 +103,13 @@ producer = KafkaProducer(
 try:
     while True:
         sensor_data_message = generate_spaceship_data()
-        producer.send(topic, value=sensor_data_message)
+        producer.send(sensor_topic, value=sensor_data_message)
         print(f"Sent: {sensor_data_message}")
-        vital_signs = generate_astronaut_data(1)
-        producer.send(topic1, value=vital_signs)
-        print(f"Sent: {vital_signs}")
+
+        vital_signs = generate_astronaut_data()
+        for msg in vital_signs:
+            producer.send(vital_topic, value=msg)
+            print(f"Sent: {msg}")
         
         time.sleep(3)
 finally:
