@@ -6,91 +6,166 @@ sidebar_position: 3
 
 
 ```mermaid
-graph TD
-    A("DATA SOURCE") -->|Produces data| B("MESSAGE BROKER (Kafka)")
-    B -->|Consumes messages| C("BACKEND (Spring)")
-    C <-->|Reads/Writes| D[("DATABASE (TimeScaleSQL)")]
-    C <-->|Reads/Writes| E[("CACHE (Redis)")]
-    F("TESTING (JUnit/Mockito)") -->|Tests| C
-    G("REVERSE PROXY (NGINX)") -->|Routes requests| C
-    H[Client] -->|Sends requests| G
+graph LR
+    DS["Data Source
+        Simulated telemetry data"]
+    MB["Message Broker
+        Kafka"]
+    DB[(Database
+        TimeScaleSQL)]
+    RDS[Persistence Data Service]
+    TS[Telemetry Service]
+    RS[Report Service]
+    CLS[Communication Log Service]
+
+    AS[Real Time Data-Processing Service]
+    HPS[HomePage Service]
+
+    FC[Cache
+        Redis]
+    FE["Frontend
+        Web app"] 
+    RP[Reverse Proxy
+        NGINX]
+    subgraph Backend
+        AS
+        HPS
+        RDS
+        TS
+        DB
+        RS
+        CLS
+    end
+
+    RDS -->DB
+    TS --> RS
+    TS --> CLS
+    DB --> TS
+
+    DS --> MB
+    MB --> AS
+    AS --> RDS
+    AS --> HPS
+
+
+    FE <--> RP
+    RP <--> Backend
+    FE <--> FC
 ```
 
 
+# A.T.L.A.S. Project
 
-# Spaceship Monitoring System - Microservices Overview
+## Architecture Overview
 
-This project monitors the telemetry data of a spaceship using a modular microservice architecture. Each service is designed to be independent and interacts with other services rather than directly accessing the database. This approach enhances scalability, maintainability, and separation of concerns.
+The A.T.L.A.S. project architecture focuses on scalability, resilience, and efficiency. By using Kafka as a message broker, the system handles real-time, large-scale telemetry data streams asynchronously. TimeScaleDB specializes in time-series data, ensuring efficient storage and retrieval for analysis. Redis boosts performance by caching critical data for fast access, while NGINX ensures secure, optimized communication frontend-backend through request routing. The microservices approach enhances fault tolerance, allowing services to operate independently, and modularity simplifies testing and deployment using JUnit and Mockito.
 
-## Services Overview
+---
 
-<h2 style={{ color: 'red' }}>Dúvida:</h2>
+## System Components
 
-#### Os dados devem ir primeiro para a API do frontend, e em seguida para a base de dados certo? Assim os dados têm menos delay e n é preciso aceder mts vezes à bd etc
-<span style={{ color: 'red' }}>-------------------</span>
+### Data Source
+We chose to implement a Python script to generate simulated telemetry data for the spaceship. This represents the sensors on the spaceship, which continuously generate telemetry data (e.g., temperature, fuel levels, system health metrics). The data is fed into the system in real-time.
 
-### 1. **Telemetry Service**
-   - **Purpose**: Fetches data from the database and processes it.
-   - **Interaction**: Other services request telemetry data from this service instead of querying the database.
-   - **What it should do:**:
-     - Return telemetry data for a specific time.
-     - Return telemtry data for a specific query. 
-     - `Important note`: This should sanatize any queries, or better yet, we should have UI elements instead of a query input.
+### Database
+TimeScaleDB will be the primary database for our project. This database is an extension of PostgreSQL, and it specializes in handling “time-series” data, so it’s the perfect choice for A.T.L.A.S. Given that we will have a substantial amount of telemetry data generated from the spaceship, TimeScaleDB offers efficient storage and retrieval capabilities for this data.
 
-### 69. **Real-time Data Service**
-   - **Purpose**: Listens to and processes all real-time data from Kafka, making it available to other services.
-   - **Interaction**: Consumes data from Kafka and processes it for other services, such as the HomePage Service, Telemetry Service, and Alert Service.
-   - **What it should do**:
-     - Listens for telemetry data from Kafka.
-     - Processes and validates the data 
-     - Should save the data on the database for persistency <span style={{ color: 'red' }}>ahm talvez?</span>
-     - Check for any alerts (<span style={{ color: 'red' }}>To be decided if the alerts come in the script or nah</span>)
+### Backend
+Spring boot is the project’s backend framework. It is divided into some services that have as functions data validation and analyzing the sensor data; triggering alerts and generating reports. The modules are:
+- **Telemetry Service**
+- **Real-time Data Service**
+- **Report Service**
+- **Communication Log Service**
 
-<span style={{ color: 'red' }}>talvez o real-time dê post em vez do homepage?</span>
-<span style={{ color: 'red' }}>nesse caso n iria haver o homepage service</span>
+### Cache
+Redis as a cache option has an important role in the frontend part of the application. Taking in consideration the system can go offline, it is important for the users to have access to the history of reports.
 
-### 2. **HomePage Service**
-   - **Purpose**: Displays spaceship data on the homepage by fetching telemetry information from the RTD (Real-time Data) service.
-   - **Interaction**: Gets the data and communicates it. 
-   - **What it should do**:
-     - Post the data processed from the RTD service to the frontend.
+### Reverse Proxy
+NGINX serves as a reverse proxy, routing HTTP requests from the client (crew members or mission control) to the backend. It acts as the entry point for the system, improving security and performance by distributing incoming traffic across multiple backend instances.
 
-<!-- ### Este é inútil talvez né
-### 2. **Homepage Service**
-   - **Purpose**: Displays spaceship data on the homepage by fetching telemetry information.
-   - **Interaction**: Consumes telemetry data from Kafka and provides it to the frontend via a RestAPI.
-   - **What it should do**:
-     - The HomePage Service listens for messages from Kafka (representing real-time telemetry data).
-     - When it receives a message, it processes the data and makes it available to the frontend.
-     - The data can be served via a REST API or streamed to the frontend using WebSockets or Server-Sent Events (SSE) for real-time updates. -->
+### Message Broker
+We chose to use Kafka to facilitate real-time data streaming between the data generation script and Spring-Boot. Kafka will handle the ingestion of telemetry data to ensure efficient management. This will make sure that all of the data will be securely transmitted to the backend and therefore make sure that the users will get all of the data.  
+
+### Frontend
+React is the project’s framework. It helps the system making code easier to manage and scale. The React focuses on efficiently updating and rendering the right components when data changes, improving performance.
+
+---
+
+## Module Interactions
+
+### 1. Telemetry Service
+- **Purpose:** Fetches data from the database and processes it.
+- **Interaction:** Other services request telemetry data from this service instead of querying the database.
+- **What it should do:**
+  - Return telemetry data for a specific time.
+  - Return telemetry data for a specific query.
+  - **Important Note:** This should sanitize any queries, or better yet, we should have UI elements instead of a query input.
+
+### 2. Real-time Data Service
+- **Purpose:** Listens to and processes all real-time data from Kafka, making it available to other services, such as the Telemetry Service.
+- **Interaction:** Consumes data from Kafka, processes and saves it in the database.
+- **What it should do:**
+  - Listens for telemetry data from Kafka.
+  - Processes and validates the data.
+  - Should save the data on the database for persistence.
+  - Check for any alerts (`checkAlerts()`).
+
+### 3. Report Service
+- **Purpose:** Generates reports summarizing telemetry data over a specific period of time.
+- **Interaction:** Requests data from the Telemetry Service to generate reports.
+- **What it should do:**
+  - Sends the needed query information to the Telemetry Service, and gets back the information in the specific time-period mentioned.
+  - Organizes the data in a more consumable way for a report.
+
+### 4. Communication Log Service
+- **Purpose:** Generates a response time graph and message log utilizing telemetry data over a specific period of time.
+- **Interaction:** Requests data from the Telemetry Service to generate communication logs & response time graphs.
+- **What it should do:**
+  - Sends to the Telemetry Service, and gets back the information in the specific time-period mentioned.
+  - Organizes the data in a more consumable way for a report.
 
 
-### 3. **Report Service**
-   - **Purpose**: Generates reports summarizing telemetry data over a specific period of time.
-   - **Interaction**: Requests data from the Telemetry Service to generate reports. 
-   - **Endpoints**:
-     - `POST /report/generate?days=x`: Generates a report for the last x days by fetching data from the Telemetry Service.
-     - `GET /report/latest`: Fetches the most recent report.
+## Sequence Diagram
 
-### 4. **Alert Service**
-   - **Purpose**: Monitors telemetry data and sends out alerts when specific thresholds are exceeded (e.g., overheating, low fuel).
-   - **Interaction**: Receives data from the Telemetry Service and can notify other services or send alerts via email/SMS.
-   - **Endpoints**:
-     - `POST /alert/check-thresholds`: Checks telemetry data for thresholds and sends alerts.
-     - `GET /alert/status`: Returns the status of the last alert.
+```mermaid
+sequenceDiagram
+    participant DS as Data Source
+    participant K as Kafka
+    participant RTDPS as Real Time Data-Processing Service
+    participant PDS as Persistence Data Service
+    participant DB as Database
+    participant TS as Telemetry Service
+    participant HPS as HomePage Service
+    participant RS as Report Service
+    participant CLS as Communication Log Service
+    participant FE as Frontend
 
-### 5. **Analytics Service**
-   - **Purpose**: Analyzes telemetry data trends, patterns, or predictions (e.g., predictive maintenance).
-   - **Interaction**: Fetches historical telemetry data from the Telemetry Service for analysis.
-   - **Endpoints**:
-     - `POST /analytics/predict?days=x`: Generates predictions for the next x days based on past data.
-     - `GET /analytics/trends?days=x`: Returns trends over the last x days.
+    DS->>K: Send telemetry data
+    K->>RTDPS: Consume data
+    RTDPS->>RTDPS: Process and validate data
+    RTDPS->>RTDPS: Check for alerts
+    RTDPS->>PDS: Send processed data
+    PDS->>DB: Save data
+    RTDPS->>HPS: Send real-time data
+    HPS->>FE: Update homepage (POST)
 
+    alt Generate Report
+        FE->>RS: Request report
+        RS->>TS: Request data for time period
+        TS->>DB: Query data
+        DB->>TS: Return data
+        TS->>RS: Return processed data
+        RS->>RS: Organize data for report
+        RS->>FE: Send report
+    end
 
-## Communication Strategy
-- Services communicate with each other over RESTful APIs or through a **message broker** like Kafka.
-- A **service discovery** mechanism (e.g., Consul or Eureka) can be used to dynamically discover services.
-
-## Additional Features
-- **Scalability**: Each service can be independently scaled depending on the system's load.
-- **Decoupling**: Services are loosely coupled and can be modified or replaced without affecting the rest of the system.
+    alt Communication Log
+        FE->>CLS: Request communication log
+        CLS->>TS: Request data for time period
+        TS->>DB: Query data
+        DB->>TS: Return data
+        TS->>CLS: Return processed data
+        CLS->>CLS: Generate response time graph and message log
+        CLS->>FE: Send communication log and graph
+    end
+```

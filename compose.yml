@@ -4,7 +4,7 @@ services:
       context: ./backend/api/ATLAS_api
       dockerfile: Dockerfile
     ports:
-      - "8080:8080"
+      - ${SPRING_PORTS}
     env_file:
       - .env
     depends_on:
@@ -14,20 +14,19 @@ services:
   db:
     image: postgres:13
     ports:
-      - "5432:5432"
+      - ${POSTGRES_PORT}
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - db_data:/var/lib/postgresql/data
-
+      - ${POSTGRES_VOLUME}
   frontend:
     build:
       context: ./frontend/atlas
       dockerfile: Dockerfile
     ports:
-      - "80:80"
+      - ${FRONTEND_PORT}
     env_file:
       - .env
     depends_on:
@@ -37,22 +36,22 @@ services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.4
     environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_CLIENT_PORT: ${ZOOKEEPER_CLIENT_PORT}
+      ZOOKEEPER_TICK_TIME: ${ZOOKEEPER_TICK_TIME}
     ports:
-      - 22181:2181
+      - ${ZOOKEEPER_PORTS}
 
   kafka:
     image: confluentinc/cp-kafka:7.4.4
     depends_on:
       - zookeeper
     ports:
-      - 29092:29092
+      - ${KAFKA_PORTS}
     environment:
       KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:${ZOOKEEPER_CLIENT_PORT}
+      KAFKA_ADVERTISED_LISTENERS: ${KAFKA_ADVERTISED_LISTENERS}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: ${KAFKA_LISTENER_SECURITY_PROTOCOL_MAP}
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_LOG_RETENTION_MS: 10000
@@ -63,11 +62,10 @@ services:
     depends_on:
       - kafka
     ports:
-      - "9009:9000"
+      - ${KAFDROP_PORTS}
     environment:
-      KAFKA_BROKERCONNECT: "kafka:9092"
+      KAFKA_BROKERCONNECT: ${KAFKA_BOOTSTRAP_SERVERS}
       SERVER_SERVLET_CONTEXTPATH: "/"
-
 
 volumes:
   db_data:
