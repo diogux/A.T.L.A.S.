@@ -14,7 +14,7 @@ import SockJS from "sockjs-client";
 
 function App() {
   const [astronauts, setAstronauts] = useState([]);
-  const [selectedAstronaut, setSelectedAstronaut] = useState(null);
+  const [selectedAstronaut, setSelectedAstronaut] = useState(astronauts[0]);
   const [vitals, setVitals] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -93,7 +93,7 @@ useEffect(() => {
               </div>
             </>
           ) : (
-            <p>No astronaut vitals to display.</p>
+            <p>Loading Astronaut Vitals...</p>
           )}
         </div>
 
