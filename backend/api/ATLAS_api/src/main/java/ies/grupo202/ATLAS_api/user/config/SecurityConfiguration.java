@@ -44,7 +44,8 @@ public class SecurityConfiguration {
                 .cors((cors) -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(
                         req -> req.requestMatchers(
-                                "/auth/**"
+                                "/auth/**",
+                                "/ws/**"
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()
@@ -67,6 +68,7 @@ public class SecurityConfiguration {
         configuration.setAllowedMethods(List.of("GET","POST"));
         configuration.setAllowedHeaders(List.of("Authorization","Content-Type"));
         configuration.setExposedHeaders(List.of("Authorization"));
+        configuration.setAllowCredentials(true);
 
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

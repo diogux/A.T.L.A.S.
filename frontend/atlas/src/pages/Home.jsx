@@ -7,24 +7,75 @@ import Status from "../components/Status";
 import spaceship from "../assets/astrogato.png";
 import logo from "../assets/atlas_logo.png";
 import { getLatestData } from "../api/latest-data-consumer";
+import { Stomp } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
+
 
 function App() {
-  const [sensorData, setSensorData] = useState(null);
+
+let last= {
+    "spaceship_id": 1,
+    "cabinTemperature": 0,
+    "cabinPressure": 0,
+    "co2Level": 0,
+    "ppo2Level": 0,
+    "intTemperature": 0,
+    "extTemperature": 0,
+    "humidity": 0,
+    "battery": 0,
+    "velocity": 0,
+    "altitude": 0,
+    "apogee": 0,
+    "perigee": 0,
+    "inclination": 0,
+    "range": 0,
+    "timestamp": "2024-12-01T22:37:33",
+}
+
+const [sensorData, setSensorData] = useState(() => {
+  const savedData = localStorage.getItem('sensorData');
+  return savedData ? JSON.parse(savedData) : last;
+});
+
+// const [sensorData, setSensorData] = useState(null);
 
   // Fetch sensor data on component mount and periodically
-  useEffect(() => {
-    const fetchData = async () => {
-      const data = await getLatestData(1); // Replace with dynamic spaceship ID if needed
-      if (data) {
-        setSensorData(data);
-      }
-    };
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     const data = await getLatestData(1); // Replace with dynamic spaceship ID if needed
+  //     if (data) {
+  //       setSensorData(data);
+  //        console.log(data);           //TIRAR ISSO DEPOIS
+  //     }
+  //   };
 
-    fetchData();
-    const intervalId = setInterval(fetchData, 7000); // Update every 7 seconds
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 2000); // Update every 2 seconds
 
-    return () => clearInterval(intervalId); // Cleanup interval on unmount
-  }, []);
+  //   return () => clearInterval(intervalId); // Cleanup interval on unmount
+  // }, []);
+
+useEffect(() => {
+  const url = import.meta.env.VITE_API_URL;
+  const socket = new SockJS(`${url}/ws`);
+  const stompClient = Stomp.over(socket);
+
+  stompClient.connect({}, () => {
+    stompClient.subscribe("/topic/sensor", (message) => {
+      try {
+        const sensor = JSON.parse(message.body);
+
+        if (sensor) {
+          localStorage.setItem('sensorData', JSON.stringify(sensor));
+          setSensorData(sensor);
+        }
+        } catch (error) {
+          console.error("Failed to process sensor data:", error);
+        }
+      });
+    });
+  });
+
 
   if (!sensorData) {
     return <div>No sensor data to display.</div>; // Handle loading state

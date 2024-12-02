@@ -15,7 +15,8 @@ const Login = () => {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:8080/auth/login', {
+      const url = import.meta.env.VITE_API_URL;
+      const response = await fetch(`${url}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),

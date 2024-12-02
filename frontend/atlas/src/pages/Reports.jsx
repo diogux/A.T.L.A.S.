@@ -10,10 +10,8 @@ function App() {
   const [averages, setAverages] = useState(null); // State for averages
   const [reportTemplate, setReportTemplate] = useState("");
 
-  const handleApiCall = async () => {
-    console.log("Start Time:", startTime);
-    console.log("End Time:", endTime);
 
+  const handleApiCall = async () => {
     const data = await getReport(1, startTime, endTime);
 
     if (data && data.length > 0) {
