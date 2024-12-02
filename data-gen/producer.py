@@ -6,6 +6,7 @@ import time
 from datetime import datetime, timezone
 
 topic = 'sensor-data'
+topic1 = 'vital-signs'
 # bootstrap_servers = os.getenv('KAFKA_BROKER_URL', 'kafka:9092')
 bootstrap_servers = "localhost:29092"
 
@@ -29,6 +30,18 @@ def generate_spaceship_data():
         "timestamp": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
     }
 
+def generate_astronaut_data(id):
+    return {
+        "astronaut_id": id,
+        "heartRate": round(random.uniform(50.0, 100.0), 2),
+        "bloodPressure": round(random.uniform(80.0, 120.0), 2),
+        "bodyTemperature": round(random.uniform(36.0, 39.0), 2),
+        "oxygenLevel": round(random.uniform(90.0, 100.0), 2),
+        "lastUpdate": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+    }
+    
+
+
 producer = KafkaProducer(
     bootstrap_servers=bootstrap_servers,
     value_serializer=lambda v: json.dumps(v).encode('utf-8')
@@ -36,10 +49,13 @@ producer = KafkaProducer(
 
 try:
     while True:
-        message = generate_spaceship_data()
-        producer.send(topic, value=message)
-        print(f"Produced: {message}")
+        sensor_data_message = generate_spaceship_data()
+        producer.send(topic, value=sensor_data_message)
+        print(f"Sent: {sensor_data_message}")
+        vital_signs = generate_astronaut_data(1)
+        producer.send(topic1, value=vital_signs)
+        print(f"Sent: {vital_signs}")
         
-        time.sleep(7)
+        time.sleep(3)
 finally:
     producer.close()
