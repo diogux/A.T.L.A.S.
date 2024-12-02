@@ -78,7 +78,7 @@ useEffect(() => {
 
 
   if (!sensorData) {
-    // return <div>Loading...</div>; // Handle loading state
+    return <div>No sensor data to display.</div>; // Handle loading state
   }
 
   return (
@@ -93,7 +93,7 @@ useEffect(() => {
             {/* Dynamic values from API */}
             <Gauge label="Cabin Temp" value={sensorData.cabinTemperature} unit="°C" />
             <Gauge label="Cabin Pressure" value={sensorData.cabinPressure} unit="psia" />
-            <Gauge label="CO2" maxValue={0.1} value={sensorData.co2Level} unit="mmHg" />
+            <Gauge label="CO2" maxValue={0.5} value={sensorData.co2Level} unit="mmHg" />
             <Gauge label="PPO2" maxValue={5} value={sensorData.ppo2Level} unit="psia" />
           </div>
 
@@ -102,7 +102,7 @@ useEffect(() => {
               <Gauge label="Int. Temp" value={sensorData.intTemperature} unit="°C" />
             </div>
             <div className="gauge-column">
-              <Gauge label="Ext. Temp" maxValue={5} value={sensorData.extTemperature} unit="°C" />
+              <Gauge label="Ext. Temp" maxValue={50} value={sensorData.extTemperature} unit="°C" />
             </div>
             <div className="rocket-container">
               <img className="rocket-placeholder" src={spaceship} alt="Rocket" />
@@ -117,13 +117,13 @@ useEffect(() => {
         </div>
 
         <div className="progress-section">
-          {/* Dynamic progress bars */}
-          <ProgressBar label="Inertial Velocity" value={sensorData.velocity} max={10} unit="km/s" />
-          <ProgressBar label="Altitude" value={sensorData.altitude} max={1000} unit="km" />
-          <ProgressBar label="Apogee" value={sensorData.apogee} max={500} unit="km" />
-          <ProgressBar label="Perigee" value={sensorData.perigee} max={500} unit="km" />
-          <ProgressBar label="Inclination" value={sensorData.inclination} max={90} unit="°" />
-          <ProgressBar label="Range to ISS" value={sensorData.range} max={0.03} unit="km" />
+          {/* Dynamic progress bars with new max values */}
+          <ProgressBar label="Inertial Velocity" value={sensorData.velocity} max={8000} unit="km/s" />
+          <ProgressBar label="Altitude" value={sensorData.altitude} max={400000} unit="km" />
+          <ProgressBar label="Apogee" value={sensorData.apogee} max={500000} unit="km" />
+          <ProgressBar label="Perigee" value={sensorData.perigee} max={300000} unit="km" />
+          <ProgressBar label="Inclination" value={sensorData.inclination} max={180} unit="°" />
+          <ProgressBar label="Range to ISS" value={sensorData.range} max={5000} unit="km" />
         </div>
 
         <Navbar />

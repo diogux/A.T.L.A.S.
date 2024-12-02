@@ -1,4 +1,3 @@
-// components/ProgressBar.js
 import React from "react";
 import styled from "styled-components";
 
@@ -26,6 +25,7 @@ const Filled = styled.div`
   background-color: #3e98c7;
   width: ${(props) => props.width || 0}%;
   height: 100%;
+  transition: width 0.5s ease-out; /* Smooth transition for width change */
 `;
 
 function ProgressBar({ label, value, max, unit }) {

@@ -14,7 +14,6 @@ const Login = () => {
     e.preventDefault();
     setError('');
 
-
     try {
       const url = import.meta.env.VITE_API_URL;
       const response = await fetch(`${url}/auth/login`, {
@@ -24,7 +23,7 @@ const Login = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Credenciais inválidas');
+        throw new Error('Invalid Credencials');
       }
 
       const data = await response.json();
@@ -34,6 +33,10 @@ const Login = () => {
       setError(err.message);
     }
   };
+
+  const goToSignup = () => { 
+    navigate('/signup');
+  }
 
   return (
     <div className="login-container">
@@ -52,7 +55,7 @@ const Login = () => {
           />
         </div>
         <div className="input-group">
-          <label htmlFor="password">Senha</label>
+          <label htmlFor="password">Password</label>
           <input
             type="password"
             id="password"
@@ -61,9 +64,14 @@ const Login = () => {
             required
           />
         </div>
-        <button type="submit" className="login-button">
-          Entrar
+        <button type="submit" className="signup-button">
+          Login
         </button>
+        <div className="login-link">
+            <button onClick={goToSignup} className="login-button">
+            Signup
+            </button>
+        </div>
       </form>
     </div>
   );

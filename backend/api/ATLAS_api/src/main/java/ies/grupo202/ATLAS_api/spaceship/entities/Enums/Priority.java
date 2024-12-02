@@ -7,5 +7,6 @@ package ies.grupo202.ATLAS_api.spaceship.entities.Enums;
 public enum Priority {
     HIGH,
     MEDIUM,
-    LOW
+    LOW,
+    FIXED
 }

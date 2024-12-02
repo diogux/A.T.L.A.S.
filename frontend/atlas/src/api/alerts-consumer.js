@@ -10,3 +10,11 @@ export const getAlerts = async (id) => {
     }
 }
 
+// export const postAlert = async (alerts) => {
+//     try {
+//       const response = await apiClient.post("/spaceship/1/alerts/", { alerts });
+//       console.log("Alerts posted successfully:", response.data);
+//     } catch (error) {
+//       console.error("Error posting alerts:", error);
+//     }
+//   };
