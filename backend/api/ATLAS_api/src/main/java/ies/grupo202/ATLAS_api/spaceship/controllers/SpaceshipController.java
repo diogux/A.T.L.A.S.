@@ -24,11 +24,11 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Collections;
 
 
 import java.util.List;
 
-@CrossOrigin
 @RestController
 @AllArgsConstructor
 @RequestMapping("api/v1/spaceship")
@@ -97,7 +97,7 @@ public class SpaceshipController {
         List<SpaceshipSensorData> sensorData = spaceshipService.getSpaceshipSensorDataBySpaceshipId(id);
 
         if (sensorData.isEmpty()) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(Collections.emptyList(), HttpStatus.OK);
         } else {
             return new ResponseEntity<>(sensorData, HttpStatus.OK);
         }
@@ -151,6 +151,7 @@ public class SpaceshipController {
     @ApiResponse(responseCode = "404", description = "Not found")
     @GetMapping("{id}/alerts/")
     public ResponseEntity<List<Alert>> getAlerts(@PathVariable Long id) {
+        //spaceshipService.checkSpaceshipStatus(id);
         List<Alert> alerts = spaceshipService.getAlerts(id);
 
         if (alerts.isEmpty()) {

@@ -21,6 +21,7 @@ function Gauge({ label, value, unit, maxValue }) {
         borderRadius: "10px",
         width: "120px",
         margin: "10px auto",
+        boxShadow: "0 0 10px rgba(0, 0, 0, 0.2)",
       }}
     >
       <div style={{ width: "90px", margin: "auto", position: "relative" }}>

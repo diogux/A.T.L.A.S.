@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+slug : /
 ---
 
 # Project Abstract - A.T.L.A.S.
