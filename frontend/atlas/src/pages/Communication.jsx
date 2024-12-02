@@ -1,24 +1,85 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "../atlas.css";
 import Navbar from "../components/Navbar";
 import Status from "../components/Status";
 import logo from "../assets/atlas_logo.png";
 import satellite from "../assets/satellite.png";
-import { LineChart } from '@mui/x-charts/LineChart';
-import { axisClasses } from '@mui/x-charts/ChartsAxis';
-
+import { LineChart } from "@mui/x-charts/LineChart";
+import { axisClasses } from "@mui/x-charts/ChartsAxis";
+import { getMessages, getLatestMessage } from "../api/communication-consumer";
 
 function App() {
+  const [messages, setMessages] = useState([]); // To store all messages  
+  const [responseTimes, setResponseTimes] = useState([]); // To store response time data
+  const interval = 2000; // Update interval (ms)
 
-  const interval = 2000;
-  // Placeholder log data
-  const logs = [
-    { time: "11:10", name: "João Cuco", message: "Good job, everyone! Also, need someone to help me fix the toilet :(" },
-    { time: "11:05", name: "Lua Dipa", message: "Adjusting sensor sensitivity to account for radiation spike. System response looks stable." },
-    { time: "11:01", name: "Mona Luísa", message: "Juan, please confirm fuel levels. We’re seeing a slight discrepancy in the readings." },
-    { time: "10:18", name: "Lua Dipa", message: "Acknowledging temperature alert. I’ll monitor the external cooling systems closely and advise on necessary adjustments." },
-    { time: "10:12", name: "Ana Conda", message: "Running diagnostics on the navigation system. I’ll confirm if the recalibration fixed the drift issue shortly." },
-  ];
+  useEffect(() => {
+
+    const fetchAllMessages = async () => {
+      const data = await getMessages(1);
+      console.log("All messages:", data);
+      // if data is not empty and sender is not null
+      if (data.length > 0) {
+        // For each message, if sender is null, it is a response time
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].sender === null) {
+            const responseTime = parseFloat(data[i].message);
+            console.log("Response Time:", responseTime);
+
+            if (!isNaN(responseTime)) {
+              setResponseTimes((prev) => {
+                const newTimes = [...prev, responseTime];
+                return newTimes.slice(-6); // Keep only the last 6 values
+              });
+            } else {
+              console.warn("Invalid response time:", responseTime);
+            }
+          } else {
+            // If sender is not null, it is a message, add it to the messages array
+            setMessages((prev) => {
+              const newMessages = [...prev, data[i]];
+              console.log("New messages:", newMessages);
+              return newMessages.slice(-6); // Keep only the last 6 values
+            });
+          }
+        }
+      }
+
+    };
+
+    // Used to fetch the periodic spaceship messages for the graph
+    const fetchLatestMessage = async () => {
+      console.log("Fetching latest message...");
+      const data = await getLatestMessage(1);
+      console.log("Latest message:", data);
+      if (!data) {
+        console.warn("No new message found.");
+        return;
+      }
+      if (data.sender === null) {
+        const responseTime = parseFloat(data.message);
+        console.log("Response Time:", responseTime);
+
+        if (!isNaN(responseTime)) {
+          setResponseTimes((prev) => {
+            const newTimes = [...prev, responseTime];
+            return newTimes.slice(-6); // Keep only the last 6 values
+          });
+        } else {
+          console.warn("Invalid response time:", responseTime);
+        }
+      }
+    };
+
+    const fetchAllInterval = setInterval(fetchAllMessages, interval * 10); // Fetch all messages every 10 cycles
+    const fetchLatestInterval = setInterval(fetchLatestMessage, interval); // Fetch the latest message every cycle
+  
+    // Cleanup intervals on unmount
+    return () => {
+      clearInterval(fetchAllInterval);
+      clearInterval(fetchLatestInterval);
+    };
+  }, [interval]);
 
   return (
     <div className="app-container">
@@ -30,30 +91,25 @@ function App() {
         {/* Main Content */}
         <div className="comms-container">
           <div className="graph-row">
-
-            {/* Placeholder for the graph */}
             <div className="response-time-graph">
-
-              <div style={{ textAlign: 'center' }}>
-            <h2>Response Time</h2>
-
+              <div style={{ textAlign: "center" }}>
+                <h2>Response Time</h2>
                 <LineChart
                   sx={() => ({
                     [`.${axisClasses.root}`]: {
                       [`.${axisClasses.tick}, .${axisClasses.line}`]: {
-                        stroke: '#ffffff',
+                        stroke: "#ffffff",
                         strokeWidth: 3,
                       },
                       [`.${axisClasses.tickLabel}`]: {
-                        fill: '#ffffff',
+                        fill: "#ffffff",
                       },
                     },
                   })}
-                  xAxis={[{ data: [0, interval, interval*2, interval*3, interval*4, interval*5] }]}
+                  xAxis={[{ data: responseTimes.length ? responseTimes.map((_, index) => index * interval / 1000) : [0] }]}
                   series={[
                     {
-                      // Change daata to the actual response time data
-                      data: [2, 5.5, 2, 8.5, 1.5, 5],
+                      data: responseTimes.length ? responseTimes : [0], // Fallback to [0]
                     },
                   ]}
                   width={600}
@@ -61,20 +117,15 @@ function App() {
                   grid={{ vertical: true, horizontal: true }}
                 />
               </div>
-
             </div>
           </div>
 
           <div className="gauge-row-with-rocket">
-            <div className="gauge-column">
-              {/* Empty column for layout symmetry */}
-            </div>
+            <div className="gauge-column">{/* Empty column for layout symmetry */}</div>
             <div className="rocket-container">
               <img className="satellite-image" src={satellite} alt="Satellite" />
             </div>
-            <div className="gauge-column">
-              {/* Empty column for layout symmetry */}
-            </div>
+            <div className="gauge-column">{/* Empty column for layout symmetry */}</div>
           </div>
         </div>
 
@@ -88,12 +139,15 @@ function App() {
             />
           </div>
           <div className="intercom-log">
-            {logs.map((log, index) => (
+            {messages
+              .slice()
+              .reverse()
+              .map((message, index) => (
               <div key={index} className="intercom-log-item">
                 <p>
-                  <span className="log-time">[{log.time}]</span>
-                  <span className="log-name">{log.name}:</span>
-                  <span className="log-message">“{log.message}”</span>
+                  <span className="log-time">[{message.timestamp}]</span>
+                  <span className="log-name">{message.sender.name}:</span>
+                  <span className="log-message">“{message.message}”</span>
                 </p>
               </div>
             ))}
