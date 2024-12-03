@@ -12,7 +12,6 @@ function App() {
   const [messages, setMessages] = useState([]);
   const [responseTimes, setResponseTimes] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [page, setPage] = useState(1); // Added page state for pagination
   const interval = 2000;
 
   // Utility function to handle response times
@@ -20,25 +19,30 @@ function App() {
     if (message.sender === null) {
       const responseTime = parseFloat(message.message);
       if (!isNaN(responseTime)) {
-        setResponseTimes((prev) => [...prev, responseTime].slice(-6));
+        setResponseTimes((prev) => [...prev, responseTime].slice(-10));
       }
     }
   };
 
-  // Utility function to handle messages
   const updateMessages = (message) => {
     if (message.sender !== null) {
-      setMessages((prev) => [...prev, message].slice(-6));
+      // Only update messages state if the message is not already in the list
+      setMessages((prevMessages) => {
+        // Check if the message already exists in the previous state
+        if (prevMessages.some((m) => m.id === message.id)) {
+          return prevMessages; // If the message exists, return the same state
+        }
+        // Otherwise, add the new message and slice to the latest 7 messages
+        return [...prevMessages, message].slice(-7);
+      });
     }
   };
-
-  // Fetch all messages and process
+  
   const fetchAllMessages = async () => {
     try {
-      const data = await getMessages(page);
+      const data = await getMessages(1);
       data.forEach((message) => {
-        updateResponseTimes(message);
-        updateMessages(message);
+        updateMessages(message); // Update state with unique messages only
       });
     } catch (error) {
       console.error("Error fetching all messages:", error);
@@ -46,12 +50,12 @@ function App() {
   };
 
   // Fetch the latest message and process
-  const fetchLatestMessage = async () => {
+  const fetchSpaceshipMessage = async () => {
     try {
       const data = await getLatestMessage(1);
-      if (data) {
+      if (data.sender === null) {
         updateResponseTimes(data);
-      }
+      } 
     } catch (error) {
       console.error("Error fetching the latest message:", error);
     }
@@ -66,36 +70,24 @@ function App() {
     } else {
       try {
         const searchResults = await getMessagesByMatchingSubstring(1, substring);
-        updateMessages(searchResults);
         setMessages(searchResults);
+
       } catch (error) {
         console.error("Error fetching messages by substring:", error);
       }
     }
   };
 
-  // Load more messages for pagination
-  const handleLoadMore = async () => {
-    try {
-      const olderMessages = await getMessages(page + 1);
-      setMessages((prev) => [...prev, ...olderMessages]);
-      setPage((prev) => prev + 1);
-    } catch (error) {
-      console.error("Error loading more messages:", error);
-    }
-  };
+  useEffect(() => {
+    fetchAllMessages();
+    const fetchAllInterval = setInterval(fetchAllMessages, interval * 10);
+    return () => clearInterval(fetchAllInterval);
+  }, []);
 
   useEffect(() => {
-    if (!searchTerm) fetchAllMessages();
-
-    const fetchAllInterval = setInterval(fetchAllMessages, interval * 10);
-    const fetchLatestInterval = setInterval(fetchLatestMessage, interval);
-
-    return () => {
-      clearInterval(fetchAllInterval);
-      clearInterval(fetchLatestInterval);
-    };
-  }, [interval, searchTerm]);
+    const fetchLatestInterval = setInterval(fetchSpaceshipMessage, interval);
+    return () => clearInterval(fetchLatestInterval);
+  }, []);
 
   return (
     <div className="app-container">
@@ -152,8 +144,8 @@ function App() {
           </div>
           <div className="intercom-log">
             {messages
+              .filter((message) => message.sender !== null)
               .slice()
-              .reverse()
               .map((message, index) => (
                 <div key={index} className="intercom-log-item">
                   <p>
@@ -164,9 +156,6 @@ function App() {
                 </div>
               ))}
           </div>
-          <button className="load-more-button" onClick={handleLoadMore}>
-            Load More
-          </button>
         </div>
 
         {/* Navbar and Logo */}
