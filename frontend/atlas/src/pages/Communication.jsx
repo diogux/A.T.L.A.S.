@@ -101,7 +101,7 @@ function App() {
   // Set up intervals for fetching data
   useEffect(() => {
     fetchAstronauts();
-    const intervalId = setInterval(fetchFilteredMessages, interval * 10);
+    const intervalId = setInterval(fetchFilteredMessages, interval * 3);
     fetchFilteredMessages(); // Initial fetch
     return () => clearInterval(intervalId);
   }, [searchTerm, selectedAstronaut]);
