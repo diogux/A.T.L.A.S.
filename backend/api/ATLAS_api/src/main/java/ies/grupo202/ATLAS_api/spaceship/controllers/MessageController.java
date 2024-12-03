@@ -93,7 +93,9 @@ public class MessageController {
     public ResponseEntity<List<Message>> getMessagesByMessageLogIdAndSender(@PathVariable Long id,
             @RequestParam String sender) {
         List<Message> messages = messageService.getMessagesByMessageLogId(id);
-        messages.removeIf(message -> !message.getSender().getName().equals(sender));
+        if (sender != null) {
+            messages.removeIf(message -> message.getSender() == null || !message.getSender().getName().equals(sender));
+        }
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 

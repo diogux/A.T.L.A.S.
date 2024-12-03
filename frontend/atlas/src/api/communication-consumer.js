@@ -13,7 +13,12 @@ export const getMessages = async (id) => {
 
 export const getMessagesBySenderName = async (id, sender) => {
     try {
-        const response = await apiClient.get(`/messages/messages/${id}/sender/${sender}`);
+        const encodedSender = encodeURIComponent(sender); // Encode the sender parameter
+        // Name l
+        const response = await apiClient.get(`/messages/messages/${id}/sender`, {
+            params: { sender }, // Pass the encoded sender
+        });
+        console.log("Response:", response);
         return response.data;
     } catch (error) {
         console.error("Error fetching messages:", error);
@@ -24,7 +29,7 @@ export const getMessagesBySenderName = async (id, sender) => {
 export const getMessagesByMatchingSubstring = async (id, substring) => {
   try {
       const response = await apiClient.get(`/messages/messages/${id}/search`, {
-          params: { substring }, // Use query parameters properly
+          params: { substring },
       });
       return response.data;
   } catch (error) {
@@ -36,7 +41,9 @@ export const getMessagesByMatchingSubstring = async (id, substring) => {
 
 export const getMessagesByMatchingSubstringAndSender = async (id, substring, sender) => {
     try {
-        const response = await apiClient.get(`/messages/messages/${id}/sender/search/?sender=${sender}&substring=${substring}`);
+        const response = await apiClient.get(`/messages/messages/${id}/sender/search`, {
+            params: { substring, sender },
+        });
         return response.data;
     } catch (error) {
         console.error("Error fetching messages:", error);
