@@ -107,7 +107,8 @@ public class MessageController {
             @RequestParam String sender, @RequestParam String substring) {
         List<Message> messages = messageService.getMessagesByMessageLogId(id);
         messages.removeIf(
-                message -> !message.getSender().getName().equals(sender) || !message.getMessage().contains(substring));
+                message -> message.getSender() == null || !message.getSender().getName().equals(sender)
+                        || !message.getMessage().contains(substring));
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 

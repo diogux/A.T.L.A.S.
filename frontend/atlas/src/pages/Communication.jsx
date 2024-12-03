@@ -6,7 +6,7 @@ import logo from "../assets/atlas_logo.png";
 import satellite from "../assets/satellite.png";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { axisClasses } from "@mui/x-charts/ChartsAxis";
-import { getMessages, getLatestMessage, getMessagesByMatchingSubstring, getMessagesBySenderName } from "../api/communication-consumer";
+import { getMessages, getLatestMessage, getMessagesByMatchingSubstring, getMessagesBySenderName, getMessagesByMatchingSubstringAndSender } from "../api/communication-consumer";
 import { getAllAstronauts } from "../api/astronauts-consumer";
 
 function App() {
@@ -26,25 +26,32 @@ function App() {
     }
   };
 
-  const updateMessages = (message) => {
-    if (message.sender !== null) {
-      setMessages((prevMessages) => {
-        if (prevMessages.some((m) => m.id === message.id)) {
-          return prevMessages;
-        }
-        return [...prevMessages, message].slice(-7);
-      });
-    }
-  };
+  // const updateMessages = (message) => {
+  //   if (message.sender !== null) {
+  //     setMessages((prevMessages) => {
+  //       if (prevMessages.some((m) => m.id === message.id)) {
+  //         return prevMessages;
+  //       }
+  //       return [...prevMessages, message].slice(-7);
+  //     });
+  //   }
+  // };
 
   const fetchAllMessages = async () => {
     try {
-      const data = await getMessages(1);
-      data.forEach((message) => {
-        updateMessages(message);
-      });
+      let data;
+      if (selectedAstronaut === "None" && !searchTerm) {
+        data = await getMessages(1);
+      } else if (selectedAstronaut === "None") {
+        data = await getMessagesByMatchingSubstring(1, searchTerm);
+      } else if (!searchTerm) {
+        data = await getMessagesBySenderName(1, selectedAstronaut);
+      } else {
+        data = await getMessagesByMatchingSubstringAndSender(1, selectedAstronaut, searchTerm);
+      }
+      setMessages(data);
     } catch (error) {
-      console.error("Error fetching all messages:", error);
+      console.error("Error fetching messages:", error);
     }
   };
 
@@ -69,10 +76,8 @@ function App() {
   };
 
   const fetchMessagesBySender = async (sender) => {
-    console.log("Fetching messages by sender:", sender);
     try {
       const data = await getMessagesBySenderName(1, sender);
-      console.log("Fetched messages:", data);
       setMessages(data);
     } catch (error) {
       console.error("Error fetching messages by sender:", error);
@@ -82,39 +87,105 @@ function App() {
   const handleSearchChange = async (e) => {
     const substring = e.target.value;
     setSearchTerm(substring);
-    if (!substring) {
-      fetchAllMessages();
+    if (selectedAstronaut === "None" && !substring) {
+        // No astronaut selected and no substring, fetch all messages
+        fetchAllMessages();
+    } else if (selectedAstronaut === "None") {
+        // No astronaut selected, filter by substring only
+        try {
+            const searchResults = await getMessagesByMatchingSubstring(1, substring);
+            setMessages(searchResults);
+        } catch (error) {
+            console.error("Error fetching messages by substring:", error);
+        }
+    } else if (!substring) {
+        // Astronaut selected, filter by sender only
+        fetchMessagesBySender(selectedAstronaut);
     } else {
+        // Both astronaut and substring selected
+        try {
+            const filteredMessages = await getMessagesByMatchingSubstringAndSender(1, selectedAstronaut, substring);
+            setMessages(filteredMessages);
+        } catch (error) {
+            console.error("Error fetching messages by sender and substring:", error);
+        }
+    }
+};
+
+
+const handleAstronautChange = async (e) => {
+  const selected = e.target.value;
+  setSelectedAstronaut(selected);
+  if (selected === "None" && !searchTerm) {
+      // No astronaut selected and no substring, fetch all messages
+      fetchAllMessages();
+  } else if (selected === "None") {
+      // No astronaut selected, filter by substring only
       try {
-        const searchResults = await getMessagesByMatchingSubstring(1, substring);
-        setMessages(searchResults);
+          const searchResults = await getMessagesByMatchingSubstring(1, searchTerm);
+          setMessages(searchResults);
       } catch (error) {
-        console.error("Error fetching messages by substring:", error);
+          console.error("Error fetching messages by substring:", error);
       }
-    }
-  };
-
-  const handleAstronautChange = async (e) => {
-    const selected = e.target.value;
-    setSelectedAstronaut(selected);
-    if (selected === "None") {
-      fetchAllMessages();
-    } else {
+  } else if (!searchTerm) {
+      // Astronaut selected, filter by sender only
       fetchMessagesBySender(selected);
-    }
-  };
+  } else {
+      // Both astronaut and substring selected
+      try {
+          const filteredMessages = await getMessagesByMatchingSubstringAndSender(1, selected, searchTerm);
+          setMessages(filteredMessages);
+      } catch (error) {
+          console.error("Error fetching messages by sender and substring:", error);
+      }
+  }
+};
 
-  useEffect(() => {
-    fetchAllMessages();
-    fetchAstronauts();
-    const fetchAllInterval = setInterval(fetchAllMessages, interval * 10);
-    return () => clearInterval(fetchAllInterval);
-  }, []);
+
+  // useEffect(() => {
+  //   fetchAllMessages();
+  //   fetchAstronauts();
+  //   const fetchAllInterval = setInterval(fetchAllMessages, interval * 10);
+  //   return () => clearInterval(fetchAllInterval);
+  // }, []);
 
   useEffect(() => {
     const fetchLatestInterval = setInterval(fetchSpaceshipMessage, interval);
     return () => clearInterval(fetchLatestInterval);
   }, []);
+
+  useEffect(() => {
+    fetchAstronauts();
+    const fetchFilteredMessages = async () => {
+      try {
+        let data;
+        if (selectedAstronaut === "None" && !searchTerm) {
+          // Fetch all messages
+          data = await getMessages(1);
+        } else if (selectedAstronaut === "None") {
+          // Filter by substring only
+          data = await getMessagesByMatchingSubstring(1, searchTerm);
+        } else if (!searchTerm) {
+          // Filter by sender only
+          data = await getMessagesBySenderName(1, selectedAstronaut);
+        } else {
+          // Filter by both sender and substring
+          data = await getMessagesByMatchingSubstringAndSender(1, selectedAstronaut, searchTerm);
+        }
+        setMessages(data);
+      } catch (error) {
+        console.error("Error fetching filtered messages:", error);
+      }
+    };
+  
+    const intervalId = setInterval(fetchFilteredMessages, interval * 10);
+    
+    // Call immediately to avoid waiting for the first interval
+    fetchFilteredMessages();
+  
+    return () => clearInterval(intervalId);
+  }, [searchTerm, selectedAstronaut, interval]);
+  
 
   return (
     <div className="app-container">
