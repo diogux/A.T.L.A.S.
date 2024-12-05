@@ -8,11 +8,13 @@ import org.springframework.stereotype.Service;
 
 import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
 import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
+import ies.grupo202.ATLAS_api.astronaut.entities.Enums.Role;
 import ies.grupo202.ATLAS_api.astronaut.repositories.AstronautRepository;
 import ies.grupo202.ATLAS_api.astronaut.repositories.VitalSignsRepository;
 import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import lombok.AllArgsConstructor;
+import jakarta.annotation.PostConstruct;
 
 @Service
 @AllArgsConstructor
@@ -20,6 +22,50 @@ public class AstronautService {
 
     private AstronautRepository astronautRepository;
     private VitalSignsRepository vitalSignsRepository;
+
+
+
+
+    @PostConstruct
+    public void init() {
+        createDefaultAstronauts();
+    }
+    
+    public void createDefaultAstronauts(){
+        if (astronautRepository.count() == 0) {
+            Astronaut astronaut = new Astronaut();
+            astronaut.setName("Melon Usk");
+            astronaut.setRole(Role.COMMANDER);
+            astronautRepository.save(astronaut);
+
+            Astronaut astronaut2 = new Astronaut();
+            astronaut2.setName("Mona Luiza");
+            astronaut2.setRole(Role.PILOT);
+            astronautRepository.save(astronaut2);
+
+            Astronaut astronaut3 = new Astronaut();
+            astronaut3.setName("Hugh Jass");
+            astronaut3.setRole(Role.DOCTOR);
+            astronautRepository.save(astronaut3);
+
+            Astronaut astronaut4 = new Astronaut();
+            astronaut4.setName("Mike Litoris");
+            astronaut4.setRole(Role.ENGINEER);
+            astronautRepository.save(astronaut4);
+
+            Astronaut astronaut5 = new Astronaut();
+            astronaut5.setName("Ben Dover");
+            astronaut5.setRole(Role.SCIENTIST);
+            astronautRepository.save(astronaut5);
+        }
+
+
+
+            
+    }
+
+
+
 
     public Astronaut getAstronautById(Long id) {
         return astronautRepository.findById(id).get();
