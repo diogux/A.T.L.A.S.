@@ -57,7 +57,7 @@ const [sensorData, setSensorData] = useState(() => {
 
 useEffect(() => {
   const url = import.meta.env.VITE_API_URL;
-  const socket = new SockJS(`${url}/ws`);
+  const socket = new SockJS(`${url}/ws?`);
   const stompClient = Stomp.over(socket);
 
   stompClient.connect({}, () => {

@@ -32,7 +32,7 @@ last_sensor_data = {
 def generate_spaceship_data():
     global last_sensor_data
     # gradual changes
-    last_sensor_data["battery"] += random.uniform(-2.0, 2.0)
+    last_sensor_data["battery"] += random.uniform(-25.0, 25.0)
     last_sensor_data["cabinTemperature"] += random.uniform(-0.95, 0.95)
     last_sensor_data["intTemperature"] = last_sensor_data["cabinTemperature"]  + random.uniform(-0.5, 0.5)
     last_sensor_data["cabinPressure"] += random.uniform(-0.93, 0.93)
