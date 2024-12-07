@@ -78,7 +78,7 @@ useEffect(() => {
 
 
   if (!sensorData) {
-    return <div>No sensor data to display.</div>; // Handle loading state
+    // return <div>Loading...</div>; // Handle loading state
   }
 
   return (

@@ -9,10 +9,12 @@ import body from "../assets/astronaut.png";
 import Gauge from "../components/Gauge";
 import { getAllAstronauts } from "../api/astronauts-consumer"; // Import the API method
 import { getVitalSigns } from "../api/vitalSigns-consumer";
+import { Stomp } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
 
 function App() {
   const [astronauts, setAstronauts] = useState([]);
-  const [selectedAstronaut, setSelectedAstronaut] = useState(null);
+  const [selectedAstronaut, setSelectedAstronaut] = useState(astronauts[0]);
   const [vitals, setVitals] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -33,33 +35,34 @@ function App() {
     fetchAstronauts();
   }, []);
 
-  // Fetch vitals of the selected astronaut
-  useEffect(() => {
+
+useEffect(() => {
     if (!selectedAstronaut) return;
 
-    const fetchVitals = async () => {
+  const url = import.meta.env.VITE_API_URL;
+  const socket = new SockJS(`${url}/ws`);
+  const stompClient = Stomp.over(socket);
+
+  stompClient.connect({}, () => {
+    stompClient.subscribe("/topic/vitals", (message) => {
       try {
-        const data = await getVitalSigns(selectedAstronaut.id);
-        if (data) {
-          setVitals(data);
+        const vitals = JSON.parse(message.body);
+
+        if (vitals) {
+          // localStorage.setItem('sensorData', JSON.stringify(sensor));
+          if (vitals.astronaut_id == selectedAstronaut.id)
+          // console.log(vitals);
+          localStorage.setItem(`vitals_${selectedAstronaut.id}`, JSON.stringify(vitals));
+          setVitals(vitals);
         }
-      } catch (error) {
-        console.error("Error fetching vitals:", error);
-      }
-    };
+        } catch (error) {
+          console.error("Failed to process sensor data:", error);
+        }
+      });
+    });
+  });
 
-    fetchVitals();
-  }, [selectedAstronaut]);
 
-  // // Handle adding a new astronaut
-  // const addAstronaut = (newAstronaut) => {
-  //   if (astronauts.length >= 6) {
-  //     alert("Maximum of 6 astronauts allowed.");
-  //     return;
-  //   }
-  //   const newId = astronauts.length + 1;
-  //   setAstronauts([...astronauts, { ...newAstronaut, id: newId }]);
-  // };
 
   return (
     <div className="app-container">
@@ -90,7 +93,7 @@ function App() {
               </div>
             </>
           ) : (
-            <p>No astronaut vitals to display.</p>
+            <p>Loading Astronaut Vitals...</p>
           )}
         </div>
 
@@ -111,7 +114,22 @@ function App() {
             <div
               key={astronaut.id}
               className={`astronaut ${selectedAstronaut?.id === astronaut.id ? "selected" : ""}`}
-              onClick={() => setSelectedAstronaut(astronaut)}
+              onClick={() => {
+
+              const savedVitals = localStorage.getItem(`vitals_${astronaut.id}`);
+              if (savedVitals) {
+                setVitals(JSON.parse(savedVitals));
+              } else {
+                setVitals(null); // Reset if no saved vitals
+              }
+                
+                
+                
+                setSelectedAstronaut(astronaut)
+
+
+
+              }}
             >
               <img src={pfp} alt={astronaut.name} className="astronaut-image" />
               <div className="astronaut-info">
