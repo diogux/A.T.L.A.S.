@@ -12,8 +12,8 @@ bootstrap_servers = "localhost:29092"
 
 last_sensor_data = {
     "spaceship_id": 1,
-    "battery": 80.0,
-    "cabinTemperature": 22.0,
+    "battery": 10.0,
+    "cabinTemperature": 92.0,
     "cabinPressure": 1.0,
     "co2Level": 400.0,
     "ppo2Level": 21.0,

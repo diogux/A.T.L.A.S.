@@ -5,6 +5,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import ies.grupo202.ATLAS_api.spaceship.services.SpaceshipService;
+import ies.grupo202.ATLAS_api.kafka.Entities.AlertMsg;
 import ies.grupo202.ATLAS_api.kafka.Entities.SensorData;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
@@ -39,6 +40,7 @@ public class SensorDataConsumer {
         
         // Retrieve alerts generated during status check and send them via WebSocket
         for (Alert alert : wow) {
+                System.out.println("new alert generated: " + alert);
                 messagingTemplate.convertAndSend("/topic/alerts", alert);
         }
 

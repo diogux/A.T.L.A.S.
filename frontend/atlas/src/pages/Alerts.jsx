@@ -39,12 +39,15 @@ function App() {
         try {
           const newAlert = JSON.parse(message.body); // Parse the incoming alert message
           console.log(newAlert); 
-          console.log("ola");
 
           if (newAlert) {
             localStorage.setItem('alert', JSON.stringify(newAlert));
             setAlert(newAlert);
-            setAlerts((prevAlerts) => [newAlert, ...prevAlerts]);
+            setAlerts((prevAlerts) => {
+             const alerts = [newAlert, ...prevAlerts];
+             return alerts.slice(0,5);
+
+            });
           }
         } catch (error) {
           console.error("Failed to process alerts:", error);
@@ -53,7 +56,7 @@ function App() {
     });
   });
   
-  const recentAlerts = alerts.slice(-5); // Get the last 5 alerts
+  // const recentAlerts = alerts.slice(-5); // Get the last 5 alerts
 
   const handleExpandAlert = (alert) => {
     setExpandedAlert(alert);
@@ -73,9 +76,9 @@ function App() {
         <div className="header">A.T.L.A.S. ALERTS</div>
         <Status/>
 
-        {recentAlerts.length > 0 && (
+        {alerts.length > 0 && (
           <div className="alerts-container">
-            {recentAlerts.map((alert, index) => (
+            {alerts.map((alert, index) => (
               <AlertCard key={index} alert={alert} onExpand={handleExpandAlert} />
             ))}
           </div>

@@ -226,7 +226,10 @@ public class SpaceshipService {
             ShipSystem shipSystem = sensorToSystemMap.get(sensor);
     
             // Create alerts if the value is out of range
-            checkAndCreateAlert(spaceshipId, shipSystem, sensor, value, range);
+            Alert a =  checkAndCreateAlert(spaceshipId, shipSystem, sensor, value, range);
+            if (a != null) {
+                alerts.add(a);
+            }
         }
     
         return alerts;
@@ -234,7 +237,7 @@ public class SpaceshipService {
     
 
     // // Helper function to check if a value is outside the allowed range and create an alert
-    private void checkAndCreateAlert(Long spaceshipId, ShipSystem shipSystem, String sensor ,double value, Map<String, Double> range) {
+    private Alert checkAndCreateAlert(Long spaceshipId, ShipSystem shipSystem, String sensor ,double value, Map<String, Double> range) {
         double min = range.get("min");
         double max = range.get("max");
 
@@ -250,25 +253,18 @@ public class SpaceshipService {
         }
         
         // If the value is outside the range, create an alert
+        Alert alert = null;
         if (value < min) {
-            createAlert(spaceshipId, priority, "TO BE FIXED", shipSystem, sensor + " is below the normal range, should be above " + min);
+            alert = createAlert(spaceshipId, priority, "TO BE FIXED", shipSystem, sensor + " is below the normal range, should be above " + min);
         } else if (value > max) {
-            createAlert(spaceshipId, priority, "TO BE FIXED", shipSystem, sensor + " is above the normal range, should be below " + max);
+            alert = createAlert(spaceshipId, priority, "TO BE FIXED", shipSystem, sensor + " is above the normal range, should be below " + max);
         }
-
-        //after 60 seconds, stabilize the value and emit an alert that the value is stable
-        // try {
-        //     Thread.sleep(10000);
-        // } catch (InterruptedException e) {
-        //     e.printStackTrace();
-        // } finally {
-        //     stabilizeValue(spaceshipId, shipSystem, sensor, value, range);
-        // }
+        return alert;
 
     }
 
     // Helper function to create an alert
-    private void createAlert(Long spaceshipId, Priority priority, String status, ShipSystem shipSystem, String cause) {
+    private Alert createAlert(Long spaceshipId, Priority priority, String status, ShipSystem shipSystem, String cause) {
         Alert alert = new Alert();
         alert.setSpaceship(getSpaceshipById(spaceshipId));
         alert.setPriority(priority);
@@ -278,6 +274,7 @@ public class SpaceshipService {
         alert.setTimestamp(LocalDateTime.now());
         alert.setResolved(false);
         alertRepository.save(alert);  // Save the alert to the repository
+        return alert;
     }
 
     // public Alert createAlert(Long spaceshipId, Alert alert) {
