@@ -1,36 +1,55 @@
 import React, { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-    faCheckCircle,
-    faHeartbeat,
-    faGlobe,
-    faCompass,
-    faThermometerHalf,
-    faBatteryHalf,
-    faSatelliteDish
+  faCheckCircle,
+  faHeartbeat,
+  faGlobe,
+  faCompass,
+  faThermometerHalf,
+  faBatteryHalf,
+  faSatelliteDish
 } from '@fortawesome/free-solid-svg-icons';
-import { getAlerts } from "../api/alerts-consumer"; // Assuming you have an API to fetch alerts
+import SockJS from 'sockjs-client';
+import { Stomp } from '@stomp/stompjs';
 
 function Status() {
   const [alerts, setAlerts] = useState([]);
 
-  // Fetch alerts within the component
   useEffect(() => {
-    const fetchAlerts = async () => {
-      const spaceshipId = 1;
-      const fetchedAlerts = await getAlerts(spaceshipId);
-      setAlerts(fetchedAlerts || []);
+    const url = import.meta.env.VITE_API_URL; // Base API URL from environment variable
+    const socket = new SockJS(`${url}/ws`);
+    const stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, () => {
+      stompClient.subscribe('/topic/alerts', (message) => {
+        try {
+          const newAlert = JSON.parse(message.body);
+          console.log('New alert received:', newAlert);
+
+          // Update alerts state
+          setAlerts((prevAlerts) => {
+            // Filter out resolved alerts if necessary
+            const updatedAlerts = prevAlerts.filter(
+              (alert) => alert.id !== newAlert.id || newAlert.priority !== 'FIXED'
+            );
+
+            // Add new alert to the list
+            return [newAlert, ...updatedAlerts];
+          });
+        } catch (error) {
+          console.error('Failed to process alert message:', error);
+        }
+      });
+    });
+
+    return () => {
+      stompClient.disconnect();
     };
-
-    fetchAlerts();
-    const intervalId = setInterval(fetchAlerts, 5000); // Refresh every 5 seconds
-
-    return () => clearInterval(intervalId); // Cleanup interval on unmount
   }, []);
 
   // Default statuses for systems
   const defaultStatus = {
-    "ALL SYSTEMS CHECK": "Normal",
+    // "ALL SYSTEMS CHECK": "Normal",
     "LIFE SUPPORT": "Normal",
     "SURROUNDINGS": "No threats detected",
     "NAVIGATION SYSTEM": "Trajectory: Normal",
@@ -41,7 +60,7 @@ function Status() {
 
   // Map ship systems to icons
   const systemIcons = {
-    "ALL SYSTEMS CHECK": faCheckCircle,
+    // "ALL SYSTEMS CHECK": faCheckCircle,
     "LIFE SUPPORT": faHeartbeat,
     "SURROUNDINGS": faGlobe,
     "NAVIGATION SYSTEM": faCompass,

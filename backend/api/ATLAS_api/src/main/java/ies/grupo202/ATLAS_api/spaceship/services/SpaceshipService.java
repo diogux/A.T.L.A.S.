@@ -246,7 +246,7 @@ public class SpaceshipService {
         Priority priority;
         if (percentage < 0.25) {
             priority = Priority.LOW;
-        } else if (percentage < 0.5) {
+        } else if (percentage < 0.75) {
             priority = Priority.MEDIUM;
         } else {
             priority = Priority.HIGH;
@@ -284,16 +284,17 @@ public class SpaceshipService {
     // }
         
     //stabilize the value of the sensor data and emit an alert that the value is stable
-    private void stabilizeValue(Long spaceshipId, ShipSystem shipSystem, String sensor, double value, Map<String, Double> range) {
+    private Alert stabilizeValue(Long spaceshipId, ShipSystem shipSystem, String sensor, double value, Map<String, Double> range) {
         Priority priority = Priority.FIXED;
-
+        Alert alert = null;
         //set the value to a random value within the normal range
         double min = range.get("min");
         double max = range.get("max");
         double stabilizedValue = Math.random() * (max - min) + min;
 
         //create an alert that the value is stable
-        createAlert(spaceshipId, priority, "FIXED", shipSystem, sensor + " is now stable at " + stabilizedValue);
+        alert = createAlert(spaceshipId, priority, "FIXED", shipSystem, sensor + " is now stable at " + stabilizedValue);
+        return alert;
     }
 
     public List<Alert> getAlerts(Long id) {

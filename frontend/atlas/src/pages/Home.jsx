@@ -119,11 +119,11 @@ useEffect(() => {
         <div className="progress-section">
           {/* Dynamic progress bars with new max values */}
           <ProgressBar label="Inertial Velocity" value={sensorData.velocity} max={7000} unit="km/s" />
-          <ProgressBar label="Altitude" value={sensorData.altitude} max={300000} unit="km" />
+          <ProgressBar label="Altitude" value={sensorData.altitude} max={30000} unit="km" />
           <ProgressBar label="Apogee" value={sensorData.apogee} max={450000} unit="km" />
           <ProgressBar label="Perigee" value={sensorData.perigee} max={450000} unit="km" />
           <ProgressBar label="Inclination" value={sensorData.inclination} max={170} unit="°" />
-          <ProgressBar label="Range to ISS" value={sensorData.range} max={4500} unit="km" />
+          <ProgressBar label="Range to ISS" value={sensorData.range} max={2500} unit="km" />
         </div>
 
         <Navbar />

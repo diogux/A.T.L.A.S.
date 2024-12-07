@@ -15,7 +15,7 @@ function App() {
       "priority": "MEDIUM",
       "status": "NOT FIXED",
       "shipSystem": "LIFE_SUPPORT",
-      "cause": "A Lua Dipa está toda slayada not",
+      "cause": "Test alert",
       "timestamp": "2024-12-06T12:30:00",
       "resolved": false
     }

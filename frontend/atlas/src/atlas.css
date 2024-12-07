@@ -161,12 +161,12 @@ body, html {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #181b39;
+  background-color: rgba(255, 255, 255, 0.04);
   padding: 15px 0px;
   border-radius: 24px; /* Rounded corners */
   width: 60%; /* Adjust width to match the screenshot */
   margin: 0 auto; /* Center the navbar horizontally */
-  box-shadow: 0 8px 16px rgba(10, 15, 37, 0.8); /* Shadow effect for depth */
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
   position: relative; /* Required for inner shapes */
   margin-left: 210px;
   margin-bottom: 10px;
@@ -823,7 +823,7 @@ body, html {
   background-color: rgba(255, 255, 255, 0.05);
   border-radius: 10px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  margin-left: 180px;
+  margin-left: 200px;
 }
 
 .query-bar {
