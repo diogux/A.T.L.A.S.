@@ -151,7 +151,7 @@ public class SpaceshipController {
     @ApiResponse(responseCode = "404", description = "Not found")
     @GetMapping("{id}/alerts/")
     public ResponseEntity<List<Alert>> getAlerts(@PathVariable Long id) {
-        spaceshipService.checkSpaceshipStatus(id);
+        // spaceshipService.checkSpaceshipStatus(id);
         List<Alert> alerts = spaceshipService.getAlerts(id);
 
         if (alerts.isEmpty()) {

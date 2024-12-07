@@ -35,14 +35,11 @@ public class SensorDataConsumer {
         SpaceshipSensorData sensorData = spaceshipService.createSensorDataByMessage(spaceshipId, values, timestamp);
         
         // Check spaceship status for any anomalies
-        spaceshipService.checkSpaceshipStatus(spaceshipId);
+        List<Alert> wow = spaceshipService.checkSpaceshipStatus(spaceshipId, sensorData);
         
         // Retrieve alerts generated during status check and send them via WebSocket
-        List<Alert> alerts = spaceshipService.getAlerts(spaceshipId);
-        for (Alert alert : alerts) {
-            if (!alert.isResolved()) {
+        for (Alert alert : wow) {
                 messagingTemplate.convertAndSend("/topic/alerts", alert);
-            }
         }
 
         // Debugging log

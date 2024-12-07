@@ -3,7 +3,7 @@ import React from "react";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 
-function Gauge({ label, value, unit, maxValue }) {
+function Gauge({ label, value, unit, minValue, maxValue }) {
   // Define colors based on value ranges (definir isto melhor depois)
   const getColor = () => {
     if (value < 10) return "#FF4500"; // red
@@ -27,6 +27,7 @@ function Gauge({ label, value, unit, maxValue }) {
       <div style={{ width: "90px", margin: "auto", position: "relative" }}>
         <CircularProgressbar
           value={value}
+          minValue={minValue || 0} // Dynamically set min value if provided
           maxValue={maxValue || 100} // Dynamically set max value if provided
           text={`${value}`} // Display value in the center
           styles={buildStyles({

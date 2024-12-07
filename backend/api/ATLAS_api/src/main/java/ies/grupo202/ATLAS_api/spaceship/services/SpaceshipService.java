@@ -170,48 +170,68 @@ public class SpaceshipService {
         return sensorData.get(sensorData.size() - 1);
     }
     
-    public void checkSpaceshipStatus(Long id) {
-        Spaceship spaceship = getSpaceshipById(id);
-        List<SpaceshipSensorData> sensorData = spaceship.getSensorData();
-        if (!sensorData.isEmpty()) {
-            
-            // Get the latest sensor data
-            SpaceshipSensorData latestSensorData = sensorData.get(sensorData.size() - 1);
-            
-            // Define normal ranges for each sensor
-            final Map<String, Map<String, Double>> NORMAL_RANGES = new HashMap<>();
-            NORMAL_RANGES.put("cabinTemperature", Map.of("min", 17.0, "max", 28.0));
-            NORMAL_RANGES.put("cabinPressure", Map.of("min", 0.95, "max", 1.15));
-            NORMAL_RANGES.put("co2Level", Map.of("min", 320.0, "max", 480.0));
-            NORMAL_RANGES.put("ppo2Level", Map.of("min", 20.0, "max", 23.0));
-            NORMAL_RANGES.put("intTemperature", Map.of("min", 12.0, "max", 33.0));
-            NORMAL_RANGES.put("extTemperature", Map.of("min", -90.0, "max", 40.0));
-            NORMAL_RANGES.put("humidity", Map.of("min", 25.0, "max", 75.0));
-            NORMAL_RANGES.put("battery", Map.of("min", 30.0, "max", 95.0));
-            NORMAL_RANGES.put("velocity", Map.of("min", 2000.0, "max", 7000.0));
-            NORMAL_RANGES.put("altitude", Map.of("min", 500.0, "max", 300000.0));
-            NORMAL_RANGES.put("apogee", Map.of("min", 400.0, "max", 450000.0));
-            NORMAL_RANGES.put("perigee", Map.of("min", 250.0, "max", 250000.0));
-            NORMAL_RANGES.put("inclination", Map.of("min", 10.0, "max", 170.0));
-            NORMAL_RANGES.put("range", Map.of("min", 150.0, "max", 4500.0));
-        
-            // Check each sensor value against its normal range and create alerts if necessary
-            checkAndCreateAlert(id, ShipSystem.THERMAL_SYSTEM, "Cabin Temperature" , latestSensorData.getCabinTemperature(), NORMAL_RANGES.get("cabinTemperature"));
-            checkAndCreateAlert(id, ShipSystem.LIFE_SUPPORT, "Cabin Pressure", latestSensorData.getCabinPressure(), NORMAL_RANGES.get("cabinPressure"));
-            checkAndCreateAlert(id, ShipSystem.LIFE_SUPPORT, "CO2 Level", latestSensorData.getCo2Level(), NORMAL_RANGES.get("co2Level"));
-            checkAndCreateAlert(id, ShipSystem.LIFE_SUPPORT, "PPO2 Level", latestSensorData.getPpo2Level(), NORMAL_RANGES.get("ppo2Level"));
-            checkAndCreateAlert(id, ShipSystem.THERMAL_SYSTEM, "Internal Temperature", latestSensorData.getIntTemperature(), NORMAL_RANGES.get("intTemperature"));
-            checkAndCreateAlert(id, ShipSystem.SURROUNDINGS, "External Temperature", latestSensorData.getExtTemperature(), NORMAL_RANGES.get("extTemperature"));
-            checkAndCreateAlert(id, ShipSystem.LIFE_SUPPORT, "Humidity", latestSensorData.getHumidity(), NORMAL_RANGES.get("humidity"));
-            checkAndCreateAlert(id, ShipSystem.POWER_SYSTEM, "Battery", latestSensorData.getBattery(), NORMAL_RANGES.get("battery"));
-            checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Velocity", latestSensorData.getVelocity(), NORMAL_RANGES.get("velocity"));
-            checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Altitude", latestSensorData.getAltitude(), NORMAL_RANGES.get("altitude"));
-            checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Apogee", latestSensorData.getApogee(), NORMAL_RANGES.get("apogee"));
-            checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Perigee", latestSensorData.getPerigee(), NORMAL_RANGES.get("perigee"));
-            checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Inclination", latestSensorData.getInclination(), NORMAL_RANGES.get("inclination"));
-            checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Range", latestSensorData.getRange(), NORMAL_RANGES.get("range"));
+    public List<Alert> checkSpaceshipStatus(Long spaceshipId, SpaceshipSensorData sensorData) {
+        List<Alert> alerts = new ArrayList<>();
+    
+        // Define normal ranges for each sensor
+        final Map<String, Map<String, Double>> NORMAL_RANGES = new HashMap<>();
+        NORMAL_RANGES.put("cabinTemperature", Map.of("min", 17.0, "max", 28.0));
+        NORMAL_RANGES.put("cabinPressure", Map.of("min", 0.95, "max", 1.15));
+        NORMAL_RANGES.put("co2Level", Map.of("min", 320.0, "max", 480.0));
+        NORMAL_RANGES.put("ppo2Level", Map.of("min", 20.0, "max", 23.0));
+        NORMAL_RANGES.put("intTemperature", Map.of("min", 12.0, "max", 33.0));
+        NORMAL_RANGES.put("extTemperature", Map.of("min", -90.0, "max", 40.0));
+        NORMAL_RANGES.put("humidity", Map.of("min", 25.0, "max", 75.0));
+        NORMAL_RANGES.put("battery", Map.of("min", 30.0, "max", 95.0));
+        NORMAL_RANGES.put("velocity", Map.of("min", 2000.0, "max", 7000.0));
+        NORMAL_RANGES.put("altitude", Map.of("min", 500.0, "max", 300000.0));
+        NORMAL_RANGES.put("apogee", Map.of("min", 400.0, "max", 450000.0));
+        NORMAL_RANGES.put("perigee", Map.of("min", 250.0, "max", 250000.0));
+        NORMAL_RANGES.put("inclination", Map.of("min", 10.0, "max", 170.0));
+        NORMAL_RANGES.put("range", Map.of("min", 150.0, "max", 4500.0));
+    
+        // Map each sensor name to the corresponding getter and ShipSystem
+        Map<String, ShipSystem> sensorToSystemMap = new HashMap<>();
+        sensorToSystemMap.put("cabinTemperature", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("cabinPressure", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("co2Level", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("ppo2Level", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("intTemperature", ShipSystem.THERMAL_SYSTEM);
+        sensorToSystemMap.put("extTemperature", ShipSystem.THERMAL_SYSTEM);
+        sensorToSystemMap.put("humidity", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("battery", ShipSystem.POWER_SYSTEM);
+        sensorToSystemMap.put("velocity", ShipSystem.NAVIGATION_SYSTEM);
+        sensorToSystemMap.put("altitude", ShipSystem.SURROUNDINGS);
+        sensorToSystemMap.put("apogee", ShipSystem.SURROUNDINGS);
+        sensorToSystemMap.put("perigee", ShipSystem.SURROUNDINGS);
+        sensorToSystemMap.put("inclination", ShipSystem.NAVIGATION_SYSTEM);
+        sensorToSystemMap.put("range", ShipSystem.NAVIGATION_SYSTEM);
+    
+        // Iterate over each sensor and check its value against normal ranges
+        for (Map.Entry<String, Map<String, Double>> entry : NORMAL_RANGES.entrySet()) {
+            String sensor = entry.getKey();
+            Map<String, Double> range = entry.getValue();
+    
+            // Retrieve the value of the sensor dynamically
+            double value;
+            try {
+                value = (double) SpaceshipSensorData.class
+                        .getMethod("get" + Character.toUpperCase(sensor.charAt(0)) + sensor.substring(1))
+                        .invoke(sensorData);
+            } catch (Exception e) {
+                throw new RuntimeException("Error reading sensor value: " + sensor, e);
+            }
+    
+            // Get the associated ship system
+            ShipSystem shipSystem = sensorToSystemMap.get(sensor);
+    
+            // Create alerts if the value is out of range
+            checkAndCreateAlert(spaceshipId, shipSystem, sensor, value, range);
         }
+    
+        return alerts;
     }
+    
 
     // // Helper function to check if a value is outside the allowed range and create an alert
     private void checkAndCreateAlert(Long spaceshipId, ShipSystem shipSystem, String sensor ,double value, Map<String, Double> range) {

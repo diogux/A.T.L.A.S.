@@ -17,13 +17,13 @@ function Status() {
   // Fetch alerts within the component
   useEffect(() => {
     const fetchAlerts = async () => {
-      const spaceshipId = 1; // Replace with actual spaceship ID if needed
+      const spaceshipId = 1;
       const fetchedAlerts = await getAlerts(spaceshipId);
       setAlerts(fetchedAlerts || []);
     };
 
     fetchAlerts();
-    const intervalId = setInterval(fetchAlerts, 10000); // Refresh every 10 seconds
+    const intervalId = setInterval(fetchAlerts, 5000); // Refresh every 5 seconds
 
     return () => clearInterval(intervalId); // Cleanup interval on unmount
   }, []);
@@ -86,7 +86,7 @@ function Status() {
           key={index}
           className="status-item"
         >
-          <span className="status-icon" style={{ color: item.color }}>
+          <span className="status-icon" style={{ color: '#9499C3' }}>
             <FontAwesomeIcon icon={item.icon} />
           </span>
           <strong style={{ color: item.color }}>{item.title}</strong><br />
