@@ -78,7 +78,9 @@ useEffect(() => {
 
 
   if (!sensorData) {
+
     return <div>No sensor data to display.</div>;
+
   }
 
   return (
