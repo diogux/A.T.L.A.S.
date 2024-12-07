@@ -32,10 +32,16 @@ last_sensor_data = {
 def generate_spaceship_data():
     global last_sensor_data
     # gradual changes
-    last_sensor_data["battery"] += random.uniform(-2.0, 2.0)
+    
+    if "battery" not in last_sensor_data or last_sensor_data["battery"] > 100:
+        last_sensor_data["battery"] = random.uniform(90, 100)
+    drain_rate = random.uniform(0.50, 1.0)  # Decrease by a small random amount
+
+    # last_sensor_data["battery"] += random.uniform(-25.0, 25.0)
+    last_sensor_data["battery"] -= drain_rate
     last_sensor_data["cabinTemperature"] += random.uniform(-0.95, 0.95)
     last_sensor_data["intTemperature"] = last_sensor_data["cabinTemperature"]  + random.uniform(-0.5, 0.5)
-    last_sensor_data["cabinPressure"] += random.uniform(-0.93, 0.93)
+    last_sensor_data["cabinPressure"] += random.uniform(-0.30, 0.30)
     last_sensor_data["co2Level"] += random.uniform(-5.0, 5.0)
     last_sensor_data["ppo2Level"] += random.uniform(-1.3, 1.3)
     last_sensor_data["extTemperature"] += random.uniform(-1.2, 1.2)
@@ -44,8 +50,8 @@ def generate_spaceship_data():
     last_sensor_data["altitude"] += random.uniform(-500.0, 500.0)
     last_sensor_data["apogee"] += random.uniform(-500.0, 500.0)
     last_sensor_data["perigee"] += random.uniform(-500.0, 500.0)
-    last_sensor_data["inclination"] += random.uniform(-1, 1)
-    last_sensor_data["range"] += random.uniform(-20.0, 20.0)
+    last_sensor_data["inclination"] += random.uniform(-5, 5)
+    last_sensor_data["range"] += random.uniform(-400.0, 400.0)
     last_sensor_data["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
     # limiting values and rounding
@@ -53,15 +59,15 @@ def generate_spaceship_data():
     last_sensor_data["cabinTemperature"] = round(max(15.0, min(50.0, last_sensor_data["cabinTemperature"])), 2)
     last_sensor_data["intTemperature"] = round(max(15.0, min(50.0, last_sensor_data["intTemperature"])), 2)
     last_sensor_data["ppo2Level"] = round(max(19.5, min(23.5, last_sensor_data["ppo2Level"])), 2)
-    last_sensor_data["extTemperature"] = round(max(-100.0, min(50.0, last_sensor_data["extTemperature"])), 2)
+    last_sensor_data["extTemperature"] = round(max(-100.0, min(0.0, last_sensor_data["extTemperature"])), 2)
     last_sensor_data["humidity"] = round(max(20.0, min(100.0, last_sensor_data["humidity"])), 2)
     last_sensor_data["inclination"] = round(max(0.0, min(180.0, last_sensor_data["inclination"])), 2)
-    last_sensor_data["range"] = round(last_sensor_data["range"])
-    last_sensor_data["velocity"] = round(last_sensor_data["velocity"], 2)
-    last_sensor_data["altitude"] = round(last_sensor_data["altitude"],2)
-    last_sensor_data["apogee"] = round(last_sensor_data["apogee"],2)
-    last_sensor_data["perigee"] = round(last_sensor_data["perigee"],2)
-    last_sensor_data["cabinPressure"] = round(last_sensor_data["cabinPressure"], 2)
+    last_sensor_data["range"] = round(max(0,min(2500,last_sensor_data["range"])))
+    last_sensor_data["velocity"] = round(max(0,min(7000,last_sensor_data["velocity"])), 2)
+    last_sensor_data["altitude"] = round(max(0,min(30000,last_sensor_data["altitude"])),2)
+    last_sensor_data["apogee"] = round(max(0,min(450000,last_sensor_data["apogee"])),2)
+    last_sensor_data["perigee"] = round(max(0,min(450000,last_sensor_data["perigee"])),2)
+    last_sensor_data["cabinPressure"] = round(max(0.7,min(2.0,last_sensor_data["cabinPressure"])), 2)
     last_sensor_data["co2Level"] = round(last_sensor_data["co2Level"], 2)
 
     return last_sensor_data

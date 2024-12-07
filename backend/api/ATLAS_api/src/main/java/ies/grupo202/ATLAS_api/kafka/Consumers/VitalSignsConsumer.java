@@ -24,7 +24,6 @@ public class VitalSignsConsumer {
 
     @KafkaListener(topics = "vital-signs", groupId = "ATLAS", properties = "spring.json.value.default.type=ies.grupo202.ATLAS_api.kafka.Entities.VitalSignsMsg")
     public void consume(VitalSignsMsg data) {
-        // Quote savedQuote = quoteService.createQuoteByMessage(quote.getMovie_id(), quote.getQuote());
         messagingTemplate.convertAndSend("/topic/vitals", data);
         // Long id = Long.valueOf(data.getSpaceship_id());
         // List<Double> values = data.getDoubles();

@@ -57,7 +57,7 @@ const [sensorData, setSensorData] = useState(() => {
 
 useEffect(() => {
   const url = import.meta.env.VITE_API_URL;
-  const socket = new SockJS(`${url}/ws`);
+  const socket = new SockJS(`${url}/ws?`);
   const stompClient = Stomp.over(socket);
 
   stompClient.connect({}, () => {
@@ -78,7 +78,9 @@ useEffect(() => {
 
 
   if (!sensorData) {
-    // return <div>Loading...</div>; // Handle loading state
+
+    return <div>No sensor data to display.</div>;
+
   }
 
   return (
@@ -91,24 +93,24 @@ useEffect(() => {
         <div className="metrics-container">
           <div className="gauge-row">
             {/* Dynamic values from API */}
-            <Gauge label="Cabin Temp" value={sensorData.cabinTemperature} unit="°C" />
-            <Gauge label="Cabin Pressure" value={sensorData.cabinPressure} unit="psia" />
-            <Gauge label="CO2" maxValue={0.5} value={sensorData.co2Level} unit="mmHg" />
-            <Gauge label="PPO2" maxValue={5} value={sensorData.ppo2Level} unit="psia" />
+            <Gauge label="Cabin Temp" minValue={13} maxValue={30} value={sensorData.cabinTemperature} unit="°C" />
+            <Gauge label="Cabin Pressure" minValue={0.70} maxValue={2.0} value={sensorData.cabinPressure} unit="psia" />
+            <Gauge label="CO2" minValue={300} maxValue={500.0} value={sensorData.co2Level} unit="mmHg" />
+            <Gauge label="PPO2" minValue={18} maxValue={25} value={sensorData.ppo2Level} unit="psia" />
           </div>
 
           <div className="gauge-row-with-rocket">
             <div className="gauge-column">
-              <Gauge label="Int. Temp" value={sensorData.intTemperature} unit="°C" />
+              <Gauge label="Int. Temp" minValue={10} maxValue={35} value={sensorData.intTemperature} unit="°C" />
             </div>
             <div className="gauge-column">
-              <Gauge label="Ext. Temp" maxValue={50} value={sensorData.extTemperature} unit="°C" />
+              <Gauge label="Ext. Temp" minValue={-100} maxValue={0} value={sensorData.extTemperature} unit="°C" />
             </div>
             <div className="rocket-container">
               <img className="rocket-placeholder" src={spaceship} alt="Rocket" />
             </div>
             <div className="gauge-column">
-              <Gauge label="Humidity" maxValue={100} value={sensorData.humidity} unit="%" />
+              <Gauge label="Humidity" minValue={20} maxValue={80} value={sensorData.humidity} unit="%" />
             </div>
             <div className="gauge-column">
               <Gauge label="Battery" value={sensorData.battery} unit="%" />
@@ -118,12 +120,12 @@ useEffect(() => {
 
         <div className="progress-section">
           {/* Dynamic progress bars with new max values */}
-          <ProgressBar label="Inertial Velocity" value={sensorData.velocity} max={8000} unit="km/s" />
-          <ProgressBar label="Altitude" value={sensorData.altitude} max={400000} unit="km" />
-          <ProgressBar label="Apogee" value={sensorData.apogee} max={500000} unit="km" />
-          <ProgressBar label="Perigee" value={sensorData.perigee} max={300000} unit="km" />
-          <ProgressBar label="Inclination" value={sensorData.inclination} max={180} unit="°" />
-          <ProgressBar label="Range to ISS" value={sensorData.range} max={5000} unit="km" />
+          <ProgressBar label="Inertial Velocity" value={sensorData.velocity} max={7000} unit="km/s" />
+          <ProgressBar label="Altitude" value={sensorData.altitude} max={30000} unit="km" />
+          <ProgressBar label="Apogee" value={sensorData.apogee} max={450000} unit="km" />
+          <ProgressBar label="Perigee" value={sensorData.perigee} max={450000} unit="km" />
+          <ProgressBar label="Inclination" value={sensorData.inclination} max={170} unit="°" />
+          <ProgressBar label="Range to ISS" value={sensorData.range} max={2500} unit="km" />
         </div>
 
         <Navbar />
