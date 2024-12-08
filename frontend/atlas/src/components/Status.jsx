@@ -4,10 +4,10 @@ import {
   faCheckCircle,
   faHeartbeat,
   faGlobe,
-  faCompass,
   faThermometerHalf,
   faBatteryHalf,
-  faSatelliteDish
+  faSatelliteDish,
+  faAirFreshener
 } from '@fortawesome/free-solid-svg-icons';
 import SockJS from 'sockjs-client';
 import { Stomp } from '@stomp/stompjs';
@@ -51,19 +51,19 @@ function Status() {
   const defaultStatus = {
     // "ALL SYSTEMS CHECK": "Normal",
     "LIFE SUPPORT": "Normal",
-    "SURROUNDINGS": "No threats detected",
-    "NAVIGATION SYSTEM": "Trajectory: Normal",
+    "SURROUNDINGS AND NAVIGATION": "No threats detected",
+    "VENTILATION": "Clear",
     "THERMAL SYSTEM": "Normal",
+    "COMMUNICATIONS": "Stable",
     "POWER SYSTEM": "Battery level: Normal",
-    "COMMUNICATIONS": "Normal",
   };
 
-  // Map ship systems to icons
+  // Map ship systems to icoUnknown Systemns
   const systemIcons = {
     // "ALL SYSTEMS CHECK": faCheckCircle,
     "LIFE SUPPORT": faHeartbeat,
-    "SURROUNDINGS": faGlobe,
-    "NAVIGATION SYSTEM": faCompass,
+    "SURROUNDINGS AND NAVIGATION": faGlobe,
+    "VENTILATION": faAirFreshener,
     "THERMAL SYSTEM": faThermometerHalf,
     "POWER SYSTEM": faBatteryHalf,
     "COMMUNICATIONS": faSatelliteDish,
