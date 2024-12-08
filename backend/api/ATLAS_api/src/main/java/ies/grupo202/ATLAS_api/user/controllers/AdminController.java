@@ -1,19 +1,18 @@
 package ies.grupo202.ATLAS_api.user.controllers;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import ies.grupo202.ATLAS_api.user.dtos.RegisterUserDto;
 import ies.grupo202.ATLAS_api.user.entities.User;
 import ies.grupo202.ATLAS_api.user.services.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
-import org.springframework.http.ResponseEntity;
-//import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-@RequestMapping("/admins")
+@RequestMapping("/api/v1/admins")
 @RestController
 public class AdminController {
     private final UserService userService;
