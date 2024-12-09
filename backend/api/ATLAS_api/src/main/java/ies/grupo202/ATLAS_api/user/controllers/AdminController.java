@@ -34,7 +34,7 @@ public class AdminController {
     @Operation(summary = "Create a new Flight Director")
     @ApiResponse(responseCode = "200", description = "Flight Director created successfully")
     @ApiResponse(responseCode = "400", description = "Invalid input")
-    @PostMapping("/flight-director")
+    @PostMapping("/flightdirector")
     // @PreAuthorize("hasRole('CEO')")
     public ResponseEntity<User> createFlightDirector(@RequestBody RegisterUserDto registerUserDto) {
         User createdFlightDirector = userService.createFlightDirector(registerUserDto);

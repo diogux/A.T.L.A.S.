@@ -19,8 +19,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestController
 public class AuthenticationController {
 
-    
-
     private final JwtService jwtService;
     private final AuthenticationService authenticationService;
 
