@@ -33,7 +33,9 @@ public class VitalSignsConsumer {
         LocalDateTime timestamp = data.getLastUpdate();
         
         // Save vital signs
+        
         VitalSigns vitalSigns = astronautService.createVitalSignsByMessage(astronautId, values, timestamp); //fix 
+        
         
         // Check astronaut status for any anomalies
         List<Alert> alerts = astronautService.checkAstronautStatus(astronautId, vitalSigns);

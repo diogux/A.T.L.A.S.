@@ -7,7 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-//import java.util.List;
+import java.util.List;
 
 @Entity
 @Getter
@@ -24,9 +24,9 @@ public class Astronaut {
     @Column(nullable = false)
     private String name;
 
-    @OneToOne(mappedBy = "astronaut")
+    @OneToMany(mappedBy = "astronaut")
     // @JoinColumn(name = "vital_signs_id")
-    private VitalSigns vitalSigns;
+    private List<VitalSigns> vitalSigns;
 
     @Enumerated(EnumType.STRING)
     private Role role;

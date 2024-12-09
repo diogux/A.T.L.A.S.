@@ -7,6 +7,8 @@ import java.util.Optional;
 //import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo.As;
+
 import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
 import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
 import ies.grupo202.ATLAS_api.astronaut.entities.Enums.Role;
@@ -89,9 +91,15 @@ public class AstronautService {
         astronautRepository.deleteById(id);
     }
 
-    public VitalSigns getVitalSignsById(Long id) {
-        Optional<VitalSigns> vitalSigns = vitalSignsRepository.findById(id);
-        return vitalSigns.get();    
+    public List<VitalSigns> getVitalSignsById(Long id) {
+        Long astronautId = astronautRepository.findById(id).get().getId();
+        List<VitalSigns> vitalSigns = new ArrayList<>();
+        for (VitalSigns v : vitalSignsRepository.findAll()) {
+            if (v.getAstronaut().getId() == astronautId) {
+                vitalSigns.add(v);
+            }
+        }
+        return vitalSigns;    
     }
 
     public VitalSigns createVitalSigns(Long id, VitalSigns vitalSigns) {
@@ -100,7 +108,7 @@ public class AstronautService {
         return vitalSignsRepository.save(vitalSigns);
     }
 
-    public VitalSigns updateVitalSigns(Long id, VitalSigns vitalSigns) {
+    public List<VitalSigns> updateVitalSigns(Long id, List<VitalSigns> vitalSigns) {
         Astronaut astronaut = getAstronautById(id);
         if (astronaut == null) {
             return null;
@@ -111,13 +119,15 @@ public class AstronautService {
     }
 
     public VitalSigns createVitalSignsByMessage(Long astronautId, List<Double> values, LocalDateTime timestamp) {
+        Astronaut astronaut = getAstronautById(astronautId);
         VitalSigns vitalSigns = new VitalSigns();
+        vitalSigns.setAstronaut(astronaut);
         vitalSigns.setHeartRate(values.get(0));
         vitalSigns.setBloodPressure(values.get(1));
         vitalSigns.setBodyTemperature(values.get(2));
         vitalSigns.setOxygenLevel(values.get(3));
         vitalSigns.setLastUpdate(timestamp);
-        return createVitalSigns(astronautId, vitalSigns);
+        return vitalSignsRepository.save(vitalSigns);
     }
 
     public List<Alert> checkAstronautStatus(Long astronautId, VitalSigns vitalSigns) {
