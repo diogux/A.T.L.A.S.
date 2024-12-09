@@ -25,7 +25,7 @@ body, html {
     "status metrics progress"
     "status metrics progress"
     "logo connections progress"
-    "logo navbar navbar";
+    "logo navbar user";
   grid-template-columns: 1fr 6fr 1fr;
   grid-template-rows: 1fr 6fr 1fr;
   gap: px;
@@ -161,14 +161,17 @@ body, html {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: rgba(255, 255, 255, 0.04);
+  /* background-color: rgba(255, 255, 255, 0.04); */
   padding: 15px 0px;
   border-radius: 24px; /* Rounded corners */
   width: 60%; /* Adjust width to match the screenshot */
   margin: 0 auto; /* Center the navbar horizontally */
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+  background-color:#22223b; 
+  /* border: 2px solid white;  */
+  border-radius: 24px; 
+  color: white; 
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); 
   position: relative; /* Required for inner shapes */
-  margin-left: 210px;
   margin-bottom: 10px;
 }
 
@@ -222,7 +225,6 @@ body, html {
 
 
 .app-container {
-  padding-top: 60px;
   color: #9499C3;
   min-height: 100vh;
   display: flex;
@@ -257,7 +259,7 @@ body, html {
     "status vitals-dashboard progress"
     "status vitals-dashboard progress"
     "logo connections progress"
-    "logo navbar navbar";
+    "logo navbar user";
   grid-template-columns: 1fr 6fr 1fr;
   grid-template-rows: 1fr 6fr 1fr;
   gap: px;
@@ -337,7 +339,7 @@ body, html {
   flex-direction: column;
   align-items: flex-start;
   margin-left: 40px;
-  margin-top: 160px;
+  margin-top: 80px;
 }
 
 .add-astronaut-button {
@@ -612,7 +614,7 @@ body, html {
     "status vitals-dashboard progress"
     "status vitals-dashboard progress"
     "logo connections progress"
-    "logo navbar navbar";
+    "logo navbar user";
   grid-template-columns: 1fr 6fr 1fr;
   grid-template-rows: 1fr 6fr 1fr;
   gap: px;
@@ -869,20 +871,20 @@ body, html {
   background-color: #333;
 }
 
-.user-section {
-  position: fixed; 
+.user-section { 
+  grid-area: user;
+  display: flex;
   bottom: 20px; 
   right: 20px; 
-  display: flex; 
   align-items: center; 
   gap: 10px; 
-  z-index: 1000; 
+  position: absolute;
 }
 
 .user-profile-box {
   padding: 10px 20px;
-  background-color: rgba(0, 0, 0, 0.5); 
-  border: 2px solid white; 
+  background-color: #151524; 
+  /* border: 2px solid white;  */
   border-radius: 8px; 
   color: white; 
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); 
@@ -895,8 +897,8 @@ body, html {
 }
 
 .logout-button {
-  background-color: rgba(0, 0, 0, 0.5); 
-  border: 2px solid white; 
+  background-color: #151524; 
+  /* border: 2px solid white;  */
   border-radius: 8px;
   padding: 10px;
   cursor: pointer;
@@ -909,7 +911,6 @@ body, html {
 }
 
 .logout-button:hover {
-  background-color: rgb(107, 8, 8);
   transform: scale(1.05);
 }
 

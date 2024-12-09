@@ -34,8 +34,8 @@ public class UserService {
         return users;
     }
 
-    public User createEngineer(RegisterUserDto input) {
-        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.ENGINEER);
+    public User createFlightDirector(RegisterUserDto input) {
+        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.FLIGHT_DIRECTOR);
 
         if (optionalRole.isEmpty()) {
             return null;
@@ -50,8 +50,8 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    public User createDirector(RegisterUserDto input) {
-        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.DIRECTOR);
+    public User createCEO(RegisterUserDto input) {
+        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.CEO);
 
         if (optionalRole.isEmpty()) {
             return null;

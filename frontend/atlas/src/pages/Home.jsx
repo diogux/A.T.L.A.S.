@@ -88,11 +88,6 @@ useEffect(() => {
       <div className="dashboard-container">
           <div className="header">A.T.L.A.S. OVERVIEW</div>
 
-          <div className="user-section">
-            <UserProfile />
-            <Logout />
-          </div>
-
         <Status/>
 
         <div className="metrics-container">
@@ -137,6 +132,10 @@ useEffect(() => {
         <div className="logo-section">
           <img className="logo-image" src={logo} alt="ATLAS Logo" />
         </div>
+        <div className="user-section">
+            <UserProfile />
+            <Logout />
+          </div>
       </div>
     </div>
   );

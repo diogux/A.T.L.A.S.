@@ -27,7 +27,7 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
 
     @Value("${cors.allowed-origins}")
-    private String stringCors;  //testeeeeeeeeeeeee
+    private String stringCors; 
 
     public AuthenticationService(
         UserRepository userRepository,
@@ -42,12 +42,12 @@ public class AuthenticationService {
     }
 
     public User signup(RegisterUserDto input) {
-        String choseRole = input.getPreferredRole();
-        if (choseRole == null || choseRole.isBlank()) {
-            choseRole = "ASTRONAUT";
+        String chosenRole = input.getPreferredRole();
+        if (chosenRole == null || chosenRole.isBlank()) {
+            chosenRole = "CEO";
         }
         
-        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.valueOf(choseRole.toUpperCase()));
+        Optional<Role> optionalRole = roleRepository.findByName(RoleEnum.valueOf(chosenRole.toUpperCase()));
 
         if (optionalRole.isEmpty()) {
             return null;

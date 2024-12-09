@@ -18,7 +18,7 @@ const Signup = () => {
 
     // Verifica se algum campo está vazio
     if (!email || !password || !fullName || !preferredRole) {
-      setError('Por favor, preencha todos os campos.');
+      setError('Please fill all the fields.');
       return;
     }
 
@@ -96,8 +96,8 @@ const Signup = () => {
             required
           >
             <option value="">Select</option>
-            <option value="Director">Director</option>
-            <option value="Engineer">Engineer</option>
+            <option value="CEO">CEO</option>
+            <option value="FLIGHT_DIRECTOR">Flight Director</option>
           </select>
         </div>
         <button type="submit" className="signup-button">
@@ -109,8 +109,6 @@ const Signup = () => {
             </button>
         </div>
       </form>
-
-      
     </div>
   );
 };

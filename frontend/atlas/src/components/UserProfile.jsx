@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import '../atlas.css';
+
 
 const UserProfile = () => {
   const [userDetails, setUserDetails] = useState(null);

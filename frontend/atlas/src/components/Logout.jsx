@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import '../atlas.css';
 
-import turnOffIcon from '../assets/turn-off-svgrepo-com.svg';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
+import { faSignOut } from '@fortawesome/free-solid-svg-icons';
 
 
 const Logout = () => {
@@ -9,14 +11,14 @@ const Logout = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('token');
-    localStorage.clear();
+    // localStorage.clear();
 
     navigate('/');
   };
 
   return (
     <button className="logout-button" onClick={handleLogout}>
-        <img className="logout-icon" src={turnOffIcon} alt="Logout button" />
+        <FontAwesomeIcon icon={faSignOut} />
     </button>
   );
 };
