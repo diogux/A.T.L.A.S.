@@ -9,7 +9,7 @@ import Reports from './pages/Reports';
 import Data from './pages/Data';
 
 import Login from './components/Login';
-import Signup from './components/Signup'; 
+import Signup from './components/Signup';
 
 function App() {
   return (

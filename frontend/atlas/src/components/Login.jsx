@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../login.css';
 
@@ -10,6 +10,12 @@ const Login = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userDetails');
+    localStorage.clear();
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -54,9 +60,9 @@ const Login = () => {
     }
   };
 
-  const goToSignup = () => { 
+  const goToSignup = () => {
     navigate('/signup');
-  }
+  };
 
   return (
     <div className="login-container">
@@ -88,7 +94,7 @@ const Login = () => {
         </div>
         <button 
           type="submit" 
-          className="signup-button" 
+          className="signup-button"
           disabled={isLoading}
         >
           {isLoading ? 'Loading...' : 'Login'}

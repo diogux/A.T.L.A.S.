@@ -10,6 +10,7 @@ import { getLatestData } from "../api/latest-data-consumer";
 import UserProfile from "../components/UserProfile";
 import { Stomp } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
+import Logout from "../components/Logout";
 
 
 function App() {
@@ -87,8 +88,11 @@ useEffect(() => {
       <div className="dashboard-container">
           <div className="header">A.T.L.A.S. OVERVIEW</div>
 
+          <div className="user-section">
+            <UserProfile />
+            <Logout />
+          </div>
 
-        <UserProfile />
         <Status/>
 
         <div className="metrics-container">
