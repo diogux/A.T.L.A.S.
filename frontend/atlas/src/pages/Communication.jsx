@@ -14,6 +14,10 @@ import {
   getMessagesByMatchingSubstringAndSender,
 } from "../api/communication-consumer";
 import { getAllAstronauts } from "../api/astronauts-consumer";
+// Websocket imports
+import { Stomp } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
+
 
 function App() {
   const [messages, setMessages] = useState([]);
@@ -21,15 +25,11 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [astronauts, setAstronauts] = useState([]);
   const [selectedAstronaut, setSelectedAstronaut] = useState("None");
-  const interval = 2000;
+  const interval = 3000;
 
-  // Fetch all astronauts once
-  const fetchAstronauts = async () => {
-    try {
-      const data = await getAllAstronauts();
-      setAstronauts(data);
-    } catch (error) {
-      console.error("Error fetching astronauts:", error);
+  const handleIncomingMessage = (message) => {
+    if (message.sender) {
+      setMessages((prev) => [message, ...prev].slice(0, 50));
     }
   };
 
@@ -40,6 +40,16 @@ function App() {
       if (!isNaN(responseTime)) {
         setResponseTimes((prev) => [...prev, responseTime].slice(-10));
       }
+    }
+  };
+
+  // Fetch all astronauts once
+  const fetchAstronauts = async () => {
+    try {
+      const data = await getAllAstronauts();
+      setAstronauts(data);
+    } catch (error) {
+      console.error("Error fetching astronauts:", error);
     }
   };
 
@@ -63,26 +73,16 @@ function App() {
   };
 
   // Fetch latest spaceship message and update response times
-  const fetchSpaceshipMessage = async () => {
-    try {
-      const data = await getLatestMessage(1);
-      if (data.sender === null) {
-        updateResponseTimes(data);
-      }
-    } catch (error) {
-      console.error("Error fetching the latest message:", error);
-    }
-  };
-
-  // Fetch messages based on sender
-  const fetchMessagesBySender = async (sender) => {
-    try {
-      const data = await getMessagesBySenderName(1, sender);
-      setMessages(data);
-    } catch (error) {
-      console.error("Error fetching messages by sender:", error);
-    }
-  };
+  // const fetchSpaceshipMessage = async () => {
+  //   try {
+  //     const data = await getLatestMessage(1);
+  //     if (data.sender === null) {
+  //       updateResponseTimes(data);
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching the latest message:", error);
+  //   }
+  // };
 
   // Handle changes in search term and apply appropriate filters
   const handleSearchChange = async (e) => {
@@ -101,15 +101,40 @@ function App() {
   // Set up intervals for fetching data
   useEffect(() => {
     fetchAstronauts();
-    const intervalId = setInterval(fetchFilteredMessages, interval * 3);
-    fetchFilteredMessages(); // Initial fetch
-    return () => clearInterval(intervalId);
-  }, [searchTerm, selectedAstronaut]);
 
-  useEffect(() => {
-    const fetchLatestInterval = setInterval(fetchSpaceshipMessage, interval);
-    return () => clearInterval(fetchLatestInterval);
+    const url = import.meta.env.VITE_API_URL;
+    const socket = new SockJS(`${url}/ws`);
+    const stompClient = Stomp.over(socket);
+  
+    stompClient.connect({}, () => {
+      stompClient.subscribe("/topic/messages", (message) => {
+        try {
+          const parsedMessage = JSON.parse(message.body);
+  
+          if (parsedMessage) {
+            if (parsedMessage.sender) {
+              localStorage.setItem(`message_${parsedMessage.id}`, JSON.stringify(parsedMessage));
+              handleIncomingMessage(parsedMessage);
+            } else {
+              localStorage.setItem(`responseTime_${parsedMessage.id}`, JSON.stringify(parsedMessage));
+              updateResponseTimes(parsedMessage);
+            }
+          }
+          } catch (error) {
+            console.error("Failed to process sensor data:", error);
+          }
+        });
+      });
   }, []);
+    // const intervalId = setInterval(fetchFilteredMessages, interval * 3);
+    // fetchFilteredMessages(); // Initial fetch
+    // return () => clearInterval(intervalId);
+//  }, [searchTerm, selectedAstronaut]);
+
+  // useEffect(() => {
+  //   const fetchLatestInterval = setInterval(fetchSpaceshipMessage, interval);
+  //   return () => clearInterval(fetchLatestInterval);
+  // }, []);
 
   return (
     <div className="app-container">

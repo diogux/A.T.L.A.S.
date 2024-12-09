@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 sensor_topic = 'sensor-data'
 vital_topic = 'vital-signs'
+message_topic = 'messages'
 # bootstrap_servers = os.getenv('KAFKA_BROKER_URL', 'kafka:9092')
 bootstrap_servers = "localhost:29092"
 
@@ -99,6 +100,25 @@ def generate_astronaut_data():
         data.append(last_astronaut_data.copy())
     return data
 
+def generate_astronaut_message():
+    message = {}
+    message["messageLog_id"] = 1
+    message["sender_id"] = random.choice([1, 2, 3, 4])
+    # TODO: Add more messages
+    message["message"] = random.choice(["Hello", "How are you?", "I'm fine", "Goodbye"])
+    message["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+
+    return message
+
+def generate_system_message():
+    message = {}
+    message["messageLog_id"] = 1
+    # message["sender_id"] = None
+    # Random number between 200 and 1020
+    message["message"] = random.randint(200, 1020)
+    message["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+
+    return message
 
 
 producer = KafkaProducer(
@@ -116,6 +136,14 @@ try:
         for msg in vital_signs:
             producer.send(vital_topic, value=msg)
             print(f"Sent: {msg}")
+
+        message = generate_astronaut_message()
+        producer.send(message_topic, value=message)
+        print(f"Sent: {message}")
+
+        system_message = generate_system_message()
+        producer.send(message_topic, value=system_message)
+        print(f"Sent: {system_message}")
         
         time.sleep(3)
 finally:
