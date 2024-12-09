@@ -25,14 +25,14 @@ const Signup = () => {
 
     try {
       const url = import.meta.env.VITE_API_URL;
-      const response = await fetch(`${url}/auth/signup`, {
+      const response = await fetch(`${url}/api/v1/auth/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email, // Inclui o email
-          password, // Inclui a senha
-          fullName, // Inclui o nome completo
-          preferredRole, // Corrigindo o nome do campo enviado
+          email,
+          password,
+          fullName,
+          preferredRole,
         }),
       });
 
@@ -40,14 +40,13 @@ const Signup = () => {
         throw new Error('We could not create your account. Please try again.');
       }
 
-      // Se o cadastro for bem-sucedido, redireciona para a página de login
-      navigate('/login');
+      
+      navigate('/');
     } catch (err) {
       setError(err.message);
     }
   };
 
-  // Função para navegar para a página de login
   const goToLogin = () => {
     navigate('/');
   };
@@ -93,13 +92,12 @@ const Signup = () => {
           <select
             id="preferred_role"
             value={preferredRole}
-            onChange={(e) => setPreferredRole(e.target.value)} // Atualiza o estado do preferredRole
+            onChange={(e) => setPreferredRole(e.target.value)}
             required
           >
             <option value="">Select</option>
             <option value="Director">Director</option>
             <option value="Engineer">Engineer</option>
-            <option value="Astronaut">Astronaut</option>
           </select>
         </div>
         <button type="submit" className="signup-button">

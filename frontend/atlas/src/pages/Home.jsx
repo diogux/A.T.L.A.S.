@@ -7,6 +7,7 @@ import Status from "../components/Status";
 import spaceship from "../assets/astrogato.png";
 import logo from "../assets/atlas_logo.png";
 import { getLatestData } from "../api/latest-data-consumer";
+import UserProfile from "../components/UserProfile";
 import { Stomp } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 
@@ -78,39 +79,39 @@ useEffect(() => {
 
 
   if (!sensorData) {
-
     return <div>No sensor data to display.</div>;
-
   }
 
   return (
     <div className="app-container">
       <div className="dashboard-container">
-        <div className="header">A.T.L.A.S. OVERVIEW</div>
+          <div className="header">A.T.L.A.S. OVERVIEW</div>
 
+
+        <UserProfile />
         <Status/>
 
         <div className="metrics-container">
           <div className="gauge-row">
             {/* Dynamic values from API */}
-            <Gauge label="Cabin Temp" minValue={13} maxValue={30} value={sensorData.cabinTemperature} unit="°C" />
-            <Gauge label="Cabin Pressure" minValue={0.70} maxValue={2.0} value={sensorData.cabinPressure} unit="psia" />
-            <Gauge label="CO2" minValue={300} maxValue={500.0} value={sensorData.co2Level} unit="mmHg" />
-            <Gauge label="PPO2" minValue={18} maxValue={25} value={sensorData.ppo2Level} unit="psia" />
+            <Gauge label="Cabin Temp" value={sensorData.cabinTemperature} unit="°C" />
+            <Gauge label="Cabin Pressure" value={sensorData.cabinPressure} unit="psia" />
+            <Gauge label="CO2" maxValue={0.5} value={sensorData.co2Level} unit="mmHg" />
+            <Gauge label="PPO2" maxValue={5} value={sensorData.ppo2Level} unit="psia" />
           </div>
 
           <div className="gauge-row-with-rocket">
             <div className="gauge-column">
-              <Gauge label="Int. Temp" minValue={10} maxValue={35} value={sensorData.intTemperature} unit="°C" />
+              <Gauge label="Int. Temp" value={sensorData.intTemperature} unit="°C" />
             </div>
             <div className="gauge-column">
-              <Gauge label="Ext. Temp" minValue={-100} maxValue={0} value={sensorData.extTemperature} unit="°C" />
+              <Gauge label="Ext. Temp" maxValue={50} value={sensorData.extTemperature} unit="°C" />
             </div>
             <div className="rocket-container">
               <img className="rocket-placeholder" src={spaceship} alt="Rocket" />
             </div>
             <div className="gauge-column">
-              <Gauge label="Humidity" minValue={20} maxValue={80} value={sensorData.humidity} unit="%" />
+              <Gauge label="Humidity" maxValue={100} value={sensorData.humidity} unit="%" />
             </div>
             <div className="gauge-column">
               <Gauge label="Battery" value={sensorData.battery} unit="%" />

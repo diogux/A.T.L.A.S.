@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // Para redirecionar após login
+import { useNavigate } from 'react-router-dom';
 import '../login.css';
 
 import myLogo from '../assets/atlas_logo.png';
@@ -8,29 +8,49 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const navigate = useNavigate(); // Hook para navegação
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setIsLoading(true);
 
     try {
       const url = import.meta.env.VITE_API_URL;
-      const response = await fetch(`${url}/auth/login`, {
+      const response = await fetch(`${url}/api/v1/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        throw new Error('Invalid Credencials');
+        const errorMessage = data.message || 'Authentication failed.';
+        throw new Error(errorMessage);
       }
 
-      const data = await response.json();
-      localStorage.setItem('token', data.token); // Salva o token JWT no localStorage
-      navigate('/home'); // Redireciona para a página principal
+      if (!data.token) {
+        throw new Error('Authentication token not received');
+      }
+
+      localStorage.setItem('token', data.token);
+      console.log('Successful login');
+
+      navigate('/home');
     } catch (err) {
-      setError(err.message);
+      const errorMap = {
+        'Invalid Credentials': 'Incorrect email or password',
+        'User not found': 'User not registered',
+        'Account locked': 'Blocked account',
+        'default': 'Error logging in. Please try again.'
+      };
+
+      const errorMessage = errorMap[err.message] || errorMap['default'];
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -52,6 +72,7 @@ const Login = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
+            disabled={isLoading}
           />
         </div>
         <div className="input-group">
@@ -62,15 +83,24 @@ const Login = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            disabled={isLoading}
           />
         </div>
-        <button type="submit" className="signup-button">
-          Login
+        <button 
+          type="submit" 
+          className="signup-button" 
+          disabled={isLoading}
+        >
+          {isLoading ? 'Loading...' : 'Login'}
         </button>
         <div className="login-link">
-            <button onClick={goToSignup} className="login-button">
+          <button 
+            onClick={goToSignup} 
+            className="login-button"
+            disabled={isLoading}
+          >
             Signup
-            </button>
+          </button>
         </div>
       </form>
     </div>
