@@ -64,7 +64,6 @@ useEffect(() => {
   });
 
 
-
   return (
     <div className="app-container">
       <div className="crew-container">
@@ -76,20 +75,20 @@ useEffect(() => {
           {vitals ? (
             <>
               <div className="gauge-row">
-                <Gauge label="Body Temp" value={vitals.bodyTemperature} unit="°C" />
+                <Gauge label="Body Temp" minValue={35} maxValue={39} value={vitals.bodyTemperature} unit="°C" />
                 <p>{selectedAstronaut?.name.toUpperCase()}'S VITALS</p>
-                <Gauge label="Heart Rate" value={vitals.heartRate} unit="BPM" />
+                <Gauge label="Heart Rate" minValue={50} maxValue={120} value={vitals.heartRate} unit="BPM" />
               </div>
 
               <div className="gauge-row-with-rocket">
                 <div className="gauge-column">
-                  <Gauge label="Oxygen Level" value={vitals.oxygenLevel} unit="%" />
+                  <Gauge label="Oxygen Level" minValue={90} maxValue={100} value={vitals.oxygenLevel} unit="%" />
                 </div>
                 <div className="rocket-container">
                   <img className="body-image" src={body} alt="Body" />
                 </div>
                 <div className="gauge-column">
-                  <Gauge label="Blood Pressure" value={vitals.bloodPressure} unit="mmHg" />
+                  <Gauge label="Blood Pressure" minValue={80} maxValue={120} value={vitals.bloodPressure} unit="mmHg" />
                 </div>
               </div>
             </>
@@ -111,17 +110,13 @@ useEffect(() => {
               } else {
                 setVitals(null); // Reset if no saved vitals
               }
-                
-                
-                
                 setSelectedAstronaut(astronaut)
-
-
-
               }}
             >
               <img src={pfp} alt={astronaut.name} className="astronaut-image" />
               <div className="astronaut-info">
+
+
                 <h4>{astronaut.name}</h4>
                 <p>Role: <span>{astronaut.role}</span></p>
                 <p>Status: <span>Normal</span></p>  {/*implement logic to calculate status based on vitalsigns*/}

@@ -192,20 +192,20 @@ public class SpaceshipService {
     
         // Map each sensor name to the corresponding getter and ShipSystem
         Map<String, ShipSystem> sensorToSystemMap = new HashMap<>();
-        sensorToSystemMap.put("cabinTemperature", ShipSystem.LIFE_SUPPORT);
-        sensorToSystemMap.put("cabinPressure", ShipSystem.LIFE_SUPPORT);
-        sensorToSystemMap.put("co2Level", ShipSystem.LIFE_SUPPORT);
-        sensorToSystemMap.put("ppo2Level", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("cabinTemperature", ShipSystem.THERMAL_SYSTEM);
+        sensorToSystemMap.put("cabinPressure", ShipSystem.VENTILATION);
+        sensorToSystemMap.put("co2Level", ShipSystem.VENTILATION);
+        sensorToSystemMap.put("ppo2Level", ShipSystem.VENTILATION);
         sensorToSystemMap.put("intTemperature", ShipSystem.THERMAL_SYSTEM);
         sensorToSystemMap.put("extTemperature", ShipSystem.THERMAL_SYSTEM);
-        sensorToSystemMap.put("humidity", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("humidity", ShipSystem.VENTILATION);
         sensorToSystemMap.put("battery", ShipSystem.POWER_SYSTEM);
-        sensorToSystemMap.put("velocity", ShipSystem.NAVIGATION_SYSTEM);
-        sensorToSystemMap.put("altitude", ShipSystem.SURROUNDINGS);
-        sensorToSystemMap.put("apogee", ShipSystem.SURROUNDINGS);
-        sensorToSystemMap.put("perigee", ShipSystem.SURROUNDINGS);
-        sensorToSystemMap.put("inclination", ShipSystem.NAVIGATION_SYSTEM);
-        sensorToSystemMap.put("range", ShipSystem.NAVIGATION_SYSTEM);
+        sensorToSystemMap.put("velocity", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("altitude", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("apogee", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("perigee", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("inclination", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("range", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
     
         // Iterate over each sensor and check its value against normal ranges
         for (Map.Entry<String, Map<String, Double>> entry : NORMAL_RANGES.entrySet()) {

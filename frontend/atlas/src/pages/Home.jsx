@@ -93,10 +93,10 @@ useEffect(() => {
         <div className="metrics-container">
           <div className="gauge-row">
             {/* Dynamic values from API */}
-            <Gauge label="Cabin Temp" value={sensorData.cabinTemperature} unit="°C" />
-            <Gauge label="Cabin Pressure" value={sensorData.cabinPressure} unit="psia" />
-            <Gauge label="CO2" maxValue={0.5} value={sensorData.co2Level} unit="mmHg" />
-            <Gauge label="PPO2" maxValue={5} value={sensorData.ppo2Level} unit="psia" />
+            <Gauge label="Cabin Temp" minValue={13} maxValue={30} value={sensorData.cabinTemperature} unit="°C" />
+            <Gauge label="Cabin Pressure" minValue={0} maxValue={2.0} value={sensorData.cabinPressure} unit="psia" />
+            <Gauge label="CO2" minValue={300} maxValue={500.0} value={sensorData.co2Level} unit="mmHg" />
+            <Gauge label="PPO2" minValue={18} maxValue={25} value={sensorData.ppo2Level} unit="psia" />
           </div>
 
           <div className="gauge-row-with-rocket">

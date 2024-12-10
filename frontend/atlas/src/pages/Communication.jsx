@@ -123,7 +123,7 @@ function App() {
         <div className="comms-container">
           <div className="graph-row">
             <div className="response-time-graph">
-              <h2 style={{ textAlign: "center" }}>Response Time</h2>
+              <h3 style={{ textAlign: "center" }}>Response Time</h3>
               <LineChart
                 sx={() => ({
                   [`.${axisClasses.root}`]: {
