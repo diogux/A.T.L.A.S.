@@ -47,12 +47,12 @@ public class AdminSeeder implements ApplicationListener<ContextRefreshedEvent> {
         Optional<User> optionalUser = userRepository.findByEmail(userDto.getEmail());
 
         if (optionalRole.isEmpty()) {
-            System.out.println("Role CEO não encontrada.");
+            System.out.println("Role CEO not found.");
             return;
         }
     
         if (optionalUser.isPresent()) {
-            System.out.println("Usuário com este email já existe.");
+            System.out.println("User with this email already exists.");
             return;
         }
 

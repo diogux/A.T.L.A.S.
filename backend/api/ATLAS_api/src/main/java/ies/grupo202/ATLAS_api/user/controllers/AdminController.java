@@ -1,19 +1,18 @@
 package ies.grupo202.ATLAS_api.user.controllers;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import ies.grupo202.ATLAS_api.user.dtos.RegisterUserDto;
 import ies.grupo202.ATLAS_api.user.entities.User;
 import ies.grupo202.ATLAS_api.user.services.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
-import org.springframework.http.ResponseEntity;
-//import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-@RequestMapping("/admins")
+@RequestMapping("/api/v1/admins")
 @RestController
 public class AdminController {
     private final UserService userService;
@@ -22,23 +21,23 @@ public class AdminController {
         this.userService = userService;
     }
 
-    @Operation(summary = "Create a new Director")
-    @ApiResponse(responseCode = "200", description = "Director created successfully")
+    @Operation(summary = "Create a new CEO")
+    @ApiResponse(responseCode = "200", description = "CEO created successfully")
     @ApiResponse(responseCode = "400", description = "Invalid input")
-    @PostMapping("/director")
+    @PostMapping("/ceo")
     // @PreAuthorize("hasRole('CEO')")
-    public ResponseEntity<User> createDirector(@RequestBody RegisterUserDto registerUserDto) {
-        User createdDirector = userService.createDirector(registerUserDto);
+    public ResponseEntity<User> createCEO(@RequestBody RegisterUserDto registerUserDto) {
+        User createdDirector = userService.createCEO(registerUserDto);
         return ResponseEntity.ok(createdDirector);
     }
 
-    @Operation(summary = "Create a new Engineer")
-    @ApiResponse(responseCode = "200", description = "Engineer created successfully")
+    @Operation(summary = "Create a new Flight Director")
+    @ApiResponse(responseCode = "200", description = "Flight Director created successfully")
     @ApiResponse(responseCode = "400", description = "Invalid input")
-    @PostMapping("/engineer")
+    @PostMapping("/flightdirector")
     // @PreAuthorize("hasRole('CEO')")
-    public ResponseEntity<User> createEngineer(@RequestBody RegisterUserDto registerUserDto) {
-        User createdEngineer = userService.createEngineer(registerUserDto);
-        return ResponseEntity.ok(createdEngineer);
+    public ResponseEntity<User> createFlightDirector(@RequestBody RegisterUserDto registerUserDto) {
+        User createdFlightDirector = userService.createFlightDirector(registerUserDto);
+        return ResponseEntity.ok(createdFlightDirector);
     }
 }

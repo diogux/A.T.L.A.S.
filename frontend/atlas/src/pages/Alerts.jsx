@@ -7,6 +7,8 @@ import AlertExpanded from "../components/AlertExpanded";
 import { useState, useEffect } from "react";
 import { Stomp } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
+import UserProfile from "../components/UserProfile";
+import Logout from "../components/Logout";
 
 function App() {
 
@@ -95,6 +97,10 @@ function App() {
         <div className="logo-section">
           <img className="logo-image" src={logo} alt="ATLAS Logo" />
         </div>
+        <div className="user-section">
+            <UserProfile />
+            <Logout />
+          </div>
       </div>
     </div>
   );
