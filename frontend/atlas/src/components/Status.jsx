@@ -59,7 +59,6 @@ function Status() {
     "POWER SYSTEM": "Battery level: Normal",
   };
 
-  // Map ship systems to icoUnknown Systemns
   const systemIcons = {
     // "ALL SYSTEMS CHECK": faCheckCircle,
     "LIFE SUPPORT": faHeartbeat,

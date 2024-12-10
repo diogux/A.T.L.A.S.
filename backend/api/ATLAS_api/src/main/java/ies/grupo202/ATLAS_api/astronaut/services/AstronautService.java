@@ -45,12 +45,12 @@ public class AstronautService {
     public void createDefaultAstronauts(){
         if (astronautRepository.count() == 0) {
             Astronaut astronaut = new Astronaut();
-            astronaut.setName("Melon Usk");
-            astronaut.setRole(Role.CEO);
+            astronaut.setName("Saylor Twift");
+            astronaut.setRole(Role.MECHANIC);
             astronautRepository.save(astronaut);
 
             Astronaut astronaut2 = new Astronaut();
-            astronaut2.setName("Mona Luísa");
+            astronaut2.setName("Sus Ana");
             astronaut2.setRole(Role.PILOT);
             astronautRepository.save(astronaut2);
 
