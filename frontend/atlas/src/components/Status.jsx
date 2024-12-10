@@ -7,7 +7,8 @@ import {
   faThermometerHalf,
   faBatteryHalf,
   faSatelliteDish,
-  faAirFreshener
+  faAirFreshener,
+  faFan
 } from '@fortawesome/free-solid-svg-icons';
 import SockJS from 'sockjs-client';
 import { Stomp } from '@stomp/stompjs';
@@ -63,7 +64,7 @@ function Status() {
     // "ALL SYSTEMS CHECK": faCheckCircle,
     "LIFE SUPPORT": faHeartbeat,
     "SURROUNDINGS AND NAVIGATION": faGlobe,
-    "VENTILATION": faAirFreshener,
+    "VENTILATION": faFan,
     "THERMAL SYSTEM": faThermometerHalf,
     "POWER SYSTEM": faBatteryHalf,
     "COMMUNICATIONS": faSatelliteDish,
