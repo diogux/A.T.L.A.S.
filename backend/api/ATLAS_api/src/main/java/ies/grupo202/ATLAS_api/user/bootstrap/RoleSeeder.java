@@ -24,7 +24,7 @@ public class RoleSeeder implements ApplicationListener<ContextRefreshedEvent> {
     }
 
     private void loadRoles() {
-        RoleEnum[] roleNames = new RoleEnum[] { RoleEnum.CEO };
+        RoleEnum[] roleNames = new RoleEnum[] { RoleEnum.CEO, RoleEnum.FLIGHT_DIRECTOR };
         Map<RoleEnum, String> roleDescriptionMap = Map.of(
             RoleEnum.CEO, "CEO role",
             RoleEnum.FLIGHT_DIRECTOR, "Flight Director role"
