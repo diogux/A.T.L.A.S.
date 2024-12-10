@@ -25,7 +25,7 @@ body, html {
     "status metrics progress"
     "status metrics progress"
     "logo connections progress"
-    "logo navbar navbar";
+    "logo navbar user";
   grid-template-columns: 1fr 6fr 1fr;
   grid-template-rows: 1fr 6fr 1fr;
   gap: px;
@@ -161,14 +161,17 @@ body, html {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: rgba(255, 255, 255, 0.04);
+  /* background-color: rgba(255, 255, 255, 0.04); */
   padding: 15px 0px;
   border-radius: 24px; /* Rounded corners */
   width: 60%; /* Adjust width to match the screenshot */
   margin: 0 auto; /* Center the navbar horizontally */
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+  background-color:#22223b; 
+  /* border: 2px solid white;  */
+  border-radius: 24px; 
+  color: white; 
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); 
   position: relative; /* Required for inner shapes */
-  margin-left: 210px;
   margin-bottom: 10px;
 }
 
@@ -256,7 +259,7 @@ body, html {
     "status vitals-dashboard progress"
     "status vitals-dashboard progress"
     "logo connections progress"
-    "logo navbar navbar";
+    "logo navbar user";
   grid-template-columns: 1fr 6fr 1fr;
   grid-template-rows: 1fr 6fr 1fr;
   gap: px;
@@ -337,7 +340,6 @@ body, html {
   align-items: flex-start;
   margin-left: 40px;
   margin-top: 110px;
-}
 
 .add-astronaut-button {
   background-color: #ffb347;
@@ -611,7 +613,7 @@ body, html {
     "status vitals-dashboard progress"
     "status vitals-dashboard progress"
     "logo connections progress"
-    "logo navbar navbar";
+    "logo navbar user";
   grid-template-columns: 1fr 6fr 1fr;
   grid-template-rows: 1fr 6fr 1fr;
   gap: px;
@@ -866,4 +868,57 @@ body, html {
 
 .data-table th {
   background-color: #333;
+}
+
+.user-section { 
+  grid-area: user;
+  display: flex;
+  bottom: 20px; 
+  right: 20px; 
+  align-items: center; 
+  gap: 10px; 
+  position: absolute;
+}
+
+.user-profile-box {
+  padding: 10px 20px;
+  background-color: #151524; 
+  /* border: 2px solid white;  */
+  border-radius: 8px; 
+  color: white; 
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); 
+  font-family: Arial, sans-serif; 
+}
+
+.user-profile-content p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.logout-button {
+  background-color: #151524; 
+  /* border: 2px solid white;  */
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.logout-button:hover {
+  transform: scale(1.05);
+}
+
+.logout-button:active {
+  transform: scale(0.95);
+}
+
+.logout-icon {
+  width: 24px; 
+  height: 24px; 
+  cursor: pointer;
 }

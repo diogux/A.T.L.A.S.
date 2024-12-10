@@ -3,6 +3,8 @@ import Status from "../components/Status";
 import logo from "../assets/atlas_logo.png";
 import { useState } from "react";
 import { getReport } from "../api/report-consumer";
+import UserProfile from "../components/UserProfile";
+import Logout from "../components/Logout";
 
 function App() {
   const [startTime, setStartTime] = useState("");
@@ -127,6 +129,10 @@ function App() {
         <div className="logo-section">
           <img src={logo} alt="ATLAS Logo" className="logo-image" />
         </div>
+        <div className="user-section">
+            <UserProfile />
+            <Logout />
+          </div>
       </div>
     </div>
   );

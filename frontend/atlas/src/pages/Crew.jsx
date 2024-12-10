@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import "../atlas.css";
 import Navbar from "../components/Navbar";
 import Status from "../components/Status";
-import AddAstronautModal from "../components/AddAstronautModal"; // Import the modal
 import logo from "../assets/atlas_logo.png";
 import pfp from "../assets/default.png";
 import body from "../assets/astronaut.png";
@@ -11,6 +10,8 @@ import { getAllAstronauts } from "../api/astronauts-consumer"; // Import the API
 import { getVitalSigns } from "../api/vitalSigns-consumer";
 import { Stomp } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
+import UserProfile from "../components/UserProfile";
+import Logout from "../components/Logout";
 
 function App() {
   const [astronauts, setAstronauts] = useState([]);
@@ -97,18 +98,6 @@ useEffect(() => {
         </div>
 
         <div className="astronaut-list">
-          {/* <button
-            className="add-astronaut-button"
-            onClick={() => setIsModalOpen(true)}
-            disabled={astronauts.length >= 6}
-          >
-            + Add Astronaut
-          </button>
-          <AddAstronautModal
-            isOpen={isModalOpen}
-            onClose={() => setIsModalOpen(false)}
-            onAdd={addAstronaut}
-          /> */}
           {astronauts.map((astronaut) => (
             <div
               key={astronaut.id}
@@ -140,6 +129,10 @@ useEffect(() => {
         <div className="logo-section">
           <img className="logo-image" src={logo} alt="ATLAS Logo" />
         </div>
+        <div className="user-section">
+            <UserProfile />
+            <Logout />
+          </div>
       </div>
     </div>
   );

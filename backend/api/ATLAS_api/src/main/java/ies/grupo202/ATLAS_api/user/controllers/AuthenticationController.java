@@ -1,26 +1,23 @@
 package ies.grupo202.ATLAS_api.user.controllers;
 
-import ies.grupo202.ATLAS_api.user.entities.User;
-import ies.grupo202.ATLAS_api.user.dtos.LoginUserDto;
-import ies.grupo202.ATLAS_api.user.dtos.RegisterUserDto;
-import ies.grupo202.ATLAS_api.user.responses.LoginResponse;
-import ies.grupo202.ATLAS_api.user.services.AuthenticationService;
-import ies.grupo202.ATLAS_api.user.services.JwtService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RequestMapping("/auth")
+import ies.grupo202.ATLAS_api.user.dtos.LoginUserDto;
+import ies.grupo202.ATLAS_api.user.dtos.RegisterUserDto;
+import ies.grupo202.ATLAS_api.user.entities.User;
+import ies.grupo202.ATLAS_api.user.responses.LoginResponse;
+import ies.grupo202.ATLAS_api.user.services.AuthenticationService;
+import ies.grupo202.ATLAS_api.user.services.JwtService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+
+@RequestMapping("/api/v1/auth")
 @RestController
 public class AuthenticationController {
-
-    
 
     private final JwtService jwtService;
     private final AuthenticationService authenticationService;

@@ -6,6 +6,8 @@ import logo from "../assets/atlas_logo.png";
 import satellite from "../assets/satellite.png";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { axisClasses } from "@mui/x-charts/ChartsAxis";
+import UserProfile from "../components/UserProfile";
+import Logout from "../components/Logout";
 import {
   getMessages,
   getLatestMessage,
@@ -193,6 +195,10 @@ function App() {
         <div className="logo-section">
           <img className="logo-image" src={logo} alt="ATLAS Logo" />
         </div>
+        <div className="user-section">
+            <UserProfile />
+            <Logout />
+          </div>
       </div>
     </div>
   );
