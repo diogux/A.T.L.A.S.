@@ -16,20 +16,24 @@ import java.util.List;
 @Entity
 @Table(name = "spaceships")
 public class Spaceship {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    
+
     @Column(nullable = false)
     private String name;
-    
+
     @Column(nullable = false)
     private String status;
-    
-    @OneToMany(mappedBy = "spaceship")//, cascade = CascadeType.ALL, orphanRemoval = true)
+
+    @OneToMany(mappedBy = "spaceship") // , cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SpaceshipSensorData> sensorData;
 
-    @OneToMany(mappedBy = "spaceship")//, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "spaceship") // , cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Alert> alerts;
+
+    @OneToMany(mappedBy = "spaceship") // , cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MessageLog> messageLogs;
+
 }

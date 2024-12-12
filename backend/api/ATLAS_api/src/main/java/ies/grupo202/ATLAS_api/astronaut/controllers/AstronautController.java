@@ -18,11 +18,12 @@ import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
 import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
 import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
 
+import java.util.Collections;
 import java.util.List;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.RequestMethod;
+ 
 
-
-@CrossOrigin
 @RestController
 @RequestMapping("/api/v1/astronaut")
 public class AstronautController {
@@ -70,8 +71,12 @@ public class AstronautController {
     @ApiResponse(responseCode = "404", description = "Vital signs not found")
     @GetMapping("/vitalSigns/{id}")
     public ResponseEntity<VitalSigns> getVitalSignsById(@PathVariable Long id) {
-        VitalSigns vitalSigns = astronautService.getVitalSignsById(id);
-        return vitalSigns != null ? ResponseEntity.ok(vitalSigns) : ResponseEntity.badRequest().build();
+        List<VitalSigns> vitalSigns = astronautService.getVitalSignsById(id);
+        if (vitalSigns.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
     }
 
     @Operation(summary = "Create new vital signs")

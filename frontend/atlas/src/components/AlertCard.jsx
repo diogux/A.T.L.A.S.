@@ -10,7 +10,7 @@ const AlertCard = ({ alert , onExpand}) => {
       case "LOW":
         return "alert-low";
       default:
-        return "";
+        return "alert-fixed";
     }
   };
 
@@ -18,10 +18,10 @@ const AlertCard = ({ alert , onExpand}) => {
     switch (shipSystem) {
         case "LIFE_SUPPORT":
             return "Life Support";
-        case "SURROUNDINGS":
-            return "Surroundings";
-        case "NAVIGATION_SYSTEM":
-            return "Navigation System";
+        case "SURROUNDINGS_AND_NAVIGATION":
+            return "Surroundings and Navigation";
+        case "VENTILATION":
+            return "Ventilation";
         case "THERMAL_SYSTEM":
             return "Thermal System";
         case "POWER_SYSTEM":
@@ -37,16 +37,13 @@ const AlertCard = ({ alert , onExpand}) => {
 return (
     <div className={`alert-card ${getSeverityClass(alert.priority)}`}>
       <div className="alert-title">
-<h3>{getTitle(alert.shipSystem)}</h3>
-      <p>{alert.status}</p>
+      <h3>{getTitle(alert.shipSystem)}</h3>
+        <p>{alert.status}</p>
       </div>
-      <p>
-     {alert.timestamp}
-      </p>
- 
-      <p>
-        <strong>Cause:</strong> {alert.cause}
-      </p>
+      <p>{new Date(alert.timestamp).toLocaleString()}</p>
+      {/* <p>
+        <strong style={{color: "white"}}>Cause:</strong> {alert.cause}
+      </p> */}
       <button className="expand-btn"
         onClick={() => onExpand(alert)}
       >EXPAND</button>

@@ -1,22 +1,117 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "../atlas.css";
 import Navbar from "../components/Navbar";
 import Status from "../components/Status";
 import logo from "../assets/atlas_logo.png";
 import satellite from "../assets/satellite.png";
-import { LineChart } from '@mui/x-charts/LineChart';
-import { axisClasses } from '@mui/x-charts/ChartsAxis';
-
+import { LineChart } from "@mui/x-charts/LineChart";
+import { axisClasses } from "@mui/x-charts/ChartsAxis";
+import UserProfile from "../components/UserProfile";
+import Logout from "../components/Logout";
+import {
+  getMessages,
+  getLatestMessage,
+  getMessagesByMatchingSubstring,
+  getMessagesBySenderName,
+  getMessagesByMatchingSubstringAndSender,
+} from "../api/communication-consumer";
+import { getAllAstronauts } from "../api/astronauts-consumer";
 
 function App() {
-  // Placeholder log data
-  const logs = [
-    { time: "11:10", name: "João Cuco", message: "Good job, everyone! Also, need someone to help me fix the toilet :(" },
-    { time: "11:05", name: "Lua Dipa", message: "Adjusting sensor sensitivity to account for radiation spike. System response looks stable." },
-    { time: "11:01", name: "Mona Luísa", message: "Juan, please confirm fuel levels. We’re seeing a slight discrepancy in the readings." },
-    { time: "10:18", name: "Lua Dipa", message: "Acknowledging temperature alert. I’ll monitor the external cooling systems closely and advise on necessary adjustments." },
-    { time: "10:12", name: "Ana Conda", message: "Running diagnostics on the navigation system. I’ll confirm if the recalibration fixed the drift issue shortly." },
-  ];
+  const [messages, setMessages] = useState([]);
+  const [responseTimes, setResponseTimes] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [astronauts, setAstronauts] = useState([]);
+  const [selectedAstronaut, setSelectedAstronaut] = useState("None");
+  const interval = 2000;
+
+  // Fetch all astronauts once
+  const fetchAstronauts = async () => {
+    try {
+      const data = await getAllAstronauts();
+      setAstronauts(data);
+    } catch (error) {
+      console.error("Error fetching astronauts:", error);
+    }
+  };
+
+  // Update response times when receiving a message
+  const updateResponseTimes = (message) => {
+    if (message.sender === null) {
+      const responseTime = parseFloat(message.message);
+      if (!isNaN(responseTime)) {
+        setResponseTimes((prev) => [...prev, responseTime].slice(-10));
+      }
+    }
+  };
+
+  // Fetch filtered messages based on astronaut and search term
+  const fetchFilteredMessages = async () => {
+    try {
+      let data;
+      if (selectedAstronaut === "None" && !searchTerm) {
+        data = await getMessages(1);
+      } else if (selectedAstronaut === "None") {
+        data = await getMessagesByMatchingSubstring(1, searchTerm);
+      } else if (!searchTerm) {
+        data = await getMessagesBySenderName(1, selectedAstronaut);
+      } else {
+        data = await getMessagesByMatchingSubstringAndSender(1, selectedAstronaut, searchTerm);
+      }
+      setMessages(data);
+    } catch (error) {
+      console.error("Error fetching filtered messages:", error);
+    }
+  };
+
+  // Fetch latest spaceship message and update response times
+  const fetchSpaceshipMessage = async () => {
+    try {
+      const data = await getLatestMessage(1);
+      if (data.sender === null) {
+        updateResponseTimes(data);
+      }
+    } catch (error) {
+      console.error("Error fetching the latest message:", error);
+    }
+  };
+
+  // Fetch messages based on sender
+  const fetchMessagesBySender = async (sender) => {
+    try {
+      const data = await getMessagesBySenderName(1, sender);
+      setMessages(data);
+    } catch (error) {
+      console.error("Error fetching messages by sender:", error);
+    }
+  };
+
+  // Handle changes in search term and apply appropriate filters
+  const handleSearchChange = async (e) => {
+    const substring = e.target.value;
+    setSearchTerm(substring);
+    await fetchFilteredMessages();
+  };
+
+  // Handle changes in selected astronaut and apply appropriate filters
+  const handleAstronautChange = async (e) => {
+    const selected = e.target.value;
+    setSelectedAstronaut(selected);
+    await fetchFilteredMessages();
+  };
+
+  // Set up intervals for fetching data
+  useEffect(() => {
+    fetchAstronauts();
+    const intervalId = setInterval(fetchFilteredMessages, interval * 3);
+    fetchFilteredMessages(); // Initial fetch
+    return () => clearInterval(intervalId);
+  }, [searchTerm, selectedAstronaut]);
+
+  useEffect(() => {
+    const fetchLatestInterval = setInterval(fetchSpaceshipMessage, interval);
+    return () => clearInterval(fetchLatestInterval);
+  }, []);
 
   return (
     <div className="app-container">
@@ -25,84 +120,85 @@ function App() {
 
         <Status />
 
-        {/* Main Content */}
         <div className="comms-container">
           <div className="graph-row">
-
-            {/* Placeholder for the graph */}
             <div className="response-time-graph">
-
-              <div style={{ textAlign: 'center' }}>
-            <h2>Response Time</h2>
-
-                <LineChart
-                  sx={() => ({
-                    [`.${axisClasses.root}`]: {
-                      [`.${axisClasses.tick}, .${axisClasses.line}`]: {
-                        stroke: '#ffffff',
-                        strokeWidth: 3,
-                      },
-                      [`.${axisClasses.tickLabel}`]: {
-                        fill: '#ffffff',
-                      },
-                    },
-                  })}
-                  xAxis={[{ data: [1, 2, 3, 5, 8, 10] }]}
-                  series={[
-                    {
-                      data: [2, 5.5, 2, 8.5, 1.5, 5],
-                    },
-                  ]}
-                  width={600}
-                  height={280}
-                  grid={{ vertical: true, horizontal: true }}
-                />
-              </div>
-
+              <h3 style={{ textAlign: "center" }}>Response Time</h3>
+              <LineChart
+                sx={() => ({
+                  [`.${axisClasses.root}`]: {
+                    [`.${axisClasses.tick}, .${axisClasses.line}`]: { stroke: "#ffffff", strokeWidth: 3 },
+                    [`.${axisClasses.tickLabel}`]: { fill: "#ffffff" },
+                  },
+                })}
+                xAxis={[
+                  {
+                    data: responseTimes.map((_, index) => (index * interval) / 1000),
+                  },
+                ]}
+                series={[{ data: responseTimes }]}
+                width={600}
+                height={280}
+                grid={{ vertical: true, horizontal: true }}
+              />
             </div>
           </div>
 
           <div className="gauge-row-with-rocket">
-            <div className="gauge-column">
-              {/* Empty column for layout symmetry */}
-            </div>
+            <div className="gauge-column"></div>
             <div className="rocket-container">
               <img className="satellite-image" src={satellite} alt="Satellite" />
             </div>
-            <div className="gauge-column">
-              {/* Empty column for layout symmetry */}
-            </div>
+            <div className="gauge-column"></div>
           </div>
         </div>
 
-        {/* Intercom Log Section */}
         <div className="intercom-log-section">
           <div className="intercom-log-header">
             <input
               type="text"
               className="intercom-search"
               placeholder="Search for messages"
+              value={searchTerm}
+              onChange={handleSearchChange}
             />
+            <select
+              className="astronaut-dropdown"
+              value={selectedAstronaut}
+              onChange={handleAstronautChange}
+            >
+              <option value="None">All Astronauts</option>
+              {astronauts.map((astronaut) => (
+                <option key={astronaut.id} value={astronaut.name}>
+                  {astronaut.name}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="intercom-log">
-            {logs.map((log, index) => (
-              <div key={index} className="intercom-log-item">
-                <p>
-                  <span className="log-time">[{log.time}]</span>
-                  <span className="log-name">{log.name}:</span>
-                  <span className="log-message">“{log.message}”</span>
-                </p>
-              </div>
-            ))}
+            {messages
+              .filter((message) => message.sender !== null)
+              .slice()
+              .map((message, index) => (
+                <div key={index} className="intercom-log-item">
+                  <p>
+                    <span className="log-time">[{message?.timestamp || "Unknown Time"}]</span>
+                    <span className="log-name">{message?.sender?.name || "Unknown Sender"}:</span>
+                    <span className="log-message">“{message?.message || "No Message"}”</span>
+                  </p>
+                </div>
+              ))}
           </div>
-          <button className="load-more-button">Load More</button>
         </div>
 
-        {/* Navbar and Logo */}
         <Navbar />
         <div className="logo-section">
           <img className="logo-image" src={logo} alt="ATLAS Logo" />
         </div>
+        <div className="user-section">
+            <UserProfile />
+            <Logout />
+          </div>
       </div>
     </div>
   );

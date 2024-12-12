@@ -4,37 +4,33 @@ import ies.grupo202.ATLAS_api.spaceship.entities.Message;
 import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
 import ies.grupo202.ATLAS_api.spaceship.services.MessageLogService;
 import ies.grupo202.ATLAS_api.spaceship.services.MessageService;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import lombok.AllArgsConstructor;
 
 import java.util.List;
 
-@CrossOrigin
 @RestController
-@RequestMapping("/api/messages")
+@AllArgsConstructor
+@RequestMapping("/api/v1/messages")
 public class MessageController {
 
     private final MessageService messageService;
     private final MessageLogService messageLogService;
-
-    @Autowired
-    public MessageController(MessageService messageService, MessageLogService messageLogService) {
-        this.messageService = messageService;
-        this.messageLogService = messageLogService;
-    }
 
     // ------------------- Message Endpoints -------------------
 
     @Operation(summary = "Create a new message")
     @ApiResponse(responseCode = "201", description = "Message created")
     @ApiResponse(responseCode = "400", description = "Invalid input")
-    @PostMapping("/message")
-    public ResponseEntity<Message> createMessage(@RequestBody Message message) {
-        Message createdMessage = messageService.createMessage(message);
+    @PostMapping("{id}/message")
+    public ResponseEntity<Message> createMessage(@PathVariable Long id,
+            @RequestBody Message message) {
+        Message createdMessage = messageService.createMessage(id, message);
         return new ResponseEntity<>(createdMessage, HttpStatus.CREATED);
     }
 
@@ -44,17 +40,11 @@ public class MessageController {
     @GetMapping("/message/{id}")
     public ResponseEntity<Message> getMessageById(@PathVariable Long id) {
         Message message = messageService.getMessageById(id);
-        return message != null ? new ResponseEntity<>(message, HttpStatus.OK)
-                : new ResponseEntity<>(HttpStatus.NOT_FOUND);
-    }
-
-    @Operation(summary = "Get all messages")
-    @ApiResponse(responseCode = "200", description = "Messages found")
-    @ApiResponse(responseCode = "404", description = "Messages not found")
-    @GetMapping("/messages")
-    public ResponseEntity<List<Message>> getAllMessages() {
-        List<Message> messages = messageService.getAllMessages();
-        return new ResponseEntity<>(messages, HttpStatus.OK);
+        if (message == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } else {
+            return new ResponseEntity<>(message, HttpStatus.OK);
+        }
     }
 
     @Operation(summary = "Delete a message by id")
@@ -66,6 +56,62 @@ public class MessageController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @Operation(summary = "Get latest message in a messageLog")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/{id}/message/latest")
+    public ResponseEntity<Message> getLatestMessageByMessageLogId(@PathVariable Long id) {
+        Message message = messageService.getLatestMessageByMessageLogId(id);
+        return message != null ? new ResponseEntity<>(message, HttpStatus.OK)
+                : new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+
+    @Operation(summary = "Get all messages in a messageLog")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/{id}/messages")
+    public ResponseEntity<List<Message>> getMessagesByMessageLogId(@PathVariable Long id) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get messages containing a substring, in a messageLog", description = "Given a substring, return all messages containing it")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/messages/{id}/search")
+    public ResponseEntity<List<Message>> getMessagesByMessageLogIdContaining(@PathVariable Long id,
+            @RequestParam String substring) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        messages.removeIf(message -> !message.getMessage().contains(substring));
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get messages by sender, in a messageLog", description = "Given a sender, return all messages sent by it")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/messages/{id}/sender")
+    public ResponseEntity<List<Message>> getMessagesByMessageLogIdAndSender(@PathVariable Long id,
+            @RequestParam String sender) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        if (sender != null) {
+            messages.removeIf(message -> message.getSender() == null || !message.getSender().getName().equals(sender));
+        }
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get messages by sender, containing a substring, in a messageLog", description = "Given a sender and a substring, return all messages sent by the sender containing the substring, inside the given message Log")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/messages/{id}/sender/search")
+    public ResponseEntity<List<Message>> getMessagesByMessageLogIdAndSenderContaining(@PathVariable Long id,
+            @RequestParam String sender, @RequestParam String substring) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        messages.removeIf(
+                message -> message.getSender() == null || !message.getSender().getName().equals(sender)
+                        || !message.getMessage().contains(substring));
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
     @Operation(summary = "Get messages containing a substring", description = "Given a substring, return all messages containing it")
     @ApiResponse(responseCode = "200", description = "Messages found")
     @ApiResponse(responseCode = "404", description = "Messages not found")
@@ -75,14 +121,36 @@ public class MessageController {
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
+    // Same endpoints but global, not linked to a specific message log.
+    // Useful for building reports and statistics, possibly.
+    @Operation(summary = "Get messages by sender", description = "Given a sender, return all messages sent by it")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/messages/sender")
+    public ResponseEntity<List<Message>> getMessagesBySender(@RequestParam String sender) {
+        List<Message> messages = messageService.getMessagesBySenderName(sender);
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get messages by sender, containing a substring", description = "Given a sender and a substring, return all messages sent by the sender containing the substring")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/messages/sender/search")
+    public ResponseEntity<List<Message>> getMessagesBySenderContaining(@RequestParam String sender,
+            @RequestParam String substring) {
+        List<Message> messages = messageService.getMessagesBySenderName(sender);
+        messages.removeIf(message -> !message.getMessage().contains(substring));
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
     // ------------------- MessageLog Endpoints -------------------
 
     @Operation(summary = "Create a new message log")
     @ApiResponse(responseCode = "201", description = "Message log created")
     @ApiResponse(responseCode = "400", description = "Invalid input")
-    @PostMapping("/log")
-    public ResponseEntity<MessageLog> createMessageLog(@RequestBody MessageLog messageLog) {
-        MessageLog createdLog = messageLogService.createMessageLog(messageLog);
+    @PostMapping("{id}/log")
+    public ResponseEntity<MessageLog> createMessageLog(@PathVariable Long id, @RequestBody MessageLog messageLog) {
+        MessageLog createdLog = messageLogService.createMessageLog(id, messageLog);
         return new ResponseEntity<>(createdLog, HttpStatus.CREATED);
     }
 
@@ -112,5 +180,14 @@ public class MessageController {
     public ResponseEntity<Void> deleteMessageLog(@PathVariable Long id) {
         messageLogService.deleteMessageLog(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @Operation(summary = "Get message logs by Spaceship id", description = "Given an id, return all message logs attached to it")
+    @ApiResponse(responseCode = "200", description = "Message logs found")
+    @ApiResponse(responseCode = "404", description = "Message logs not found")
+    @GetMapping("/logs/spaceship")
+    public ResponseEntity<List<MessageLog>> getMessageLogsBySpaceshipId(@RequestParam Long id) {
+        List<MessageLog> messageLogs = messageLogService.getMessageLogsBySpaceshipId(id);
+        return new ResponseEntity<>(messageLogs, HttpStatus.OK);
     }
 }
