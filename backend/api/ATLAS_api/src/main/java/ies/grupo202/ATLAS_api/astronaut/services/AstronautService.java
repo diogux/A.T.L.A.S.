@@ -161,7 +161,7 @@ public class AstronautService {
             ShipSystem system = vitalsToSystemMap.get(vital);
 
             // Create alerts if the value is out of range
-            Alert a =  checkAndCreateAlert(system, vital, value, range);
+            Alert a =  checkAndCreateAlert(system, vital, value, range, astronautId);
             if (a != null) {
                 alerts.add(a);
             }
@@ -169,9 +169,11 @@ public class AstronautService {
         return alerts;
     };
 
-    private Alert checkAndCreateAlert(ShipSystem shipSystem, String vital, double value, Map<String, Double> range) {
+    private Alert checkAndCreateAlert(ShipSystem shipSystem, String vital, double value, Map<String, Double> range, Long astronautId) {
         double min = range.get("min");
         double max = range.get("max");
+
+        String astronautName = astronautRepository.findById(astronautId).get().getName();
 
         //check the priority by how far the value is from the normal range, using the percentage of the range
         double percentage = (value - min) / (max - min);
@@ -187,9 +189,9 @@ public class AstronautService {
         // If the value is outside the range, create an alert
         Alert alert = null;
         if (value < min) {
-            alert = createAlert(priority, "TO BE FIXED", shipSystem, vital + " is below the normal range, should be above " + min);
+            alert = createAlert(priority, "TO BE FIXED", shipSystem, vital + " for " + astronautName + " is below the normal range, should be above " + min);
         } else if (value > max) {
-            alert = createAlert(priority, "TO BE FIXED", shipSystem, vital + " is above the normal range, should be below " + max);
+            alert = createAlert(priority, "TO BE FIXED", shipSystem, vital + " for " + astronautName + " is above the normal range, should be below " + max);
         }
         return alert;
 
