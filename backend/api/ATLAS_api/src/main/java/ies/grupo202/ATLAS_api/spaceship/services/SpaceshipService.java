@@ -1,32 +1,30 @@
 package ies.grupo202.ATLAS_api.spaceship.services;
 
-import lombok.AllArgsConstructor;
-import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
-import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
-import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
-import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
-import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
-import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
-import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
-import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
-import jakarta.annotation.PostConstruct;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Optional;
-import java.util.Map;
-import java.util.HashMap;
-
-//import org.springframework.cglib.core.Local;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-//import java.time.format.DateTimeFormatter;
-
-import java.util.stream.Collectors;
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
+import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
+import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
+import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
@@ -313,6 +311,29 @@ public class SpaceshipService {
                 .filter(data -> !data.getTimestamp().isBefore(start) && !data.getTimestamp().isAfter(end))
                 .collect(Collectors.toList());
 
+    }
+
+    @Transactional
+    public void cleanupOldSensorData() {
+        int MAX_RECORDS = 5000;
+        int BATCH_SIZE = 2000;
+
+        long totalRecords = spaceshipSensorDataRepository.count(); // Conta os registros no banco
+        
+        System.out.println("total sensor data = " + totalRecords); 
+
+        if (totalRecords > MAX_RECORDS) {
+            Pageable pageable = PageRequest.of(0, BATCH_SIZE); 
+            List<Long> oldestIds = spaceshipSensorDataRepository.findOldestIdsToRemove(pageable);
+            System.out.println("ids to remove: ");
+            System.out.println(oldestIds);
+
+            if (!oldestIds.isEmpty()) {
+                System.out.println("vai entrar no delete geral");
+                spaceshipSensorDataRepository.deleteAllByIdInBatch(oldestIds);
+                System.out.println("passou pelo delete geral");
+            }
+        }
     }
 
 }

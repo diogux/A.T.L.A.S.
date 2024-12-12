@@ -1,17 +1,17 @@
 package ies.grupo202.ATLAS_api.kafka.Consumers;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
-
-import org.springframework.messaging.simp.SimpMessagingTemplate;
-import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
-import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
 import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
-import java.util.List;
-import java.time.LocalDateTime;
+import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
 import ies.grupo202.ATLAS_api.kafka.Entities.VitalSignsMsg;
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
 
 
 @Service
@@ -25,6 +25,8 @@ public class VitalSignsConsumer {
 
     @KafkaListener(topics = "vital-signs", groupId = "ATLAS", properties = "spring.json.value.default.type=ies.grupo202.ATLAS_api.kafka.Entities.VitalSignsMsg")
     public void consume(VitalSignsMsg data) {
+        astronautService.cleanupOldVitalSigns();
+        
         messagingTemplate.convertAndSend("/topic/vitals", data);
 
         //Extract astronaut ID and values
