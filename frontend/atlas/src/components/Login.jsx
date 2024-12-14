@@ -123,7 +123,7 @@ const Login = () => {
         </div>
         <button 
           type="submit" 
-          className="login-button"
+          className="signup-button"
           disabled={isLoading}
         >
           {isLoading ? 'Loading...' : 'Login'}
@@ -131,7 +131,7 @@ const Login = () => {
         <div className="login-link">
           <button 
             onClick={goToSignup} 
-            className="signup-button"
+            className="login-button"
             disabled={isLoading}
           >
             Signup
