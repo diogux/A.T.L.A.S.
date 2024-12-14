@@ -16,7 +16,10 @@ function App() {
     console.log("Start Time:", startTime);
     console.log("End Time:", endTime);
 
-    const data = await getReport(1, startTime, endTime);
+    const startTimeFormatted = new Date(startTime).toISOString().slice(0, 19);
+    const endTimeFormatted = new Date(endTime).toISOString().slice(0, 19);
+
+    const data = await getReport(1, startTimeFormatted, endTimeFormatted);
 
     if (data && data.length > 0) {
       generateReport(data);
@@ -61,25 +64,33 @@ function App() {
         <Status />
 
         <div className="reports-container">
-          <div className="input-row">
-            <input
-              type="text"
-              placeholder="Start Time"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              className="input-field"
-            />
-            <input
-              type="text"
-              placeholder="End Time"
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-              className="input-field"
-            />
-            <button onClick={handleApiCall} className="button-primary">
-              Create Reports
-            </button>
-          </div>
+
+<div className="input-row">
+    <div className="input-group">
+      <label htmlFor="start-time">Start Time</label>
+      <input
+        type="datetime-local"
+        id="start-time"
+        value={startTime}
+        onChange={(e) => setStartTime(e.target.value)}
+        className="input-field"
+      />
+    </div>
+    <div className="input-group">
+      <label htmlFor="end-time">End Time</label>
+      <input
+        type="datetime-local"
+        id="end-time"
+        value={endTime}
+        onChange={(e) => setEndTime(e.target.value)}
+        className="input-field"
+      />
+    </div>
+    <button onClick={handleApiCall} className="button-primary">
+      Create Reports
+    </button>
+  </div>
+
 
           {averages && (
             <div className="report-template">
