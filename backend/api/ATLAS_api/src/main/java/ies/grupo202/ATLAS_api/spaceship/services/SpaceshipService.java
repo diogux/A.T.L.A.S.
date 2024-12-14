@@ -316,9 +316,9 @@ public class SpaceshipService {
     @Transactional
     public void cleanupOldSensorData() {
         int MAX_RECORDS = 5000;
-        int BATCH_SIZE = 2000;
+        int BATCH_SIZE = 500;
 
-        long totalRecords = spaceshipSensorDataRepository.count(); // Conta os registros no banco
+        long totalRecords = spaceshipSensorDataRepository.count();
         
         System.out.println("total sensor data = " + totalRecords); 
 

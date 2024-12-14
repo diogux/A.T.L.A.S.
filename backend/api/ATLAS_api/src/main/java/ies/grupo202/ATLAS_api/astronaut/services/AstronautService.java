@@ -121,9 +121,9 @@ public class AstronautService {
     @Transactional
     public void cleanupOldVitalSigns() {
         int MAX_RECORDS = 5000;
-        int BATCH_SIZE = 2000;
+        int BATCH_SIZE = 500;
 
-        long totalRecords = vitalSignsRepository.count(); // Conta os registros no banco
+        long totalRecords = vitalSignsRepository.count(); 
         System.out.println("total vital signs = " + totalRecords); 
 
         if (totalRecords > MAX_RECORDS) {
