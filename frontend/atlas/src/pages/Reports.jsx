@@ -11,19 +11,35 @@ function App() {
   const [endTime, setEndTime] = useState("");
   const [averages, setAverages] = useState(null); // State for averages
   const [reportTemplate, setReportTemplate] = useState("");
+  const [errorMsg, setErrorMsg] = useState("Please select a timeframe to generate a report.");
 
   const handleApiCall = async () => {
     console.log("Start Time:", startTime);
     console.log("End Time:", endTime);
+    // setErrorMsg("");
+    console.log(errorMsg);
 
     const startTimeFormatted = new Date(startTime).toISOString().slice(0, 19);
     const endTimeFormatted = new Date(endTime).toISOString().slice(0, 19);
 
-    const data = await getReport(1, startTimeFormatted, endTimeFormatted);
+    if (!startTime || !endTime) {
+      setErrorMsg("Please select a timeframe to generate a report.");
+      return;
+    }
+
+    let data = null;
+
+    if (startTime >= endTime) {
+      setErrorMsg("End time must be after start time.");
+      return;
+    } else {
+     data = await getReport(1, startTimeFormatted, endTimeFormatted);
+    }
 
     if (data && data.length > 0) {
       generateReport(data);
     } else {
+      setErrorMsg("");
       setReportTemplate("");
       setAverages(null); // Clear averages if no data
     }
@@ -86,9 +102,17 @@ function App() {
         className="input-field"
       />
     </div>
-    <button onClick={handleApiCall} className="button-primary">
+    <div className="input-group">
+
+      <label htmlFor="b">&nbsp;</label>
+    <button id="b" onClick={handleApiCall} className="button-primary">
       Create Reports
     </button>
+
+    </div>
+    {/* <button onClick={handleApiCall} className="button-primary">
+      Create Reports
+    </button> */}
   </div>
 
 
@@ -98,7 +122,7 @@ function App() {
               <p><strong>Timeframe:</strong> {new Date(startTime).toLocaleString()} to {new Date(endTime).toLocaleString()}</p>
               <p><strong>Reported by:</strong> Reporting Officer</p>
 
-              <p>During the specified timeframe, the onboard sensors recorded the following key metrics:</p>
+              <p>During the specified timeframe, the onboard sensors recorded the following averages key metrics:</p>
 
               <ul>
                 <li>
@@ -130,7 +154,7 @@ function App() {
 
           {!averages && (
             <div className="metrics-container">
-              <p>Search for a timeframe...</p>
+              <p>{errorMsg}</p>
             </div>
           )}
         </div>
