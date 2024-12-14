@@ -923,3 +923,14 @@ body, html {
   height: 24px; 
   cursor: pointer;
 }
+
+.navbar-links .disabled {
+  pointer-events: none;
+  opacity: 0.5; 
+  cursor: not-allowed;
+}
+
+.navbar-links .active {
+  font-weight: bold;
+}
+
