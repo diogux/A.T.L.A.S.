@@ -48,4 +48,10 @@ public class Message {
     // return sender;
     // }
 
+    @Override
+    public String toString() {
+        return "Message{" + "id=" + id + ", sender=" + sender + ", messageLog=" + messageLog + ", message='" + message
+                + '\'' + ", timestamp=" + timestamp + '}';
+    }
+
 }

@@ -103,7 +103,7 @@ def generate_astronaut_data():
 def generate_astronaut_message():
     message = {}
     message["messageLog_id"] = 1
-    message["sender_id"] = random.choice([1, 2, 3, 4])
+    message["sender_id"] = random.choice([1, 2, 3, 4, 5])
     # TODO: Add more messages
     message["message"] = random.choice(["Hello", "How are you?", "I'm fine", "Goodbye"])
     message["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')

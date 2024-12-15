@@ -18,24 +18,27 @@ import { getAllAstronauts } from "../api/astronauts-consumer";
 import { Stomp } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 
+// TODO: Removed awaits
 
 function App() {
   const [messages, setMessages] = useState([]);
   const [responseTimes, setResponseTimes] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [astronauts, setAstronauts] = useState([]);
-  const [selectedAstronaut, setSelectedAstronaut] = useState("None");
+  const [selectedAstronaut, setSelectedAstronaut] = useState("All Astronauts");
   const interval = 3000;
 
   const handleIncomingMessage = (message) => {
-    if (message.sender) {
-      setMessages((prev) => [message, ...prev].slice(0, 50));
+    if (message.sender_id !== 0) {
+      // Fetch filtered messages using the current search term and astronaut selection
+      fetchFilteredMessages(selectedAstronaut, searchTerm);
     }
   };
-
+    
   // Update response times when receiving a message
   const updateResponseTimes = (message) => {
-    if (message.sender === null) {
+    // Check has to be done with the producer message, or else it would fetch all the response time messages on searchbar or astronaut change
+    if (message.sender_id === 0) {
       const responseTime = parseFloat(message.message);
       if (!isNaN(responseTime)) {
         setResponseTimes((prev) => [...prev, responseTime].slice(-10));
@@ -48,60 +51,53 @@ function App() {
     try {
       const data = await getAllAstronauts();
       setAstronauts(data);
+      console.log("Astronauts:", data);
     } catch (error) {
       console.error("Error fetching astronauts:", error);
     }
   };
 
-  // Fetch filtered messages based on astronaut and search term
-  const fetchFilteredMessages = async () => {
+  const fetchFilteredMessages = async (astronautName, term) => {
     try {
       let data;
-      if (selectedAstronaut === "None" && !searchTerm) {
+      if (astronautName === "All Astronauts" && !term) {
         data = await getMessages(1);
-      } else if (selectedAstronaut === "None") {
-        data = await getMessagesByMatchingSubstring(1, searchTerm);
-      } else if (!searchTerm) {
-        data = await getMessagesBySenderName(1, selectedAstronaut);
+        data = data.filter((message) => message.sender !== null);
+      } else if (astronautName === "All Astronauts") {
+        data = await getMessagesByMatchingSubstring(1, term);
+      } else if (!term) {
+        data = await getMessagesBySenderName(1, astronautName);
       } else {
-        data = await getMessagesByMatchingSubstringAndSender(1, selectedAstronaut, searchTerm);
+        data = await getMessagesByMatchingSubstringAndSender(1, astronautName, term);
       }
       setMessages(data);
     } catch (error) {
       console.error("Error fetching filtered messages:", error);
     }
   };
+  
 
-  // Fetch latest spaceship message and update response times
-  // const fetchSpaceshipMessage = async () => {
-  //   try {
-  //     const data = await getLatestMessage(1);
-  //     if (data.sender === null) {
-  //       updateResponseTimes(data);
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching the latest message:", error);
-  //   }
-  // };
 
   // Handle changes in search term and apply appropriate filters
   const handleSearchChange = async (e) => {
     const substring = e.target.value;
     setSearchTerm(substring);
-    await fetchFilteredMessages();
+    await fetchFilteredMessages(selectedAstronaut, substring);
   };
+
 
   // Handle changes in selected astronaut and apply appropriate filters
   const handleAstronautChange = async (e) => {
     const selected = e.target.value;
     setSelectedAstronaut(selected);
-    await fetchFilteredMessages();
+    await fetchFilteredMessages(selected);
   };
+  
 
   // Set up intervals for fetching data
   useEffect(() => {
     fetchAstronauts();
-
+  
     const url = import.meta.env.VITE_API_URL;
     const socket = new SockJS(`${url}/ws`);
     const stompClient = Stomp.over(socket);
@@ -110,9 +106,10 @@ function App() {
       stompClient.subscribe("/topic/messages", (message) => {
         try {
           const parsedMessage = JSON.parse(message.body);
+          console.log("Received message:", parsedMessage);
   
           if (parsedMessage) {
-            if (parsedMessage.sender) {
+            if (parsedMessage.sender_id !== 0) {
               localStorage.setItem(`message_${parsedMessage.id}`, JSON.stringify(parsedMessage));
               handleIncomingMessage(parsedMessage);
             } else {
@@ -120,21 +117,17 @@ function App() {
               updateResponseTimes(parsedMessage);
             }
           }
-          } catch (error) {
-            console.error("Failed to process sensor data:", error);
-          }
-        });
+        } catch (error) {
+          console.error("Failed to process sensor data:", error);
+        }
       });
-  }, []);
-    // const intervalId = setInterval(fetchFilteredMessages, interval * 3);
-    // fetchFilteredMessages(); // Initial fetch
-    // return () => clearInterval(intervalId);
-//  }, [searchTerm, selectedAstronaut]);
-
-  // useEffect(() => {
-  //   const fetchLatestInterval = setInterval(fetchSpaceshipMessage, interval);
-  //   return () => clearInterval(fetchLatestInterval);
-  // }, []);
+    });
+  
+    return () => {
+      stompClient.disconnect();
+    };
+  }, [searchTerm, selectedAstronaut]); // React will re-subscribe when these change
+  
 
   return (
     <div className="app-container">
@@ -190,7 +183,7 @@ function App() {
               value={selectedAstronaut}
               onChange={handleAstronautChange}
             >
-              <option value="None">All Astronauts</option>
+              <option value="All Astronauts">All Astronauts</option>
               {astronauts.map((astronaut) => (
                 <option key={astronaut.id} value={astronaut.name}>
                   {astronaut.name}
@@ -200,14 +193,14 @@ function App() {
           </div>
           <div className="intercom-log">
             {messages
-              .filter((message) => message.sender !== null)
-              .slice()
               .map((message, index) => (
                 <div key={index} className="intercom-log-item">
                   <p>
-                    <span className="log-time">[{message?.timestamp || "Unknown Time"}]</span>
+                    <span className="log-time">
+                      [{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}]
+                    </span>
                     <span className="log-name">{message?.sender?.name || "Unknown Sender"}:</span>
-                    <span className="log-message">“{message?.message || "No Message"}”</span>
+                    <span className="log-message">“{message.message}”</span>
                   </p>
                 </div>
               ))}

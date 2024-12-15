@@ -5,8 +5,10 @@ import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
 import ies.grupo202.ATLAS_api.spaceship.repositories.MessageLogRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.MessageRepository;
 import lombok.AllArgsConstructor;
+import ies.grupo202.ATLAS_api.kafka.Entities.MessageMsg;
 
 import org.springframework.stereotype.Service;
+import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
 
 import java.util.List;
 
@@ -16,10 +18,28 @@ public class MessageService {
 
     private MessageRepository messageRepository;
     private MessageLogRepository messageLogRepository;
+    private AstronautService astronautService;
 
     public Message createMessage(Long messageLog_id, Message message) {
         MessageLog messageLog = getMessageLogById(messageLog_id);
         message.setMessageLog(messageLog);
+        return messageRepository.save(message);
+    }
+
+    // Create a msg entity from a producer-sent message
+    public Message createMessageByMessage(MessageMsg messageMsg) {
+        Message message = new Message();
+        message.setMessageLog(getMessageLogById((long) messageMsg.getMessageLog_id()));
+        System.out.println("MessageLog: " + message.getMessageLog());
+        System.out.println("Message sender: " + messageMsg.getSender_id());
+        if (messageMsg.getSender_id() != 0) {
+            message.setSender(astronautService.getAstronautById((long) messageMsg.getSender_id()));
+        } else {
+            message.setSender(null);
+        }
+        message.setMessage(messageMsg.getMessage());
+        message.setTimestamp(messageMsg.getTimestamp());
+        System.out.println("Message created: " + message);
         return messageRepository.save(message);
     }
 
