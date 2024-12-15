@@ -1,32 +1,30 @@
 package ies.grupo202.ATLAS_api.spaceship.services;
 
-import lombok.AllArgsConstructor;
-import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
-import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
-import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
-import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
-import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
-import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
-import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
-import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
-import jakarta.annotation.PostConstruct;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Optional;
-import java.util.Map;
-import java.util.HashMap;
-
-//import org.springframework.cglib.core.Local;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-//import java.time.format.DateTimeFormatter;
-
-import java.util.stream.Collectors;
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
+import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
+import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
+import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
@@ -192,20 +190,20 @@ public class SpaceshipService {
     
         // Map each sensor name to the corresponding getter and ShipSystem
         Map<String, ShipSystem> sensorToSystemMap = new HashMap<>();
-        sensorToSystemMap.put("cabinTemperature", ShipSystem.LIFE_SUPPORT);
-        sensorToSystemMap.put("cabinPressure", ShipSystem.LIFE_SUPPORT);
-        sensorToSystemMap.put("co2Level", ShipSystem.LIFE_SUPPORT);
-        sensorToSystemMap.put("ppo2Level", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("cabinTemperature", ShipSystem.THERMAL_SYSTEM);
+        sensorToSystemMap.put("cabinPressure", ShipSystem.VENTILATION);
+        sensorToSystemMap.put("co2Level", ShipSystem.VENTILATION);
+        sensorToSystemMap.put("ppo2Level", ShipSystem.VENTILATION);
         sensorToSystemMap.put("intTemperature", ShipSystem.THERMAL_SYSTEM);
         sensorToSystemMap.put("extTemperature", ShipSystem.THERMAL_SYSTEM);
-        sensorToSystemMap.put("humidity", ShipSystem.LIFE_SUPPORT);
+        sensorToSystemMap.put("humidity", ShipSystem.VENTILATION);
         sensorToSystemMap.put("battery", ShipSystem.POWER_SYSTEM);
-        sensorToSystemMap.put("velocity", ShipSystem.NAVIGATION_SYSTEM);
-        sensorToSystemMap.put("altitude", ShipSystem.SURROUNDINGS);
-        sensorToSystemMap.put("apogee", ShipSystem.SURROUNDINGS);
-        sensorToSystemMap.put("perigee", ShipSystem.SURROUNDINGS);
-        sensorToSystemMap.put("inclination", ShipSystem.NAVIGATION_SYSTEM);
-        sensorToSystemMap.put("range", ShipSystem.NAVIGATION_SYSTEM);
+        sensorToSystemMap.put("velocity", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("altitude", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("apogee", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("perigee", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("inclination", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("range", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
     
         // Iterate over each sensor and check its value against normal ranges
         for (Map.Entry<String, Map<String, Double>> entry : NORMAL_RANGES.entrySet()) {
@@ -313,6 +311,29 @@ public class SpaceshipService {
                 .filter(data -> !data.getTimestamp().isBefore(start) && !data.getTimestamp().isAfter(end))
                 .collect(Collectors.toList());
 
+    }
+
+    @Transactional
+    public void cleanupOldSensorData() {
+        int MAX_RECORDS = 5000;
+        int BATCH_SIZE = 500;
+
+        long totalRecords = spaceshipSensorDataRepository.count();
+        
+        System.out.println("total sensor data = " + totalRecords); 
+
+        if (totalRecords > MAX_RECORDS) {
+            Pageable pageable = PageRequest.of(0, BATCH_SIZE); 
+            List<Long> oldestIds = spaceshipSensorDataRepository.findOldestIdsToRemove(pageable);
+            System.out.println("ids to remove: ");
+            System.out.println(oldestIds);
+
+            if (!oldestIds.isEmpty()) {
+                System.out.println("vai entrar no delete geral");
+                spaceshipSensorDataRepository.deleteAllByIdInBatch(oldestIds);
+                System.out.println("passou pelo delete geral");
+            }
+        }
     }
 
 }

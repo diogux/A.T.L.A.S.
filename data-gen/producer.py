@@ -2,14 +2,14 @@ from kafka import KafkaProducer
 import json
 import random
 import time
-# import os
+import os
 from datetime import datetime, timezone
 
 sensor_topic = 'sensor-data'
 vital_topic = 'vital-signs'
 message_topic = 'messages'
-# bootstrap_servers = os.getenv('KAFKA_BROKER_URL', 'kafka:9092')
-bootstrap_servers = "localhost:29092"
+bootstrap_servers = os.getenv('KAFKA_BOOTSTRAP_SERVERS')
+# bootstrap_servers = "kafka:9092"
 
 last_sensor_data = {
     "spaceship_id": 1,

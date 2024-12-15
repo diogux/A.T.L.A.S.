@@ -23,6 +23,8 @@ public class SensorDataConsumer {
 
     @KafkaListener(topics = "sensor-data", groupId = "ATLAS", properties = "spring.json.value.default.type=ies.grupo202.ATLAS_api.kafka.Entities.SensorData")
     public void consume(SensorData data) {
+        spaceshipService.cleanupOldSensorData();
+
         // Emit sensor data to WebSocket topic
         messagingTemplate.convertAndSend("/topic/sensor", data);
         

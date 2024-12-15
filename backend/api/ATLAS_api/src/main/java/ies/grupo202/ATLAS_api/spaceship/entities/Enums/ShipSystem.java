@@ -6,8 +6,8 @@ package ies.grupo202.ATLAS_api.spaceship.entities.Enums;
 
 public enum ShipSystem {
     LIFE_SUPPORT,
-    SURROUNDINGS,
-    NAVIGATION_SYSTEM,
+    SURROUNDINGS_AND_NAVIGATION,
+    VENTILATION,
     THERMAL_SYSTEM,
     POWER_SYSTEM,
     COMMUNICATIONS

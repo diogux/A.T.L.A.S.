@@ -7,6 +7,8 @@ import { LineChart } from '@mui/x-charts/LineChart';
 import { axisClasses } from '@mui/x-charts/ChartsAxis';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { ScatterChart } from '@mui/x-charts/ScatterChart';
+import UserProfile from "../components/UserProfile";
+import Logout from "../components/Logout";
 
 function Data() {
     return (
@@ -128,6 +130,10 @@ function Data() {
                 <div className="logo-section">
                     <img className="logo-image" src={logo} alt="ATLAS Logo" />
                 </div>
+                <div className="user-section">
+            <UserProfile />
+            <Logout />
+          </div>
             </div>
         </div>
     );
