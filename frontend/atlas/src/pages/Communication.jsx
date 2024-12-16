@@ -78,8 +78,6 @@ function App() {
 
       systemMsgs = await getNLatestSystemMessages(1, numSystemMessages);
 
-      // Invert the order of messages
-      userMsgs = userMsgs.reverse();
       setUserMessages(userMsgs);
       setSystemMessages(systemMsgs);
 
@@ -214,6 +212,7 @@ function App() {
           </div>
           <div className="intercom-log">
             {userMessages
+              .reverse() // Reverse the order of messages
               .map((message, index) => (
                 <div key={index} className="intercom-log-item">
                   <p>
@@ -225,7 +224,7 @@ function App() {
                   </p>
                 </div>
               ))}
-          </div>
+          </div>  
         </div>
 
         <Navbar />
