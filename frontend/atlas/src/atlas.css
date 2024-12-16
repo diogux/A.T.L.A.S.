@@ -340,7 +340,7 @@ body, html {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-left: 40px;
+  margin-left: 30px;
   margin-top: 110px;
 }
 
@@ -369,11 +369,12 @@ body, html {
 .astronaut {
   display: flex;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 30px;
   color: #ffffff;
   cursor: pointer;
   border: 2px solid transparent;
   transition: border 0.3s ease;
+  width: 200px;
 }
 
 .astronaut:hover {
@@ -385,8 +386,8 @@ body, html {
 }
 
 .astronaut-image {
-  width: 50px;
-  height: 50px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   margin-right: 10px;
 }
