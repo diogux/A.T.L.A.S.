@@ -45,7 +45,9 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(
                         req -> req.requestMatchers(
                                 "/api/v1/auth/**",
-                                "/ws/**"
+                                "/ws/**",
+                                "/swagger-ui/**",
+                                "/api-docs/**"
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()
