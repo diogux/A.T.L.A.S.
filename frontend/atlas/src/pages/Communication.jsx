@@ -10,108 +10,115 @@ import UserProfile from "../components/UserProfile";
 import Logout from "../components/Logout";
 import {
   getMessages,
-  getLatestMessage,
   getMessagesByMatchingSubstring,
   getMessagesBySenderName,
   getMessagesByMatchingSubstringAndSender,
+  getNLatestSystemMessages
 } from "../api/communication-consumer";
 import { getAllAstronauts } from "../api/astronauts-consumer";
+// Websocket imports
+import { Stomp } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
 
 function App() {
-  const [messages, setMessages] = useState([]);
-  const [responseTimes, setResponseTimes] = useState([]);
+  const [userMessages, setUserMessages] = useState([]);
+  const [systemMessages, setSystemMessages] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [astronauts, setAstronauts] = useState([]);
-  const [selectedAstronaut, setSelectedAstronaut] = useState("None");
-  const interval = 2000;
+  const [selectedAstronaut, setSelectedAstronaut] = useState("All Astronauts");
+  const interval = 3000;
+  const numSystemMessages = 10;    
 
   // Fetch all astronauts once
   const fetchAstronauts = async () => {
     try {
       const data = await getAllAstronauts();
       setAstronauts(data);
+      console.log("Astronauts:", data);
     } catch (error) {
       console.error("Error fetching astronauts:", error);
     }
   };
 
-  // Update response times when receiving a message
-  const updateResponseTimes = (message) => {
-    if (message.sender === null) {
-      const responseTime = parseFloat(message.message);
-      if (!isNaN(responseTime)) {
-        setResponseTimes((prev) => [...prev, responseTime].slice(-10));
-      }
-    }
-  };
-
-  // Fetch filtered messages based on astronaut and search term
-  const fetchFilteredMessages = async () => {
+  const fetchFilteredMessages = async (astronautName, term) => {
     try {
-      let data;
-      if (selectedAstronaut === "None" && !searchTerm) {
-        data = await getMessages(1);
-      } else if (selectedAstronaut === "None") {
-        data = await getMessagesByMatchingSubstring(1, searchTerm);
-      } else if (!searchTerm) {
-        data = await getMessagesBySenderName(1, selectedAstronaut);
+      let userMsgs;
+      let systemMsgs;
+
+      if (astronautName === "All Astronauts" && !term) {
+        userMsgs = await getMessages(1);
+        userMsgs = userMsgs.filter((message) => message.sender !== null);
+      } else if (astronautName === "All Astronauts") {
+        userMsgs = await getMessagesByMatchingSubstring(1, term);
+      } else if (!term) {
+        userMsgs = await getMessagesBySenderName(1, astronautName);
       } else {
-        data = await getMessagesByMatchingSubstringAndSender(1, selectedAstronaut, searchTerm);
+        userMsgs = await getMessagesByMatchingSubstringAndSender(1, astronautName, term);
       }
-      setMessages(data);
+
+      systemMsgs = await getNLatestSystemMessages(1, numSystemMessages);
+
+      setUserMessages(userMsgs);
+      setSystemMessages(systemMsgs);
+
     } catch (error) {
       console.error("Error fetching filtered messages:", error);
     }
   };
+  
 
-  // Fetch latest spaceship message and update response times
-  const fetchSpaceshipMessage = async () => {
-    try {
-      const data = await getLatestMessage(1);
-      if (data.sender === null) {
-        updateResponseTimes(data);
-      }
-    } catch (error) {
-      console.error("Error fetching the latest message:", error);
-    }
-  };
-
-  // Fetch messages based on sender
-  const fetchMessagesBySender = async (sender) => {
-    try {
-      const data = await getMessagesBySenderName(1, sender);
-      setMessages(data);
-    } catch (error) {
-      console.error("Error fetching messages by sender:", error);
-    }
-  };
 
   // Handle changes in search term and apply appropriate filters
   const handleSearchChange = async (e) => {
     const substring = e.target.value;
     setSearchTerm(substring);
-    await fetchFilteredMessages();
+    await fetchFilteredMessages(selectedAstronaut, substring);
   };
+
 
   // Handle changes in selected astronaut and apply appropriate filters
   const handleAstronautChange = async (e) => {
     const selected = e.target.value;
     setSelectedAstronaut(selected);
-    await fetchFilteredMessages();
+    await fetchFilteredMessages(selected);
   };
+  
 
   // Set up intervals for fetching data
   useEffect(() => {
     fetchAstronauts();
-    const intervalId = setInterval(fetchFilteredMessages, interval * 3);
-    fetchFilteredMessages(); // Initial fetch
-    return () => clearInterval(intervalId);
-  }, [searchTerm, selectedAstronaut]);
-
-  useEffect(() => {
-    const fetchLatestInterval = setInterval(fetchSpaceshipMessage, interval);
-    return () => clearInterval(fetchLatestInterval);
-  }, []);
+  
+    const url = import.meta.env.VITE_API_URL;
+    const socket = new SockJS(`${url}/ws`);
+    const stompClient = Stomp.over(socket);
+  
+    stompClient.connect({}, () => {
+      stompClient.subscribe("/topic/messages", (message) => {
+        try {
+          const parsedMessage = JSON.parse(message.body);
+          console.log("Received message:", parsedMessage);
+  
+          if (parsedMessage) {
+            if (parsedMessage.sender_id !== 0) {
+              localStorage.setItem(`message_${parsedMessage.id}`, JSON.stringify(parsedMessage));
+              // handleIncomingMessage(parsedMessage);
+              fetchFilteredMessages(selectedAstronaut, searchTerm);
+            } else {
+              localStorage.setItem(`responseTime_${parsedMessage.id}`, JSON.stringify(parsedMessage));
+              updateResponseTimes(parsedMessage);
+            }
+          }
+        } catch (error) {
+          console.error("Failed to process sensor data:", error);
+        }
+      });
+    });
+  
+    return () => {
+      stompClient.disconnect();
+    };
+  }, [searchTerm, selectedAstronaut]); // React will re-subscribe when these change
+  
 
   return (
     <div className="app-container">
@@ -133,10 +140,10 @@ function App() {
                 })}
                 xAxis={[
                   {
-                    data: responseTimes.map((_, index) => (index * interval) / 1000),
+                    data: systemMessages.map((_, index) => (index * interval) / 1000),
                   },
                 ]}
-                series={[{ data: responseTimes }]}
+                series={[{ data: systemMessages.map((message) => (parseFloat(message.message))) }]}
                 width={600}
                 height={280}
                 grid={{ vertical: true, horizontal: true }}
@@ -167,7 +174,7 @@ function App() {
               value={selectedAstronaut}
               onChange={handleAstronautChange}
             >
-              <option value="None">All Astronauts</option>
+              <option value="All Astronauts">All Astronauts</option>
               {astronauts.map((astronaut) => (
                 <option key={astronaut.id} value={astronaut.name}>
                   {astronaut.name}
@@ -176,19 +183,21 @@ function App() {
             </select>
           </div>
           <div className="intercom-log">
-            {messages
-              .filter((message) => message.sender !== null)
+            {userMessages
               .slice()
+              .reverse() // Reverse the order of messages
               .map((message, index) => (
                 <div key={index} className="intercom-log-item">
                   <p>
-                    <span className="log-time">[{message?.timestamp || "Unknown Time"}]</span>
+                    <span className="log-time">
+                      [{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}]
+                    </span>
                     <span className="log-name">{message?.sender?.name || "Unknown Sender"}:</span>
-                    <span className="log-message">“{message?.message || "No Message"}”</span>
+                    <span className="log-message">“{message.message}”</span>
                   </p>
                 </div>
               ))}
-          </div>
+          </div>  
         </div>
 
         <Navbar />

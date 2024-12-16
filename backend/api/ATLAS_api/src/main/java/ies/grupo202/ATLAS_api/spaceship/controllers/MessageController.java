@@ -143,6 +143,30 @@ public class MessageController {
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
+    @Operation(summary = "Get system messages, for a given messageLog", description = "Return all messages sent by the system (sender is null)")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/messages/{id}/system")
+    public ResponseEntity<List<Message>> getSystemMessagesByMessageLogId(@PathVariable Long id) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        messages.removeIf(message -> message.getSender() != null);
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get the n latest system messages for a given messageLog", description = "Return the n latest messages sent by the system (sender is null)")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/messages/{id}/system/latest")
+    public ResponseEntity<List<Message>> getLatestSystemMessagesByMessageLogId(@PathVariable Long id,
+            @RequestParam int n) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        messages.removeIf(message -> message.getSender() != null);
+        if (messages.size() > n) {
+            messages = messages.subList(messages.size() - n, messages.size());
+        }
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
     // ------------------- MessageLog Endpoints -------------------
 
     @Operation(summary = "Create a new message log")

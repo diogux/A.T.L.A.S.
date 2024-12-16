@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 sensor_topic = 'sensor-data'
 vital_topic = 'vital-signs'
+message_topic = 'messages'
 bootstrap_servers = os.getenv('KAFKA_BOOTSTRAP_SERVERS')
 # bootstrap_servers = "kafka:9092"
 
@@ -100,6 +101,83 @@ def generate_astronaut_data():
         data.append(last_astronaut_data.copy())
     return data
 
+def generate_astronaut_message():
+    message = {}
+    message["messageLog_id"] = 1
+    message["sender_id"] = random.choice([1, 2, 3, 4, 5])
+    message["message"] = random.choice([
+        "Hi, i am in space",
+        "Wow, the view from here is amazing!",
+        "Houston, we have a problem.",
+        "Mission control, the view from here is breathtaking.",
+        "Preparing for EVA, suit checks complete.",
+        "Docking sequence initiated.",
+        "All systems are nominal.",
+        "We\'ve completed the repairs on the module.",
+        "Requesting status update on re-entry trajectory.",
+        "The solar array is fully deployed and functional.",
+        "I spotted something unusual near the satellite.",
+        "Life support systems are stable and running smoothly.",
+        "Can someone confirm the coordinates for the next burn?",
+        "The oxygen levels are holding steady.",
+        "Executing experiment protocol as scheduled.",
+        "This is one small step for a man, one giant leap for mankind.",
+        "Fuel reserves are at optimal levels.",
+        "Crew morale is high after the successful docking.",
+        "Adjusting course, new heading 120 degrees.",
+        "The food supplies are sufficient for the remainder of the mission.",
+        "Standby, we're recalibrating the sensors.",
+        "The thermal shielding is holding up as expected.",
+        "We've entered the planned orbit.",
+        "Requesting a weather update for the landing zone.",
+        "Initiating power-down procedures for non-essential systems.",
+        "This silence out here is unlike anything on Earth.",
+        "Crew reporting slight turbulence during maneuver.",
+        "Experiment samples have been safely stored.",
+        "Commencing re-entry, wish us luck.",
+        "The stars look so close, it\'s surreal.",
+        "Deploying the rover, all systems go.",
+        "Sending data logs for mission day 12."
+        "How are you?",
+        "I am fine.",
+        "I am hungry.",
+        "I am thirsty.",
+        "I am sleepy.",
+        "I am tired.",
+        "I am excited.",
+        "I am scared.",
+        "When is lunch?",
+        "When is dinner?",
+        "When do we get to go home?",
+        "I miss my family.",
+        "I miss my bed.",
+        "I miss my dog.",
+        "I miss my cat.",
+        "I'll be glad when this mission is over.",
+        "I can't wait to get back to Earth.",
+        "I will never forget this experience.",
+        "I am grateful for this opportunity.",
+        "I am proud to be part of this mission.",
+        "Can someone check the airlock?",
+        "I think I saw something outside the window.",
+        "Can someone check the solar panels?",
+        "Could you repeat that?",
+        "The toilet needs cleaning...",
+        "I think I left my book in the lab.",
+        "I can't find my pen.",
+        "The toilet needs fixing... again.",
+    ])
+    message["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+
+    return message
+
+def generate_system_message():
+    message = {}
+    message["messageLog_id"] = 1
+    message["message"] = random.randint(200, 1750)
+    message["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+
+    return message
 
 
 producer = KafkaProducer(
@@ -117,6 +195,14 @@ try:
         for msg in vital_signs:
             producer.send(vital_topic, value=msg)
             print(f"Sent: {msg}")
+
+        message = generate_astronaut_message()
+        producer.send(message_topic, value=message)
+        print(f"Sent: {message}")
+
+        system_message = generate_system_message()
+        producer.send(message_topic, value=system_message)
+        print(f"Sent: {system_message}")
         
         time.sleep(3)
 finally:
