@@ -154,7 +154,10 @@ function Data() {
                                     <td>
                                         <LineChart
                                             sx={commonAxisStyle}
-                                            xAxis={[{ data: graphData.timestamps }]}
+                                            xAxis={[{
+                                                data: graphData.timestamps,
+                                                valueFormatter: (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                                            }]}
                                             series={[
                                                 {
                                                     data: graphData[selectedSeries[0]],
@@ -172,7 +175,10 @@ function Data() {
                                     <td>
                                         <LineChart
                                             sx={commonAxisStyle}
-                                            xAxis={[{ data: graphData.timestamps }]}
+                                            xAxis={[{
+                                                data: graphData.timestamps,
+                                                valueFormatter: (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                                            }]}
                                             series={[
                                                 {
                                                     data: graphData[selectedSeries[1]],
@@ -192,7 +198,10 @@ function Data() {
                                     <td>
                                         <LineChart
                                             sx={commonAxisStyle}
-                                            xAxis={[{ data: graphData.timestamps }]}
+                                            xAxis={[{
+                                                data: graphData.timestamps,
+                                                valueFormatter: (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                                            }]}
                                             series={[
                                                 {
                                                     data: graphData[selectedSeries[2]],
@@ -210,7 +219,10 @@ function Data() {
                                     <td>
                                         <LineChart
                                             sx={commonAxisStyle}
-                                            xAxis={[{ data: graphData.timestamps }]}
+                                            xAxis={[{
+                                                data: graphData.timestamps,
+                                                valueFormatter: (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                                            }]}                                         
                                             series={[
                                                 {
                                                     data: graphData[selectedSeries[3]],

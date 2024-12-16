@@ -13,7 +13,7 @@ import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
 public class MessageConsumer {
 
     @Autowired
-    private MessageService spaceshipService;
+    private MessageService messageService;
 
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
@@ -25,11 +25,11 @@ public class MessageConsumer {
         messagingTemplate.convertAndSend("/topic/messages", message);
 
         // Save message
-        Message createdMessage = spaceshipService.createMessageByMessage(message);
+        Message createdMessage = messageService.createMessageByMessage(message);
 
         // Check response time status
         if (createdMessage.getSender() == null) {
-            Alert alert = spaceshipService.checkResponseTimeStatus(createdMessage.getId(),
+            Alert alert = messageService.checkResponseTimeStatus(createdMessage.getId(),
                     createdMessage.getMessage());
 
             if (alert != null) {
