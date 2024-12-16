@@ -21,14 +21,22 @@ import { Stomp } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 
 function App() {
+  // const [userMessages, setUserMessages] = useState(() => {
+  //   const localStorageMessages = localStorage.getItem("UserMessages");
+  //   console.log("local storage user messages:", JSON.parse(localStorageMessages));
+  //   return localStorageMessages ? JSON.parse(localStorageMessages) : [];
+  // });
   const [userMessages, setUserMessages] = useState([]);
-  const [systemMessages, setSystemMessages] = useState([]);
+  const [systemMessages, setSystemMessages] = useState(() => {
+    const localStorageMessages = localStorage.getItem("SystemMessages");
+    console.log("local storage system messages:", JSON.parse(localStorageMessages));
+    return localStorageMessages ? JSON.parse(localStorageMessages) : [];
+  });
   const [searchTerm, setSearchTerm] = useState("");
   const [astronauts, setAstronauts] = useState([]);
   const [selectedAstronaut, setSelectedAstronaut] = useState("All Astronauts");
   const interval = 3000;
-  const numSystemMessages = 10;    
-
+  const numSystemMessages = 10;     
   // Fetch all astronauts once
   const fetchAstronauts = async () => {
     try {
@@ -39,6 +47,18 @@ function App() {
       console.error("Error fetching astronauts:", error);
     }
   };
+
+  // const saveUserMessageToLocalStorage = (message) => {
+  //   const localUserMessages = JSON.parse(localStorage.getItem("UserMessages")) || [];
+  //   localUserMessages.push(message);
+  
+  //   // Limit stored messages to a fixed number for performance reasons, e.g., 100 messages.
+  //   if (localUserMessages.length > 100) {
+  //     localUserMessages.shift();
+  //   }
+  
+  //   localStorage.setItem("UserMessages", JSON.stringify(localUserMessages));
+  // };
 
   const fetchFilteredMessages = async (astronautName, term) => {
     try {
@@ -58,6 +78,8 @@ function App() {
 
       systemMsgs = await getNLatestSystemMessages(1, numSystemMessages);
 
+      // Invert the order of messages
+      userMsgs = userMsgs.reverse();
       setUserMessages(userMsgs);
       setSystemMessages(systemMsgs);
 
@@ -100,12 +122,21 @@ function App() {
   
           if (parsedMessage) {
             if (parsedMessage.sender_id !== 0) {
+              // saveUserMessageToLocalStorage(parsedMessage);
+              // setUserMessages((prevMessages) => [...prevMessages, parsedMessage]);
+              // // Optionally, refetch filtered messages if necessary
+              // fetchFilteredMessages(selectedAstronaut, searchTerm);
               localStorage.setItem(`message_${parsedMessage.id}`, JSON.stringify(parsedMessage));
               // handleIncomingMessage(parsedMessage);
               fetchFilteredMessages(selectedAstronaut, searchTerm);
             } else {
-              localStorage.setItem(`responseTime_${parsedMessage.id}`, JSON.stringify(parsedMessage));
-              updateResponseTimes(parsedMessage);
+              const localSystemMessages = JSON.parse(localStorage.getItem("SystemMessages")) || [];
+              localSystemMessages.push(parsedMessage);
+              console.log("Local system messages:", localSystemMessages);
+              if (localSystemMessages.length > numSystemMessages) {
+                const localSystemMessages = localSystemMessages.shift();
+              }
+              localStorage.setItem("SystemMessages", JSON.stringify(localSystemMessages));
             }
           }
         } catch (error) {
@@ -118,7 +149,6 @@ function App() {
       stompClient.disconnect();
     };
   }, [searchTerm, selectedAstronaut]); // React will re-subscribe when these change
-  
 
   return (
     <div className="app-container">

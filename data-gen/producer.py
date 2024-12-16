@@ -137,7 +137,7 @@ def generate_astronaut_message():
         "Commencing re-entry, wish us luck.",
         "The stars look so close, it\'s surreal.",
         "Deploying the rover, all systems go.",
-        "Sending data logs for mission day 12."
+        "Sending data logs for mission day 12.",
         "How are you?",
         "I am fine.",
         "I am hungry.",
