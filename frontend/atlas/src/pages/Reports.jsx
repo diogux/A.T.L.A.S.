@@ -5,16 +5,33 @@ import { useState, useEffect } from "react";
 import { getReport } from "../api/report-consumer";
 import UserProfile from "../components/UserProfile";
 import Logout from "../components/Logout";
+import generatePDF, { Options } from "react-to-pdf";
+import { AnimatePresence, motion } from "framer-motion";
+
+const options = {
+  filename: 'ATLAS_Report.pdf',
+  page: {
+    margin: 5,
+  },
+  x: 0,
+  y: 0,
+  width: "auto",
+  height: "auto",
+};
+
+const getTargetElement = () => document.getElementById("report-template");
+
+const downloadPdf = () => generatePDF(getTargetElement, options);
 
 const NORMAL_RANGES = {
   cabinTemperature: { min: 17.0, max: 28.0, unit: "°C" },
-  cabinPressure: { min: 0.95, max: 1.5, unit: "Pa" },
+  cabinPressure: { min: 0.95, max: 1.15, unit: "Pa" },
   co2Level: { min: 320.0, max: 480.0, unit: "ppm" },
   extTemperature: { min: -90.0, max: 40.0, unit: "°C" },
   humidity: { min: 25.0, max: 75.0, unit: "%" },
   battery: { min: 30.0, max: 95.0, unit: "%" },
   velocity: { min: 2000.0, max: 7000.0, unit: "m/s" },
-  altitude: { min: 500.0, max: 30000.0, unit: "meters" },
+  altitude: { min: 500.0, max: 300000.0, unit: "meters" }
 };
 
 function App() {
@@ -54,37 +71,34 @@ function App() {
       generateReport(data);
     } else {
       setErrorMsg("No data available for the selected timeframe.");
-      setReportTemplate("");
       setAverages(null);
     }
   };
 
   const checkRange = (value, min, max) => value >= min && value <= max;
 
+
   const generateReport = (reports) => {
-    const totals = reports.reduce(
-      (acc, report) => {
-        acc.cabinTemperature += report.cabinTemperature || 0;
-        acc.cabinPressure += report.cabinPressure || 0;
-        acc.co2Level += report.co2Level || 0;
-        acc.extTemperature += report.extTemperature || 0;
-        acc.humidity += report.humidity || 0;
-        acc.battery += report.battery || 0;
-        acc.velocity += report.velocity || 0;
-        acc.altitude += report.altitude || 0;
-        return acc;
-      },
-      {
-        cabinTemperature: 0,
-        cabinPressure: 0,
-        co2Level: 0,
-        extTemperature: 0,
-        humidity: 0,
-        battery: 0,
-        velocity: 0,
-        altitude: 0,
-      }
-    );
+    const totals = reports.reduce((acc, report) => {
+      acc.cabinTemperature += report.cabinTemperature || 0;
+      acc.cabinPressure += report.cabinPressure || 0;
+      acc.co2Level += report.co2Level || 0;
+      acc.extTemperature += report.extTemperature || 0;
+      acc.humidity += report.humidity || 0;
+      acc.battery += report.battery || 0;
+      acc.velocity += report.velocity || 0;
+      acc.altitude += report.altitude || 0;
+      return acc;
+    }, {
+      cabinTemperature: 0,
+      cabinPressure: 0,
+      co2Level: 0,
+      extTemperature: 0,
+      humidity: 0,
+      battery: 0,
+      velocity: 0,
+      altitude: 0
+    });
 
     const count = reports.length;
 
@@ -97,16 +111,16 @@ function App() {
       battery: (totals.battery / count).toFixed(2),
       velocity: (totals.velocity / count).toFixed(2),
       altitude: (totals.altitude / count).toFixed(2),
-      count,
+      count
     };
 
     const messages = Object.keys(NORMAL_RANGES).map((metric) => {
       const average = parseFloat(calculatedAverages[metric]);
       const { min, max, unit } = NORMAL_RANGES[metric];
       if (checkRange(average, min, max)) {
-        return `<strong>${metric}</strong> was <strong style="color: #00bfff;">${average} ${unit}</strong> - Within the normal range (${min} - ${max}).`;
+        return `<strong>${metric}</strong> was <strong style={{ color: "#00bfff" }}>${average} ${unit} </strong> - Within the normal range (${min} - ${max}).`;
       } else {
-        return `<strong>${metric}</strong> was <strong style="color: #00bfff;">${average} ${unit}</strong> - Outside the normal range (${min} - ${max}).`;
+        return `<strong>${metric}</strong> was <strong style={{ color: "#00bfff" }}>${average} ${unit} </strong> - Outside the normal range (${min} - ${max}).`;
       }
     });
 
@@ -156,12 +170,10 @@ function App() {
           </div>
 
           {averages && (
-            <div className="report-template">
+            <div className="report-template" id="report-template">
               <h3>A.T.L.A.S. SensorData Report</h3>
-              <p>
-                <strong style={{ color: "#00bfff" }}>Timeframe:</strong> {new Date(startTime).toLocaleString()} to {" "}
-                {new Date(endTime).toLocaleString()}
-              </p>
+              <p><strong style={{ color: "#00bfff" }}>Timeframe:</strong> {new Date(startTime).toLocaleString()} to {new Date(endTime).toLocaleString()}</p>
+
               <p>During the specified timeframe, the onboard sensors recorded the following averages and observations:</p>
 
               <ul>
@@ -169,19 +181,15 @@ function App() {
                   <li key={index} dangerouslySetInnerHTML={{ __html: msg }}></li>
                 ))}
               </ul>
-
-              <p>
-                <strong style={{ color: "#00bfff" }}>Summary:</strong>
+              <p><strong style={{ color: "#00bfff" }}>Summary:&nbsp;</strong>
+                Overall, the spacecraft systems operated {averages.messages.some((msg) => msg.includes("outside")) ? "with anomalies" : "nominally"} during the observed timeframe.
+                The recorded metrics confirm that {averages.messages.some((msg) => msg.includes("outside")) ? "some systems require attention" : "all critical systems are functioning as expected"}.
+                A total of <strong>{averages.count}</strong> readings were analyzed.
               </p>
-              <p>
-                Overall, the spacecraft systems operated {averages.messages.some((msg) => msg.includes("outside")) ? "with anomalies" : "nominally"} during the observed timeframe. The recorded metrics confirm that {averages.messages.some((msg) => msg.includes("outside")) ? "some systems require attention" : "all critical systems are functioning as expected"}. A total of <strong>{averages.count}</strong> readings were analyzed.
-              </p>
-              <p>
-                <strong style={{ color: "#00bfff" }}>Date:</strong> {new Date().toLocaleDateString()}
-              </p>
+              <p><strong style={{ color: "#00bfff" }}>Date:</strong> {new Date().toLocaleDateString()}</p>
               <p>
                 <strong style={{ color: "#00bfff" }}>Reported by:</strong> A.T.L.A.S. Automatic Report System
-              </p>
+            </p>            
             </div>
           )}
 
@@ -191,6 +199,22 @@ function App() {
             </div>
           )}
         </div>
+
+        <AnimatePresence>
+          {averages && (
+            <motion.div
+              className="pdf-area"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              style={{ marginBottom: "40px" }}
+            >
+              <h4 className="alert-title"><strong>Export PDF</strong></h4>
+                <p>Click the button below to download the report as a PDF.</p>
+              <button className="pdf-button" onClick={downloadPdf}>Download</button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <Navbar />
 

@@ -237,6 +237,7 @@ function Data() {
                                 <label>
                                     Graph {index + 1}:
                                     <select
+                                        className="astronaut-dropdown"
                                         value={series}
                                         onChange={(e) =>
                                             handleSelectionChange(index, e.target.value)

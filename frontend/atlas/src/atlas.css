@@ -1,3 +1,4 @@
+
 /* Dashboard.css */
 
 body, html {
@@ -598,6 +599,30 @@ body, html {
   border-left: 5px solid #40c110;
 }
 
+.pdf-area {
+  border-left: 5px solid #00bfff;
+  position: relative;
+  padding: 20px;
+  height: 300px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  background-color: rgba(255, 255, 255, 0.04);
+  transition: all 0.3s ease;
+  margin-top: 200px;
+}
+
+.pdf-area > * {
+  width: 95%;
+  word-wrap: break-word; 
+  overflow-wrap: break-word; 
+  white-space: normal; 
+  color: #e7e7f5;
+}
+
+.pdf-button {
+  margin-top: 50px;
+}
 
 .expanded-alert > * {
   width: 95%;
@@ -972,4 +997,3 @@ body, html {
 .navbar-links .active {
   font-weight: bold;
 }
-
