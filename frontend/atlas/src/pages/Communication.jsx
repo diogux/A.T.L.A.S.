@@ -36,7 +36,7 @@ function App() {
   const [astronauts, setAstronauts] = useState([]);
   const [selectedAstronaut, setSelectedAstronaut] = useState("All Astronauts");
   const interval = 3000;
-  const numSystemMessages = 10;     
+  const numSystemMessages = 8;     
   // Fetch all astronauts once
   const fetchAstronauts = async () => {
     try {
@@ -158,23 +158,55 @@ function App() {
         <div className="comms-container">
           <div className="graph-row">
             <div className="response-time-graph">
-              <h3 style={{ textAlign: "center" }}>Response Time</h3>
+              <h3 style={{ textAlign: "center" }}>Response Time (ms)</h3>
               <LineChart
-                sx={() => ({
+                sx={{
                   [`.${axisClasses.root}`]: {
                     [`.${axisClasses.tick}, .${axisClasses.line}`]: { stroke: "#ffffff", strokeWidth: 3 },
                     [`.${axisClasses.tickLabel}`]: { fill: "#ffffff" },
                   },
-                })}
+                }}
                 xAxis={[
                   {
-                    data: systemMessages.map((_, index) => (index * interval) / 1000),
+                    scaleType: "band", // Ensures discrete time values are shown properly
+                    data: systemMessages.map((message) =>
+                      new Date(message.timestamp).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit",
+                      })
+                    ),
                   },
                 ]}
-                series={[{ data: systemMessages.map((message) => (parseFloat(message.message))) }]}
-                width={600}
-                height={280}
+                series={[
+                  {
+                    data: systemMessages.map((message) => parseFloat(message.message)), // Response time values
+                    color: "#2196f3", // Optional: Sets line color to blue
+                    label: "Response Time (ms)", // Tooltip label
+                    showMark: true, // Ensures data points are visible as dots
+                  },
+                ]}
+                yAxis={[{
+                  colorMap: {
+                    type: 'piecewise',
+                    // Limits definied in MessageConsumer.java
+                    thresholds: [1000, 1200, 1500],
+                    colors: ['blue', 'yellow', 'orange', 'red'],
+                  }
+                }]}
+                width={800}
+                height={300}
                 grid={{ vertical: true, horizontal: true }}
+                tooltip={{ // Customizes the tooltip content
+                  trigger: "item",
+                  formatter: (params) => {
+                    return `
+                      <div>
+                        <b>${params.seriesLabel}</b>: ${params.value} ms
+                      </div>
+                    `;
+                  },
+                }}
               />
             </div>
           </div>
