@@ -48,13 +48,14 @@ export const getMessagesByMatchingSubstringAndSender = async (id, sender, substr
     }
 }
 
-export const getLatestMessage = async (id) => {
+export const getNLatestSystemMessages = async (id, n) => {
     try {
-        const response = await apiClient.get(`/messages/${id}/message/latest`);
+        const response = await apiClient.get(`/messages/messages/${id}/system/latest`, {
+            params: { n },
+        });
         return response.data;
     } catch (error) {
-        console.error("Error fetching latest message:", error);
-        return null;
+        console.error("Error fetching system messages:", error);
+        return [];
     }
 }
-

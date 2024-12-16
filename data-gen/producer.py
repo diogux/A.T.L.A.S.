@@ -105,7 +105,6 @@ def generate_astronaut_message():
     message = {}
     message["messageLog_id"] = 1
     message["sender_id"] = random.choice([1, 2, 3, 4, 5])
-    # TODO: Add more messages
     message["message"] = random.choice([
         "Hi, i am in space",
         "Wow, the view from here is amazing!",

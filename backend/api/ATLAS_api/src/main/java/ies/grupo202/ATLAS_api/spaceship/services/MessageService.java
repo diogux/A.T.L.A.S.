@@ -83,7 +83,6 @@ public class MessageService {
 
     public Alert checkResponseTimeStatus(Long messageId, String responseTimeString) {
 
-        // Convert message to long
         long responseTime = Long.parseLong(responseTimeString);
         System.out.println("Response time: " + responseTime);
 
@@ -112,7 +111,7 @@ public class MessageService {
         alert.setCause(cause);
         alert.setTimestamp(LocalDateTime.now());
         alert.setResolved(false);
-        alertRepository.save(alert); // Save the alert to the repository
+        alertRepository.save(alert);
         return alert;
     }
 

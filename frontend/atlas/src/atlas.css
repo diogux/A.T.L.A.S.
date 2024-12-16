@@ -786,8 +786,8 @@ body, html {
 }
 
 .intercom-log {
-  max-height: 540px; /* Adjust height to fit inside the section */
-  overflow-y: auto; /* Only this element scrolls */
+  max-height: 540px; 
+  overflow-y: auto;
   display: flex;
   flex-direction: column-reverse;
 }

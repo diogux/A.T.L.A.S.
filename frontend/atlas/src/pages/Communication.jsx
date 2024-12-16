@@ -10,43 +10,24 @@ import UserProfile from "../components/UserProfile";
 import Logout from "../components/Logout";
 import {
   getMessages,
-  getLatestMessage,
   getMessagesByMatchingSubstring,
   getMessagesBySenderName,
   getMessagesByMatchingSubstringAndSender,
+  getNLatestSystemMessages
 } from "../api/communication-consumer";
 import { getAllAstronauts } from "../api/astronauts-consumer";
 // Websocket imports
 import { Stomp } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 
-// TODO: Removed awaits
-
 function App() {
-  const [messages, setMessages] = useState([]);
-  const [responseTimes, setResponseTimes] = useState([]);
+  const [userMessages, setUserMessages] = useState([]);
+  const [systemMessages, setSystemMessages] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [astronauts, setAstronauts] = useState([]);
   const [selectedAstronaut, setSelectedAstronaut] = useState("All Astronauts");
   const interval = 3000;
-
-  const handleIncomingMessage = (message) => {
-    if (message.sender_id !== 0) {
-      // Fetch filtered messages using the current search term and astronaut selection
-      fetchFilteredMessages(selectedAstronaut, searchTerm);
-    }
-  };
-    
-  // Update response times when receiving a message
-  const updateResponseTimes = (message) => {
-    // Check has to be done with the producer message, or else it would fetch all the response time messages on searchbar or astronaut change
-    if (message.sender_id === 0) {
-      const responseTime = parseFloat(message.message);
-      if (!isNaN(responseTime)) {
-        setResponseTimes((prev) => [...prev, responseTime].slice(-10));
-      }
-    }
-  };
+  const numSystemMessages = 10;    
 
   // Fetch all astronauts once
   const fetchAstronauts = async () => {
@@ -61,18 +42,25 @@ function App() {
 
   const fetchFilteredMessages = async (astronautName, term) => {
     try {
-      let data;
+      let userMsgs;
+      let systemMsgs;
+
       if (astronautName === "All Astronauts" && !term) {
-        data = await getMessages(1);
-        data = data.filter((message) => message.sender !== null);
+        userMsgs = await getMessages(1);
+        userMsgs = userMsgs.filter((message) => message.sender !== null);
       } else if (astronautName === "All Astronauts") {
-        data = await getMessagesByMatchingSubstring(1, term);
+        userMsgs = await getMessagesByMatchingSubstring(1, term);
       } else if (!term) {
-        data = await getMessagesBySenderName(1, astronautName);
+        userMsgs = await getMessagesBySenderName(1, astronautName);
       } else {
-        data = await getMessagesByMatchingSubstringAndSender(1, astronautName, term);
+        userMsgs = await getMessagesByMatchingSubstringAndSender(1, astronautName, term);
       }
-      setMessages(data);
+
+      systemMsgs = await getNLatestSystemMessages(1, numSystemMessages);
+
+      setUserMessages(userMsgs);
+      setSystemMessages(systemMsgs);
+
     } catch (error) {
       console.error("Error fetching filtered messages:", error);
     }
@@ -113,7 +101,8 @@ function App() {
           if (parsedMessage) {
             if (parsedMessage.sender_id !== 0) {
               localStorage.setItem(`message_${parsedMessage.id}`, JSON.stringify(parsedMessage));
-              handleIncomingMessage(parsedMessage);
+              // handleIncomingMessage(parsedMessage);
+              fetchFilteredMessages(selectedAstronaut, searchTerm);
             } else {
               localStorage.setItem(`responseTime_${parsedMessage.id}`, JSON.stringify(parsedMessage));
               updateResponseTimes(parsedMessage);
@@ -151,10 +140,10 @@ function App() {
                 })}
                 xAxis={[
                   {
-                    data: responseTimes.map((_, index) => (index * interval) / 1000),
+                    data: systemMessages.map((_, index) => (index * interval) / 1000),
                   },
                 ]}
-                series={[{ data: responseTimes }]}
+                series={[{ data: systemMessages.map((message) => (parseFloat(message.message))) }]}
                 width={600}
                 height={280}
                 grid={{ vertical: true, horizontal: true }}
@@ -194,7 +183,7 @@ function App() {
             </select>
           </div>
           <div className="intercom-log">
-            {messages
+            {userMessages
               .map((message, index) => (
                 <div key={index} className="intercom-log-item">
                   <p>
