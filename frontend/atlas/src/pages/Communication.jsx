@@ -154,7 +154,6 @@ function App() {
         <div className="comms-container">
           <div className="graph-row">
             <div className="response-time-graph">
-              <h3 style={{ textAlign: "center" }}>Response Time (ms)</h3>
               <LineChart
                 sx={{
                   [`.${axisClasses.root}`]: {
