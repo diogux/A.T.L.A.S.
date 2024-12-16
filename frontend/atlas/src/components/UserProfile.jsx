@@ -47,10 +47,12 @@ const UserProfile = () => {
     return <div>Loading...</div>;
   }
 
+  const formattedRole = userDetails.role.replace(/_/g, ' ');
+
   return (
     <div className="user-profile-box">
       <div className="user-profile-content">
-        <p>{userDetails.name} | {userDetails.role}</p>
+        <p>{userDetails.name} | {formattedRole}</p>
       </div>
     </div>
   );

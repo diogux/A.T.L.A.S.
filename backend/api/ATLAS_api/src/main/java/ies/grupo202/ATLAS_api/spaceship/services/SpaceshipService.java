@@ -174,7 +174,7 @@ public class SpaceshipService {
         // Define normal ranges for each sensor
         final Map<String, Map<String, Double>> NORMAL_RANGES = new HashMap<>();
         NORMAL_RANGES.put("cabinTemperature", Map.of("min", 17.0, "max", 28.0));
-        NORMAL_RANGES.put("cabinPressure", Map.of("min", 0.95, "max", 1.15));
+        NORMAL_RANGES.put("cabinPressure", Map.of("min", 0.95, "max", 1.50));
         NORMAL_RANGES.put("co2Level", Map.of("min", 320.0, "max", 480.0));
         NORMAL_RANGES.put("ppo2Level", Map.of("min", 20.0, "max", 23.0));
         NORMAL_RANGES.put("intTemperature", Map.of("min", 12.0, "max", 33.0));
@@ -182,11 +182,11 @@ public class SpaceshipService {
         NORMAL_RANGES.put("humidity", Map.of("min", 25.0, "max", 75.0));
         NORMAL_RANGES.put("battery", Map.of("min", 30.0, "max", 95.0));
         NORMAL_RANGES.put("velocity", Map.of("min", 2000.0, "max", 7000.0));
-        NORMAL_RANGES.put("altitude", Map.of("min", 500.0, "max", 300000.0));
-        NORMAL_RANGES.put("apogee", Map.of("min", 400.0, "max", 450000.0));
+        NORMAL_RANGES.put("altitude", Map.of("min", 500.0, "max", 30000.0));
+        NORMAL_RANGES.put("apogee", Map.of("min", 400.0, "max", 300000.0));
         NORMAL_RANGES.put("perigee", Map.of("min", 250.0, "max", 250000.0));
-        NORMAL_RANGES.put("inclination", Map.of("min", 10.0, "max", 170.0));
-        NORMAL_RANGES.put("range", Map.of("min", 150.0, "max", 4500.0));
+        NORMAL_RANGES.put("inclination", Map.of("min", 10.0, "max", 130.0));
+        NORMAL_RANGES.put("range", Map.of("min", 150.0, "max", 2000.0));
     
         // Map each sensor name to the corresponding getter and ShipSystem
         Map<String, ShipSystem> sensorToSystemMap = new HashMap<>();
@@ -282,18 +282,18 @@ public class SpaceshipService {
     // }
         
     //stabilize the value of the sensor data and emit an alert that the value is stable
-    private Alert stabilizeValue(Long spaceshipId, ShipSystem shipSystem, String sensor, double value, Map<String, Double> range) {
-        Priority priority = Priority.FIXED;
-        Alert alert = null;
-        //set the value to a random value within the normal range
-        double min = range.get("min");
-        double max = range.get("max");
-        double stabilizedValue = Math.random() * (max - min) + min;
+    // private Alert stabilizeValue(Long spaceshipId, ShipSystem shipSystem, String sensor, double value, Map<String, Double> range) {
+    //     Priority priority = Priority.FIXED;
+    //     Alert alert = null;
+    //     //set the value to a random value within the normal range
+    //     double min = range.get("min");
+    //     double max = range.get("max");
+    //     double stabilizedValue = Math.random() * (max - min) + min;
 
-        //create an alert that the value is stable
-        alert = createAlert(spaceshipId, priority, "FIXED", shipSystem, sensor + " is now stable at " + stabilizedValue);
-        return alert;
-    }
+    //     //create an alert that the value is stable
+    //     alert = createAlert(spaceshipId, priority, "FIXED", shipSystem, sensor + " is now stable at " + stabilizedValue);
+    //     return alert;
+    // }
 
     public List<Alert> getAlerts(Long id) {
         Spaceship spaceship = getSpaceshipById(id);

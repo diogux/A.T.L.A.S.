@@ -1,3 +1,4 @@
+
 /* Dashboard.css */
 
 body, html {
@@ -161,18 +162,16 @@ body, html {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* background-color: rgba(255, 255, 255, 0.04); */
   padding: 15px 0px;
   border-radius: 24px; /* Rounded corners */
   width: 60%; /* Adjust width to match the screenshot */
-  margin: 0 auto; /* Center the navbar horizontally */
   background-color:#22223b; 
-  /* border: 2px solid white;  */
   border-radius: 24px; 
   color: white; 
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); 
-  position: relative; /* Required for inner shapes */
-  margin-bottom: 10px;
+  position: absolute;
+  bottom: 5px; 
+  right: 385px;
 }
 
 .navbar-links {
@@ -207,6 +206,10 @@ body, html {
 
 .navbar-links li.active a {
   color: #ffb347; /* Highlight active link */
+}
+
+.navbar-links li.active .nav-icon {
+  color: #ffb347; /* Highlight active icon */
 }
 
 /* Custom shape effect for the navbar background */
@@ -338,7 +341,7 @@ body, html {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-left: 40px;
+  margin-left: 30px;
   margin-top: 110px;
 }
 
@@ -367,11 +370,12 @@ body, html {
 .astronaut {
   display: flex;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 30px;
   color: #ffffff;
   cursor: pointer;
   border: 2px solid transparent;
   transition: border 0.3s ease;
+  width: 200px;
 }
 
 .astronaut:hover {
@@ -383,8 +387,8 @@ body, html {
 }
 
 .astronaut-image {
-  width: 50px;
-  height: 50px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   margin-right: 10px;
 }
@@ -595,6 +599,30 @@ body, html {
   border-left: 5px solid #40c110;
 }
 
+.pdf-area {
+  border-left: 5px solid #00bfff;
+  position: relative;
+  padding: 20px;
+  height: 300px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  background-color: rgba(255, 255, 255, 0.04);
+  transition: all 0.3s ease;
+  margin-top: 200px;
+}
+
+.pdf-area > * {
+  width: 95%;
+  word-wrap: break-word; 
+  overflow-wrap: break-word; 
+  white-space: normal; 
+  color: #e7e7f5;
+}
+
+.pdf-button {
+  margin-top: 50px;
+}
 
 .expanded-alert > * {
   width: 95%;
@@ -763,13 +791,17 @@ body, html {
   background-color: #1A1A2E;
   border-radius: 10px;
   padding: 15px;
-  margin-top: 20px;
+  margin: 20px auto; /* Center it horizontally */
   color: #fff;
   max-height: 600px;
   width: 310px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  overflow-y: visible; /* Ensure only the log itself scrolls */
+  overflow-y: auto; /* Properly scroll only if necessary */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
+
 
 .intercom-log-header {
   display: flex;
@@ -965,4 +997,3 @@ body, html {
 .navbar-links .active {
   font-weight: bold;
 }
-

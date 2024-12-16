@@ -131,6 +131,10 @@ function Data() {
                 !selectedSeries.includes(option.value) || selectedSeries[currentIndex] === option.value
         );
 
+    const formattedTimestamps = graphData.timestamps.map((timestamp) => //is not working
+        new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    );
+
     return (
         <div className="app-container">
             <div className="crew-container">
@@ -233,6 +237,7 @@ function Data() {
                                 <label>
                                     Graph {index + 1}:
                                     <select
+                                        className="astronaut-dropdown"
                                         value={series}
                                         onChange={(e) =>
                                             handleSelectionChange(index, e.target.value)

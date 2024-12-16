@@ -155,10 +155,10 @@ public class AstronautService {
         List<Alert> alerts = new ArrayList<>();
 
         final Map<String, Map<String, Double>> NORMAL_RANGES = new HashMap<>();
-        NORMAL_RANGES.put("heartRate", Map.of("min", 65.0, "max", 95.0));
+        NORMAL_RANGES.put("heartRate", Map.of("min", 65.0, "max", 105.0));
         NORMAL_RANGES.put("bloodPressure", Map.of("min", 95.0, "max", 100.0));
         NORMAL_RANGES.put("oxygenLevel", Map.of("min", 92.0, "max", 100.0));
-        NORMAL_RANGES.put("bodyTemperature", Map.of("min", 36.0, "max", 38.0));
+        NORMAL_RANGES.put("bodyTemperature", Map.of("min", 36.5, "max", 38.0));
 
 
         Map<String, ShipSystem> vitalsToSystemMap = new HashMap<>();
