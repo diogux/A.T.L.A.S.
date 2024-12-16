@@ -113,9 +113,7 @@ def generate_astronaut_message():
 def generate_system_message():
     message = {}
     message["messageLog_id"] = 1
-    # message["sender_id"] = None
-    # Random number between 200 and 1020
-    message["message"] = random.randint(200, 1020)
+    message["message"] = random.randint(200, 1750)
     message["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
     return message

@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import ies.grupo202.ATLAS_api.spaceship.services.MessageService;
 import ies.grupo202.ATLAS_api.kafka.Entities.MessageMsg;
+import ies.grupo202.ATLAS_api.spaceship.entities.Message;
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
 
 @Service
 public class MessageConsumer {
@@ -23,10 +25,17 @@ public class MessageConsumer {
         messagingTemplate.convertAndSend("/topic/messages", message);
 
         // Save message
-        spaceshipService.createMessageByMessage(message);
+        Message createdMessage = spaceshipService.createMessageByMessage(message);
 
-        // TODO: Alert should be sent if a system message has a longer reponse time than
-        // expected
+        // Check response time status
+        if (createdMessage.getSender() == null) {
+            Alert alert = spaceshipService.checkResponseTimeStatus(createdMessage.getId(),
+                    createdMessage.getMessage());
+
+            if (alert != null) {
+                messagingTemplate.convertAndSend("/topic/alerts", alert);
+            }
+        }
 
     }
 }

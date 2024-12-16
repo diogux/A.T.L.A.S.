@@ -1,15 +1,23 @@
 package ies.grupo202.ATLAS_api.spaceship.services;
 
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
 import ies.grupo202.ATLAS_api.spaceship.entities.Message;
 import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
+import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
 import ies.grupo202.ATLAS_api.spaceship.repositories.MessageLogRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.MessageRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
 import lombok.AllArgsConstructor;
 import ies.grupo202.ATLAS_api.kafka.Entities.MessageMsg;
 
 import org.springframework.stereotype.Service;
+
 import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -18,7 +26,9 @@ public class MessageService {
 
     private MessageRepository messageRepository;
     private MessageLogRepository messageLogRepository;
+    private AlertRepository alertRepository;
     private AstronautService astronautService;
+    private SpaceshipRepository spaceshipRepository;
 
     public Message createMessage(Long messageLog_id, Message message) {
         MessageLog messageLog = getMessageLogById(messageLog_id);
@@ -69,6 +79,41 @@ public class MessageService {
 
     public List<Message> getMessagesBySenderName(String senderName) {
         return messageRepository.findBySender_Name(senderName);
+    }
+
+    public Alert checkResponseTimeStatus(Long messageId, String responseTimeString) {
+
+        // Convert message to long
+        long responseTime = Long.parseLong(responseTimeString);
+        System.out.println("Response time: " + responseTime);
+
+        Alert alert = null;
+        if (responseTime > 1500) {
+            alert = createAlert(messageId, Priority.HIGH, "UNRESOLVED", ShipSystem.COMMUNICATIONS,
+                    "Response time too high");
+        } else if (responseTime > 1200) {
+            alert = createAlert(messageId, Priority.MEDIUM, "UNRESOLVED", ShipSystem.COMMUNICATIONS,
+                    "Response time too high");
+        } else if (responseTime > 1000) {
+            alert = createAlert(messageId, Priority.LOW, "UNRESOLVED", ShipSystem.COMMUNICATIONS,
+                    "Response time too high");
+        }
+        return alert;
+    };
+
+    // Helper function to create an alert
+    private Alert createAlert(Long spaceshipId, Priority priority, String status, ShipSystem shipSystem, String cause) {
+        Alert alert = new Alert();
+        Spaceship spaceship = spaceshipRepository.findById((long) 1).get();
+        alert.setSpaceship(spaceship);
+        alert.setPriority(priority);
+        alert.setStatus(status);
+        alert.setShipSystem(shipSystem);
+        alert.setCause(cause);
+        alert.setTimestamp(LocalDateTime.now());
+        alert.setResolved(false);
+        alertRepository.save(alert); // Save the alert to the repository
+        return alert;
     }
 
 }
