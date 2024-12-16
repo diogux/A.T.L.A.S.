@@ -50,9 +50,9 @@ def generate_spaceship_data():
     last_sensor_data["humidity"] += random.uniform(-1.1, 1.1)
     last_sensor_data["velocity"] += random.uniform(-100.0, 100.0)
     last_sensor_data["altitude"] += random.uniform(-500.0, 500.0)
-    last_sensor_data["apogee"] += random.uniform(-500.0, 500.0)
+    last_sensor_data["apogee"] += random.uniform(-700.0, 700.0)
     last_sensor_data["perigee"] += random.uniform(-500.0, 500.0)
-    last_sensor_data["inclination"] += random.uniform(-5, 5)
+    last_sensor_data["inclination"] += random.uniform(-25, 25)
     last_sensor_data["range"] += random.uniform(-400.0, 400.0)
     last_sensor_data["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
@@ -61,14 +61,14 @@ def generate_spaceship_data():
     last_sensor_data["cabinTemperature"] = round(max(15.0, min(50.0, last_sensor_data["cabinTemperature"])), 2)
     last_sensor_data["intTemperature"] = round(max(15.0, min(50.0, last_sensor_data["intTemperature"])), 2)
     last_sensor_data["ppo2Level"] = round(max(19.5, min(23.5, last_sensor_data["ppo2Level"])), 2)
-    last_sensor_data["extTemperature"] = round(max(-100.0, min(0.0, last_sensor_data["extTemperature"])), 2)
+    last_sensor_data["extTemperature"] = round(max(-130.0, min(70.0, last_sensor_data["extTemperature"])), 2)
     last_sensor_data["humidity"] = round(max(20.0, min(100.0, last_sensor_data["humidity"])), 2)
     last_sensor_data["inclination"] = round(max(0.0, min(180.0, last_sensor_data["inclination"])), 2)
     last_sensor_data["range"] = round(max(0,min(2500,last_sensor_data["range"])))
     last_sensor_data["velocity"] = round(max(0,min(7000,last_sensor_data["velocity"])), 2)
-    last_sensor_data["altitude"] = round(max(0,min(30000,last_sensor_data["altitude"])),2)
-    last_sensor_data["apogee"] = round(max(0,min(450000,last_sensor_data["apogee"])),2)
-    last_sensor_data["perigee"] = round(max(0,min(450000,last_sensor_data["perigee"])),2)
+    last_sensor_data["altitude"] = round(max(0,min(35000,last_sensor_data["altitude"])),2)
+    last_sensor_data["apogee"] = round(max(0,min(350000,last_sensor_data["apogee"])),2)
+    last_sensor_data["perigee"] = round(max(0,min(350000,last_sensor_data["perigee"])),2)
     last_sensor_data["cabinPressure"] = round(max(0.7,min(2.0,last_sensor_data["cabinPressure"])), 2)
     last_sensor_data["co2Level"] = round(last_sensor_data["co2Level"], 2)
 
@@ -88,15 +88,15 @@ def generate_astronaut_data():
     data = []
     for id in range(1,5):
         last_astronaut_data["astronaut_id"] = id
-        last_astronaut_data["heartRate"] += random.uniform(-2.0, 2.0)
-        last_astronaut_data["bloodPressure"] += random.uniform(-2.0, 2.0)
-        last_astronaut_data["bodyTemperature"] += random.uniform(-1, 1)
-        last_astronaut_data["oxygenLevel"] += random.uniform(-1, 1)
+        last_astronaut_data["heartRate"] += random.uniform(-1.0, 1.0)
+        last_astronaut_data["bloodPressure"] += random.uniform(-1, 1)
+        last_astronaut_data["bodyTemperature"] += random.uniform(-0.3, 0.3)
+        last_astronaut_data["oxygenLevel"] += random.uniform(-0.5, 0.5)
         last_astronaut_data["lastUpdate"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
         last_astronaut_data["heartRate"] = round(max(50.0, min(120.0, last_astronaut_data["heartRate"])), 2) # they dead fr
-        last_astronaut_data["bloodPressure"] = round(max(80.0, min(120.0, last_astronaut_data["bloodPressure"])), 2) # they dead fr
-        last_astronaut_data["bodyTemperature"] = round(max(36.0, min(45.0, last_astronaut_data["bodyTemperature"])), 2) # they dead fr
+        last_astronaut_data["bloodPressure"] = round(max(90.0, min(105.0, last_astronaut_data["bloodPressure"])), 2) # they dead fr
+        last_astronaut_data["bodyTemperature"] = round(max(36.0, min(38.5, last_astronaut_data["bodyTemperature"])), 2) # they dead fr
         last_astronaut_data["oxygenLevel"] = round(max(90.0, min(100.0, last_astronaut_data["oxygenLevel"])), 2) 
         data.append(last_astronaut_data.copy())
     return data
@@ -166,6 +166,7 @@ def generate_astronaut_message():
         "I think I left my book in the lab.",
         "I can't find my pen.",
         "The toilet needs fixing... again.",
+        "Please stop leaving the windows open during spacewalks. It gets chilly inside :(",
     ])
     message["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 

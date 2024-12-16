@@ -131,6 +131,10 @@ function Data() {
                 !selectedSeries.includes(option.value) || selectedSeries[currentIndex] === option.value
         );
 
+    const formattedTimestamps = graphData.timestamps.map((timestamp) => //is not working
+        new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    );
+
     return (
         <div className="app-container">
             <div className="crew-container">

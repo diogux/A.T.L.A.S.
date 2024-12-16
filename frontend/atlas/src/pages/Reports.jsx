@@ -1,28 +1,38 @@
 import Navbar from "../components/Navbar";
 import Status from "../components/Status";
 import logo from "../assets/atlas_logo.png";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getReport } from "../api/report-consumer";
 import UserProfile from "../components/UserProfile";
 import Logout from "../components/Logout";
 
 const NORMAL_RANGES = {
   cabinTemperature: { min: 17.0, max: 28.0, unit: "°C" },
-  cabinPressure: { min: 0.95, max: 1.15, unit: "Pa" },
+  cabinPressure: { min: 0.95, max: 1.5, unit: "Pa" },
   co2Level: { min: 320.0, max: 480.0, unit: "ppm" },
   extTemperature: { min: -90.0, max: 40.0, unit: "°C" },
   humidity: { min: 25.0, max: 75.0, unit: "%" },
   battery: { min: 30.0, max: 95.0, unit: "%" },
   velocity: { min: 2000.0, max: 7000.0, unit: "m/s" },
-  altitude: { min: 500.0, max: 300000.0, unit: "meters" }
+  altitude: { min: 500.0, max: 30000.0, unit: "meters" },
 };
 
 function App() {
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [averages, setAverages] = useState(null);
-  const [reportTemplate, setReportTemplate] = useState("");
   const [errorMsg, setErrorMsg] = useState("Please select a timeframe to generate a report.");
+
+  // Load last report from local storage on page load
+  useEffect(() => {
+    const savedReport = localStorage.getItem("lastReport");
+    if (savedReport) {
+      const { averages, startTime, endTime } = JSON.parse(savedReport);
+      setAverages(averages);
+      setStartTime(startTime);
+      setEndTime(endTime);
+    }
+  }, []);
 
   const handleApiCall = async () => {
     const startTimeFormatted = new Date(startTime).toISOString().slice(0, 19);
@@ -72,7 +82,7 @@ function App() {
         humidity: 0,
         battery: 0,
         velocity: 0,
-        altitude: 0
+        altitude: 0,
       }
     );
 
@@ -87,18 +97,23 @@ function App() {
       battery: (totals.battery / count).toFixed(2),
       velocity: (totals.velocity / count).toFixed(2),
       altitude: (totals.altitude / count).toFixed(2),
-      count
+      count,
     };
 
     const messages = Object.keys(NORMAL_RANGES).map((metric) => {
       const average = parseFloat(calculatedAverages[metric]);
       const { min, max, unit } = NORMAL_RANGES[metric];
       if (checkRange(average, min, max)) {
-        return `<strong>${metric}</strong> was <strong style={{ color: "#00bfff" }}>${average} ${unit} </strong> - Within the normal range (${min} - ${max}).`;
+        return `<strong>${metric}</strong> was <strong style="color: #00bfff;">${average} ${unit}</strong> - Within the normal range (${min} - ${max}).`;
       } else {
-        return `<strong>${metric}</strong> was <strong style={{ color: "#00bfff" }}>${average} ${unit} </strong> - Outside the normal range (${min} - ${max}).`;
+        return `<strong>${metric}</strong> was <strong style="color: #00bfff;">${average} ${unit}</strong> - Outside the normal range (${min} - ${max}).`;
       }
     });
+
+    const reportData = { averages: { ...calculatedAverages, messages }, startTime, endTime };
+
+    // Save to local storage
+    localStorage.setItem("lastReport", JSON.stringify(reportData));
 
     setAverages({ ...calculatedAverages, messages });
   };
@@ -143,8 +158,10 @@ function App() {
           {averages && (
             <div className="report-template">
               <h3>A.T.L.A.S. SensorData Report</h3>
-              <p><strong style={{ color: "#00bfff" }}>Timeframe:</strong> {new Date(startTime).toLocaleString()} to {new Date(endTime).toLocaleString()}</p>
-
+              <p>
+                <strong style={{ color: "#00bfff" }}>Timeframe:</strong> {new Date(startTime).toLocaleString()} to {" "}
+                {new Date(endTime).toLocaleString()}
+              </p>
               <p>During the specified timeframe, the onboard sensors recorded the following averages and observations:</p>
 
               <ul>
@@ -153,16 +170,18 @@ function App() {
                 ))}
               </ul>
 
-              <p><strong style={{ color: "#00bfff" }}>Summary:</strong></p>
               <p>
-                Overall, the spacecraft systems operated {averages.messages.some((msg) => msg.includes("outside")) ? "with anomalies" : "nominally"} during the observed timeframe.
-                The recorded metrics confirm that {averages.messages.some((msg) => msg.includes("outside")) ? "some systems require attention" : "all critical systems are functioning as expected"}.
-                A total of <strong>{averages.count}</strong> readings were analyzed.
+                <strong style={{ color: "#00bfff" }}>Summary:</strong>
               </p>
-              <p>P.S. Please stop leaving the windows open during spacewalks. It gets chilly inside :(</p>
-
-              <p><strong style={{ color: "#00bfff" }}>Date:</strong> {new Date().toLocaleDateString()}</p>
-              <p><strong style={{ color: "#00bfff" }}>Reported by:</strong> João Cuco (Scientist)</p>
+              <p>
+                Overall, the spacecraft systems operated {averages.messages.some((msg) => msg.includes("outside")) ? "with anomalies" : "nominally"} during the observed timeframe. The recorded metrics confirm that {averages.messages.some((msg) => msg.includes("outside")) ? "some systems require attention" : "all critical systems are functioning as expected"}. A total of <strong>{averages.count}</strong> readings were analyzed.
+              </p>
+              <p>
+                <strong style={{ color: "#00bfff" }}>Date:</strong> {new Date().toLocaleDateString()}
+              </p>
+              <p>
+                <strong style={{ color: "#00bfff" }}>Reported by:</strong> A.T.L.A.S. Automatic Report System
+              </p>
             </div>
           )}
 

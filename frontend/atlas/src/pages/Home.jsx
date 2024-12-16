@@ -101,10 +101,10 @@ useEffect(() => {
 
           <div className="gauge-row-with-rocket">
             <div className="gauge-column">
-              <Gauge label="Int. Temp" value={sensorData.intTemperature} unit="°C" />
+              <Gauge label="Int. Temp" minValue={15} maxValue={50} value={sensorData.intTemperature} unit="°C" />
             </div>
             <div className="gauge-column">
-              <Gauge label="Ext. Temp" maxValue={50} value={sensorData.extTemperature} unit="°C" />
+              <Gauge label="Ext. Temp" minValue={-100} maxValue={0} value={sensorData.extTemperature} unit="°C" />
             </div>
             <div className="rocket-container">
               <img className="rocket-placeholder" src={spaceship} alt="Rocket" />
@@ -120,11 +120,11 @@ useEffect(() => {
 
         <div className="progress-section">
           {/* Dynamic progress bars with new max values */}
-          <ProgressBar label="Inertial Velocity" value={sensorData.velocity} max={7000} unit="km/s" />
-          <ProgressBar label="Altitude" value={sensorData.altitude} max={30000} unit="km" />
+          <ProgressBar label="Inertial Velocity" value={sensorData.velocity} max={7200} unit="km/s" />
+          <ProgressBar label="Altitude" value={sensorData.altitude} max={32000} unit="km" />
           <ProgressBar label="Apogee" value={sensorData.apogee} max={450000} unit="km" />
-          <ProgressBar label="Perigee" value={sensorData.perigee} max={450000} unit="km" />
-          <ProgressBar label="Inclination" value={sensorData.inclination} max={170} unit="°" />
+          <ProgressBar label="Perigee" value={sensorData.perigee} max={300000} unit="km" />
+          <ProgressBar label="Inclination" value={sensorData.inclination} max={180} unit="°" />
           <ProgressBar label="Range to ISS" value={sensorData.range} max={2500} unit="km" />
         </div>
 
