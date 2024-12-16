@@ -116,6 +116,12 @@ public class SpaceshipController {
         }
     }
 
+    @DeleteMapping("/sensor_data/cleanup")
+    public ResponseEntity<String> cleanupOldVitalSigns() {
+        spaceshipService.cleanupOldSensorData();
+        return ResponseEntity.ok().build();
+    }
+
 
     @Operation(summary = "Delete a spaceship")
     @ApiResponse(responseCode = "404", description = "Not found")

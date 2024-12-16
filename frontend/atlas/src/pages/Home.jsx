@@ -87,7 +87,7 @@ useEffect(() => {
     <div className="app-container">
       <div className="dashboard-container">
           <div className="header">A.T.L.A.S. OVERVIEW</div>
-
+        
         <Status/>
 
         <div className="metrics-container">

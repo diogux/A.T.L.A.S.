@@ -1,32 +1,30 @@
 package ies.grupo202.ATLAS_api.astronaut.services;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-//import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.annotation.JsonTypeInfo.As;
-
-import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
-import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
-import ies.grupo202.ATLAS_api.astronaut.entities.Enums.Role;
-import ies.grupo202.ATLAS_api.astronaut.repositories.AstronautRepository;
-import ies.grupo202.ATLAS_api.astronaut.repositories.VitalSignsRepository;
-import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
-import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
-import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
-import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
-import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
-import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
-
-import lombok.AllArgsConstructor;
-import jakarta.annotation.PostConstruct;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.kafka.common.errors.ResourceNotFoundException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
+import ies.grupo202.ATLAS_api.astronaut.entities.Enums.Role;
+import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
+import ies.grupo202.ATLAS_api.astronaut.repositories.AstronautRepository;
+import ies.grupo202.ATLAS_api.astronaut.repositories.VitalSignsRepository;
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
+import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
@@ -103,7 +101,9 @@ public class AstronautService {
     }
 
     public VitalSigns createVitalSigns(Long id, VitalSigns vitalSigns) {
-        Astronaut astronaut = getAstronautById(id);
+        Astronaut astronaut = astronautRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Astronaut not found"));
+
         vitalSigns.setAstronaut(astronaut);
         return vitalSignsRepository.save(vitalSigns);
     }
@@ -117,6 +117,27 @@ public class AstronautService {
         astronautRepository.save(astronaut);
         return vitalSigns;
     }
+
+    @Transactional
+    public void cleanupOldVitalSigns() {
+        int MAX_RECORDS = 5000;
+        int BATCH_SIZE = 500;
+
+        long totalRecords = vitalSignsRepository.count(); 
+        System.out.println("total vital signs = " + totalRecords); 
+
+        if (totalRecords > MAX_RECORDS) {
+            Pageable pageable = PageRequest.of(0, BATCH_SIZE); 
+            List<Long> oldestIds = vitalSignsRepository.findOldestIdsToRemove(pageable);
+
+            if (!oldestIds.isEmpty()) {
+                System.out.println("vai entrar no delete geral");
+                vitalSignsRepository.deleteAllByIdInBatch(oldestIds);
+                System.out.println("passou pelo delete geral");
+            }
+        }
+    }
+
 
     public VitalSigns createVitalSignsByMessage(Long astronautId, List<Double> values, LocalDateTime timestamp) {
         Astronaut astronaut = getAstronautById(astronautId);

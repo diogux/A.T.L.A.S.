@@ -2,13 +2,13 @@ from kafka import KafkaProducer
 import json
 import random
 import time
-# import os
+import os
 from datetime import datetime, timezone
 
 sensor_topic = 'sensor-data'
 vital_topic = 'vital-signs'
-# bootstrap_servers = os.getenv('KAFKA_BROKER_URL', 'kafka:9092')
-bootstrap_servers = "localhost:29092"
+bootstrap_servers = os.getenv('KAFKA_BOOTSTRAP_SERVERS')
+# bootstrap_servers = "kafka:9092"
 
 last_sensor_data = {
     "spaceship_id": 1,
@@ -35,9 +35,10 @@ def generate_spaceship_data():
     
     if "battery" not in last_sensor_data or last_sensor_data["battery"] > 100:
         last_sensor_data["battery"] = random.uniform(90, 100)
-    drain_rate = random.uniform(0.50, 1.0)  # Decrease by a small random amount
+    drain_rate = random.uniform(0.05, 0.5)  # Decrease by a small random amount
+    if random.random() < 0.3:
+        last_sensor_data["battery"] += 0.5
 
-    # last_sensor_data["battery"] += random.uniform(-25.0, 25.0)
     last_sensor_data["battery"] -= drain_rate
     last_sensor_data["cabinTemperature"] += random.uniform(-0.95, 0.95)
     last_sensor_data["intTemperature"] = last_sensor_data["cabinTemperature"]  + random.uniform(-0.5, 0.5)

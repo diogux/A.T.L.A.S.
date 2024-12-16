@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import '../login.css';
 
 import myLogo from '../assets/atlas_logo.png';
+import rolePermissions from '../api/rolePermissions';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -21,7 +22,7 @@ const Login = () => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
-
+  
     try {
       const url = import.meta.env.VITE_API_URL;
       const response = await fetch(`${url}/api/v1/auth/login`, {
@@ -29,22 +30,50 @@ const Login = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-
+  
       const data = await response.json();
-
+  
       if (!response.ok) {
         const errorMessage = data.message || 'Authentication failed.';
         throw new Error(errorMessage);
       }
-
+  
       if (!data.token) {
         throw new Error('Authentication token not received');
       }
-
+  
       localStorage.setItem('token', data.token);
-      console.log('Successful login');
-
-      navigate('/home');
+  
+      const userDetailsResponse = await fetch(`${url}/api/v1/users/details`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${data.token}`,
+        },
+      });
+  
+      const userDetails = await userDetailsResponse.json();
+  
+      if (!userDetailsResponse.ok) {
+        throw new Error('Error fetching user details');
+      }
+  
+      const userRole = userDetails.role;
+  
+      console.log('User details:', userDetails);
+  
+      const allowedRoutes = Object.keys(rolePermissions).filter(route =>
+        rolePermissions[route].includes(userRole)
+      );
+  
+      console.log("Allowed routes for this role: ", allowedRoutes);
+  
+      if (allowedRoutes.length > 0) {
+        navigate(allowedRoutes[0]);
+      } else {
+        navigate('/home');
+      }
+  
     } catch (err) {
       const errorMap = {
         'Invalid Credentials': 'Incorrect email or password',
@@ -52,7 +81,7 @@ const Login = () => {
         'Account locked': 'Blocked account',
         'default': 'Error logging in. Please try again.'
       };
-
+  
       const errorMessage = errorMap[err.message] || errorMap['default'];
       setError(errorMessage);
     } finally {

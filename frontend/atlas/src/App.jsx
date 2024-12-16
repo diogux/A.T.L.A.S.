@@ -23,7 +23,7 @@ function App() {
         <Route
           path='/home'
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['ASTRONAUT', 'FLIGHT_DIRECTOR']}>
               <Home />
             </ProtectedRoute>
           }
@@ -31,7 +31,7 @@ function App() {
         <Route
           path='/crew'
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['ASTRONAUT', 'FLIGHT_DIRECTOR']}>
               <Crew />
             </ProtectedRoute>
           }
@@ -39,7 +39,7 @@ function App() {
         <Route
           path='/alerts'
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['ASTRONAUT', 'FLIGHT_DIRECTOR']}>
               <Alerts />
             </ProtectedRoute>
           }
@@ -47,7 +47,7 @@ function App() {
         <Route
           path='/reports'
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['CEO', 'FLIGHT_DIRECTOR']}>
               <Reports />
             </ProtectedRoute>
           }
@@ -55,7 +55,7 @@ function App() {
         <Route
           path='/communication'
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['ASTRONAUT', 'FLIGHT_DIRECTOR']}>
               <Communication />
             </ProtectedRoute>
           }
@@ -63,7 +63,7 @@ function App() {
         <Route
           path='/data'
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['CEO', 'FLIGHT_DIRECTOR']}>
               <Data />
             </ProtectedRoute>
           }
