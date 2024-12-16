@@ -1,139 +1,262 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "../atlas.css";
 import Navbar from "../components/Navbar";
 import Status from "../components/Status";
 import logo from "../assets/atlas_logo.png";
-import { LineChart } from '@mui/x-charts/LineChart';
-import { axisClasses } from '@mui/x-charts/ChartsAxis';
-import { BarChart } from '@mui/x-charts/BarChart';
-import { ScatterChart } from '@mui/x-charts/ScatterChart';
+import { LineChart } from "@mui/x-charts/LineChart";
+import { axisClasses } from "@mui/x-charts/ChartsAxis";
 import UserProfile from "../components/UserProfile";
 import Logout from "../components/Logout";
+import { Stomp } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
 
 function Data() {
+    const maxPoints = 11;
+
+    const sensorOptions = [
+        { value: "cabinTemperature", label: "Cabin Temp (°C)" },
+        { value: "cabinPressure", label: "Cabin Pressure (atm)" },
+        { value: "co2Level", label: "CO2 Level (%)" },
+        { value: "ppo2Level", label: "PPO2 Level (%)" },
+        { value: "intTemperature", label: "Internal Temp (°C)" },
+        { value: "extTemperature", label: "External Temp (°C)" },
+        { value: "humidity", label: "Humidity (%)" },
+        { value: "battery", label: "Battery (%)" },
+        { value: "velocity", label: "Velocity (m/s)" },
+        { value: "altitude", label: "Altitude (m)" },
+        { value: "apogee", label: "Apogee (m)" },
+        { value: "perigee", label: "Perigee (m)" },
+        { value: "inclination", label: "Inclination (°)" },
+        { value: "range", label: "Range (AU)" },
+    ];
+
+    const colorPalette = ["#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40"];
+
+    const [graphData, setGraphData] = useState({
+        timestamps: [],
+        cabinTemperature: [],
+        cabinPressure: [],
+        co2Level: [],
+        ppo2Level: [],
+        intTemperature: [],
+        extTemperature: [],
+        humidity: [],
+        battery: [],
+        velocity: [],
+        altitude: [],
+        apogee: [],
+        perigee: [],
+        inclination: [],
+        range: [],
+    });
+
+    const [selectedSeries, setSelectedSeries] = useState(() => {
+        // Load initial state from localStorage or default to specific series
+        const savedSeries = localStorage.getItem("selectedSeries");
+        return savedSeries ? JSON.parse(savedSeries) : ["cabinTemperature", "co2Level", "humidity", "velocity"];
+    });
+
+    useEffect(() => {
+        const url = import.meta.env.VITE_API_URL; // Replace with your WebSocket server URL
+        const socket = new SockJS(`${url}/ws`);
+        const stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, () => {
+            console.log("Connected to WebSocket");
+            stompClient.subscribe("/topic/sensor", (message) => {
+                try {
+                    const data = JSON.parse(message.body);
+            
+                    if (data) {
+                        // Update graph data dynamically
+                        setGraphData((prevData) => {
+                            const updatedData = { ...prevData };
+                            for (const key in data) {
+                                if (key in prevData) {
+                                    updatedData[key] = [
+                                        ...prevData[key].slice(-maxPoints + 1),
+                                        data[key],
+                                    ];
+                                }
+                            }
+                            updatedData.timestamps = [
+                                ...prevData.timestamps.slice(-maxPoints + 1),
+                                new Date(data.timestamp)
+                            ];
+                            return updatedData;
+                        });
+                    }
+                } catch (error) {
+                    console.error("Failed to process WebSocket message:", error);
+                }
+            });
+    });
+        
+
+        return () => {
+            if (stompClient) {
+                stompClient.disconnect(() => {
+                    console.log("WebSocket disconnected");
+                });
+            }
+        };
+    }, []);
+
+    useEffect(() => {
+        // Save selectedSeries to localStorage whenever it changes
+        localStorage.setItem("selectedSeries", JSON.stringify(selectedSeries));
+    }, [selectedSeries]);
+
+    const commonAxisStyle = {
+        [`.${axisClasses.root}`]: {
+            [`.${axisClasses.tick}, .${axisClasses.line}`]: {
+                stroke: "#ffffff",
+                strokeWidth: 3,
+            },
+            [`.${axisClasses.tickLabel}`]: {
+                fill: "#ffffff",
+            },  
+        },
+    };
+
+    const handleSelectionChange = (index, value) => {
+        const updatedSelection = [...selectedSeries];
+        updatedSelection[index] = value;
+        setSelectedSeries(updatedSelection);
+    };
+
+    const availableOptions = (currentIndex) =>
+        sensorOptions.filter(
+            (option) =>
+                !selectedSeries.includes(option.value) || selectedSeries[currentIndex] === option.value
+        );
+
     return (
         <div className="app-container">
             <div className="crew-container">
                 <div className="header">A.T.L.A.S. DATA</div>
 
                 <Status />
-                {/* Main Content */}
-                <div className="data-container">
-                <div style={{ textAlign: 'center' }}>
-                <h3>Mission Performance Data</h3>
-                </div>
-                    <table>
-                        <tr>
-                            <td>            <LineChart
-                                sx={() => ({
-                                    [`.${axisClasses.root}`]: {
-                                        [`.${axisClasses.tick}, .${axisClasses.line}`]: {
-                                            stroke: '#ffffff',
-                                            strokeWidth: 3,
-                                        },
-                                        [`.${axisClasses.tickLabel}`]: {
-                                            fill: '#ffffff',
-                                        },
-                                    },
-                                })}
-                                xAxis={[{ data: [1, 2, 3, 5, 8, 10] }]}
-                                series={[{ data: [2, 5.5, 2, 8.5, 1.5, 5] }]}
-                                width={400}
-                                height={250}
-                                grid={{ vertical: true, horizontal: true }}
-                            /></td>
-                            <td>            <LineChart
-                                xAxis={[{ data: [1, 2, 3, 5, 8, 10] }]}
-                                series={[
-                                    {
-                                        data: [2, 5.5, 2, 8.5, 1.5, 5],
-                                        area: true,
-                                    },
-                                ]}
-                                width={400}
-                                height={250}
-                            />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>           <LineChart
-                                xAxis={[{ data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }]}
-                                series={[
-                                    {
-                                        data: [2, 3, 5.5, 8.5, 1.5, 5, 1, 4, 3, 8],
-                                        showMark: ({ index }) => index % 2 === 0,
-                                    },
-                                ]}
-                                width={400}
-                                height={250}
-                            />
-                            </td>
-                            <td>
-                                <BarChart
-                                    series={[{ data: [4, 3, 5] }, { data: [1, 6, 3] }, { data: [2, 5, 6] }]}
-                                    width={400}
-                                    height={250}
-                                /></td>
-                        </tr>
-                    </table>
-                </div>
 
-                 {/* Table and Query Bar Section */}
-                 <div className="data-section">
-                        <div className="query-bar">
-                            <input 
-                                type="text" 
-                                placeholder="Insert query" 
-                                className="query-input" 
-                            />
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    {/* Graphs Container */}
+                    <div className="data-container">
+                        <div style={{ textAlign: "center" }}>
+                            <h3>Sensor Data Evolution</h3>
                         </div>
-                        <table className="data-table">
-                            <thead>
-                                <tr>
-                                    <th>crew_id</th>
-                                    <th>Fname</th>
-                                    <th>Lname</th>
-                                    <th>Age</th>
-                                </tr>
-                            </thead>
+                        <table>
                             <tbody>
                                 <tr>
-                                    <td>01</td>
-                                    <td>Dua</td>
-                                    <td>Lipa</td>
-                                    <td>27</td>
+                                    <td>
+                                        <LineChart
+                                            sx={commonAxisStyle}
+                                            xAxis={[{ data: graphData.timestamps }]}
+                                            series={[
+                                                {
+                                                    data: graphData[selectedSeries[0]],
+                                                    label: sensorOptions.find(
+                                                        (opt) => opt.value === selectedSeries[0]
+                                                    ).label,
+                                                    color: colorPalette[0],
+                                                },
+                                            ]}
+                                            width={400}
+                                            height={250}
+                                            grid={{ vertical: true, horizontal: true }}
+                                        />
+                                    </td>
+                                    <td>
+                                        <LineChart
+                                            sx={commonAxisStyle}
+                                            xAxis={[{ data: graphData.timestamps }]}
+                                            series={[
+                                                {
+                                                    data: graphData[selectedSeries[1]],
+                                                    label: sensorOptions.find(
+                                                        (opt) => opt.value === selectedSeries[1]
+                                                    ).label,
+                                                    color: colorPalette[1],
+                                                },
+                                            ]}
+                                            width={400}
+                                            height={250}
+                                            grid={{ vertical: true, horizontal: true }}
+                                        />
+                                    </td>
                                 </tr>
                                 <tr>
-                                    <td>02</td>
-                                    <td>Juan</td>
-                                    <td>Direction</td>
-                                    <td>33</td>
-                                </tr>
-                                <tr>
-                                    <td>03</td>
-                                    <td>Joao</td>
-                                    <td>Cuco</td>
-                                    <td>27</td>
-                                </tr>
-                                <tr>
-                                    <td>04</td>
-                                    <td>Ana</td>
-                                    <td>Conda</td>
-                                    <td>37</td>
+                                    <td>
+                                        <LineChart
+                                            sx={commonAxisStyle}
+                                            xAxis={[{ data: graphData.timestamps }]}
+                                            series={[
+                                                {
+                                                    data: graphData[selectedSeries[2]],
+                                                    label: sensorOptions.find(
+                                                        (opt) => opt.value === selectedSeries[2]
+                                                    ).label,
+                                                    color: colorPalette[2],
+                                                },
+                                            ]}
+                                            width={400}
+                                            height={250}
+                                            grid={{ vertical: true, horizontal: true }}
+                                        />
+                                    </td>
+                                    <td>
+                                        <LineChart
+                                            sx={commonAxisStyle}
+                                            xAxis={[{ data: graphData.timestamps }]}
+                                            series={[
+                                                {
+                                                    data: graphData[selectedSeries[3]],
+                                                    label: sensorOptions.find(
+                                                        (opt) => opt.value === selectedSeries[3]
+                                                    ).label,
+                                                    color: colorPalette[3],
+                                                },
+                                            ]}
+                                            width={400}
+                                            height={250}
+                                            grid={{ vertical: true, horizontal: true }}
+                                        />
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
+                    </div>   
+                </div>
+                <div className="expanded-alert" style={{marginBottom: "40px"}}>
+                        <h4>Configure Graphs</h4>
+                        {selectedSeries.map((series, index) => (
+                            <div key={index} style={{ marginBottom: "20px" }}>
+                                <label>
+                                    Graph {index + 1}:
+                                    <select
+                                        value={series}
+                                        onChange={(e) =>
+                                            handleSelectionChange(index, e.target.value)
+                                        }
+                                        style={{ padding: "5px", marginTop: "9px" }}
+                                    >
+                                        {availableOptions(index).map((option) => (
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            </div>
+                        ))}
                     </div>
-
-                {/* Navbar and Logo */}
                 <Navbar />
                 <div className="logo-section">
                     <img className="logo-image" src={logo} alt="ATLAS Logo" />
                 </div>
                 <div className="user-section">
-            <UserProfile />
-            <Logout />
-          </div>
+                    <UserProfile />
+                    <Logout />
+                </div>
             </div>
         </div>
     );
