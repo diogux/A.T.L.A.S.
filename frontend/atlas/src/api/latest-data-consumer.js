@@ -1,11 +1,9 @@
 import apiClient from "./api";
 
-
-// Interceptor para adicionar o token JWT em todas as requisições
 apiClient.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token'); // Supondo que o token está armazenado no localStorage
+    const token = localStorage.getItem('token'); 
     if (token) {
-        config.headers.Authorization = `Bearer ${token}`; // Adiciona o token no cabeçalho
+        config.headers.Authorization = `Bearer ${token}`; 
     }
     return config;
 }, (error) => {

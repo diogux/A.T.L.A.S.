@@ -1,83 +1,126 @@
 import React, { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-    faCheckCircle,
-    faHeartbeat,
-    faGlobe,
-    faCompass,
-    faThermometerHalf,
-    faBatteryHalf,
-    faSatelliteDish
+  faCheckCircle,
+  faHeartbeat,
+  faGlobe,
+  faThermometerHalf,
+  faBatteryHalf,
+  faSatelliteDish,
+  faAirFreshener,
+  faFan
 } from '@fortawesome/free-solid-svg-icons';
-import { getAlerts } from "../api/alerts-consumer"; // Assuming you have an API to fetch alerts
+import SockJS from 'sockjs-client';
+import { Stomp } from '@stomp/stompjs';
 
 function Status() {
-  const [alerts, setAlerts] = useState([]);
+const [alerts, setAlerts] = useState([]);
+const [lastUpdated, setLastUpdated] = useState({}); // Track last update time for each system
 
-  // Fetch alerts within the component
-  useEffect(() => {
-    const fetchAlerts = async () => {
-      const spaceshipId = 1; // Replace with actual spaceship ID if needed
-      const fetchedAlerts = await getAlerts(spaceshipId);
-      setAlerts(fetchedAlerts || []);
-    };
+useEffect(() => {
+  const url = import.meta.env.VITE_API_URL; // Base API URL from environment variable
+  const socket = new SockJS(`${url}/ws`);
+  const stompClient = Stomp.over(socket);
 
-    fetchAlerts();
-    const intervalId = setInterval(fetchAlerts, 10000); // Refresh every 10 seconds
+  stompClient.connect({}, () => {
+    stompClient.subscribe('/topic/alerts', (message) => {
+      try {
+        const newAlert = JSON.parse(message.body);
+        console.log('New alert received:', newAlert);
 
-    return () => clearInterval(intervalId); // Cleanup interval on unmount
-  }, []);
+        setAlerts((prevAlerts) => {
+          const updatedAlerts = prevAlerts.filter(
+            (alert) => alert.id !== newAlert.id || newAlert.priority !== 'FIXED'
+          );
 
-  // Default statuses for systems
-  const defaultStatus = {
-    "ALL SYSTEMS CHECK": "Normal",
-    "LIFE SUPPORT": "Normal",
-    "SURROUNDINGS": "No threats detected",
-    "NAVIGATION SYSTEM": "Trajectory: Normal",
-    "THERMAL SYSTEM": "Normal",
-    "POWER SYSTEM": "Battery level: Normal",
-    "COMMUNICATIONS": "Normal",
-  };
+          // Update last updated time for the system
+          setLastUpdated((prevTimes) => ({
+            ...prevTimes,
+            [newAlert.shipSystem]: Date.now(),
+          }));
 
-  // Map ship systems to icons
-  const systemIcons = {
-    "ALL SYSTEMS CHECK": faCheckCircle,
-    "LIFE SUPPORT": faHeartbeat,
-    "SURROUNDINGS": faGlobe,
-    "NAVIGATION SYSTEM": faCompass,
-    "THERMAL SYSTEM": faThermometerHalf,
-    "POWER SYSTEM": faBatteryHalf,
-    "COMMUNICATIONS": faSatelliteDish,
-  };
-
-  // Update statuses based on alerts
-  const systemStatuses = { ...defaultStatus };
-  const systemColors = {}; // Store color for each system
-
-  alerts.forEach(alert => {
-    const system = alert.shipSystem.replace("_", " ").toUpperCase();
-    if (alert.priority === "HIGH") {
-      systemStatuses[system] = "Critical Issue";
-      systemColors[system] = "rgb(217, 35, 35)"; // High-priority alerts in red
-    } else if (alert.priority === "MEDIUM") {
-      systemStatuses[system] = "Warning";
-      systemColors[system] = "#ffa500"; // Medium-priority alerts in orange
-    } else if (alert.priority === "LOW") {
-      systemStatuses[system] = "Needs attention";
-      systemColors[system] = "#d8ba32"; // Low-priority alerts in yellow
-    } else if (alert.priority === "FIXED") {
-      systemStatuses[system] = "Resolved";
-      systemColors[system] = "#40C110"; // Fixed alerts in green
-    }
+          return [newAlert, ...updatedAlerts];
+        });
+      } catch (error) {
+        console.error('Failed to process alert message:', error);
+      }
+    });
   });
 
-  // Generate the status items dynamically
-  const statusItems = Object.keys(defaultStatus).map((system) => ({
-    title: system,
-    status: systemStatuses[system],
-    icon: systemIcons[system],
-    color: systemColors[system] || "#40C110", // Default to green for normal status
-  }));
+  return () => {
+    stompClient.disconnect();
+  };
+}, []);
+
+useEffect(() => {
+  const interval = setInterval(() => {
+    setLastUpdated((prevTimes) => {
+      const now = Date.now();
+      const updatedTimes = { ...prevTimes };
+
+      // Reset systems that haven't been updated in 30 seconds
+      Object.keys(updatedTimes).forEach((system) => {
+        if (now - updatedTimes[system] > 10000) {
+          delete updatedTimes[system]; // Remove from lastUpdated
+          setAlerts((prevAlerts) =>
+            prevAlerts.filter((alert) => alert.shipSystem !== system)
+          );
+        }
+      });
+
+      return updatedTimes;
+    });
+  }, 1000); // Check every second
+
+  return () => clearInterval(interval);
+}, []);
+
+const defaultStatus = {
+  "LIFE SUPPORT": "Normal",
+  "SURROUNDINGS AND NAVIGATION": "No threats detected",
+  "VENTILATION": "Clear",
+  "THERMAL SYSTEM": "Normal",
+  "COMMUNICATIONS": "Stable",
+  "POWER SYSTEM": "Battery level: Normal",
+};
+
+const systemIcons = {
+  "LIFE SUPPORT": faHeartbeat,
+  "SURROUNDINGS AND NAVIGATION": faGlobe,
+  "VENTILATION": faFan,
+  "THERMAL SYSTEM": faThermometerHalf,
+  "POWER SYSTEM": faBatteryHalf,
+  "COMMUNICATIONS": faSatelliteDish,
+};
+
+const systemStatuses = { ...defaultStatus };
+const systemColors = {};
+
+alerts.forEach((alert) => {
+  const system = alert.shipSystem.replace("_", " ").toUpperCase();
+  if (alert.priority === "HIGH") {
+    systemStatuses[system] = "Critical Issue";
+    systemColors[system] = "rgb(217, 35, 35)";
+  } else if (alert.priority === "MEDIUM") {
+    systemStatuses[system] = "Warning";
+    systemColors[system] = "#ffa500";
+  } else if (alert.priority === "LOW") {
+    systemStatuses[system] = "Needs attention";
+    systemColors[system] = "#d8ba32";
+  } else if (alert.priority === "FIXED") {
+    systemStatuses[system] = "Resolved";
+    systemColors[system] = "#40C110";
+  }
+});
+
+// Generate status items dynamically
+const statusItems = Object.keys(defaultStatus).map((system) => ({
+  title: system,
+  status: systemStatuses[system],
+  icon: systemIcons[system],
+  color: systemColors[system] || "#40C110",
+}));
+
 
   return (
     <div className="status-section">
@@ -86,7 +129,7 @@ function Status() {
           key={index}
           className="status-item"
         >
-          <span className="status-icon" style={{ color: item.color }}>
+          <span className="status-icon" style={{ color: '#9499C3' }}>
             <FontAwesomeIcon icon={item.icon} />
           </span>
           <strong style={{ color: item.color }}>{item.title}</strong><br />

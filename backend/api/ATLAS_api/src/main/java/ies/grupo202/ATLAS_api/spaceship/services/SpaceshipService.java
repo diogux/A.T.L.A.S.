@@ -1,32 +1,30 @@
 package ies.grupo202.ATLAS_api.spaceship.services;
 
-import lombok.AllArgsConstructor;
-import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
-import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
-import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
-import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
-import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
-import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
-import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
-import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
-import jakarta.annotation.PostConstruct;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Optional;
-import java.util.Map;
-import java.util.HashMap;
-
-//import org.springframework.cglib.core.Local;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-//import java.time.format.DateTimeFormatter;
-
-import java.util.stream.Collectors;
+import ies.grupo202.ATLAS_api.spaceship.entities.Alert;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
+import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
+import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
+import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
+import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipSensorDataRepository;
+import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
@@ -170,113 +168,131 @@ public class SpaceshipService {
         return sensorData.get(sensorData.size() - 1);
     }
     
-    // public void checkSpaceshipStatus(Long id) {
-    //     Spaceship spaceship = getSpaceshipById(id);
-    //     List<SpaceshipSensorData> sensorData = spaceship.getSensorData();
-    //     if (!sensorData.isEmpty()) {
-            
-    //         // Get the latest sensor data
-    //         SpaceshipSensorData latestSensorData = sensorData.get(sensorData.size() - 1);
-            
-    //         // Define normal ranges for each sensor
-    //         final Map<String, Map<String, Double>> NORMAL_RANGES = new HashMap<>();
-    //         NORMAL_RANGES.put("cabinTemperature", Map.of("min", 17.0, "max", 28.0));
-    //         NORMAL_RANGES.put("cabinPressure", Map.of("min", 0.95, "max", 1.15));
-    //         NORMAL_RANGES.put("co2Level", Map.of("min", 320.0, "max", 480.0));
-    //         NORMAL_RANGES.put("ppo2Level", Map.of("min", 20.0, "max", 23.0));
-    //         NORMAL_RANGES.put("intTemperature", Map.of("min", 12.0, "max", 33.0));
-    //         NORMAL_RANGES.put("extTemperature", Map.of("min", -90.0, "max", 40.0));
-    //         NORMAL_RANGES.put("humidity", Map.of("min", 25.0, "max", 75.0));
-    //         NORMAL_RANGES.put("battery", Map.of("min", 30.0, "max", 95.0));
-    //         NORMAL_RANGES.put("velocity", Map.of("min", 2000.0, "max", 7000.0));
-    //         NORMAL_RANGES.put("altitude", Map.of("min", 500.0, "max", 300000.0));
-    //         NORMAL_RANGES.put("apogee", Map.of("min", 400.0, "max", 450000.0));
-    //         NORMAL_RANGES.put("perigee", Map.of("min", 250.0, "max", 250000.0));
-    //         NORMAL_RANGES.put("inclination", Map.of("min", 10.0, "max", 170.0));
-    //         NORMAL_RANGES.put("range", Map.of("min", 150.0, "max", 4500.0));
-        
-    //         // Check each sensor value against its normal range and create alerts if necessary
-    //         checkAndCreateAlert(id, ShipSystem.THERMAL_SYSTEM, "Cabin Temperature" , latestSensorData.getCabinTemperature(), NORMAL_RANGES.get("cabinTemperature"));
-    //         checkAndCreateAlert(id, ShipSystem.LIFE_SUPPORT, "Cabin Pressure", latestSensorData.getCabinPressure(), NORMAL_RANGES.get("cabinPressure"));
-    //         checkAndCreateAlert(id, ShipSystem.LIFE_SUPPORT, "CO2 Level", latestSensorData.getCo2Level(), NORMAL_RANGES.get("co2Level"));
-    //         checkAndCreateAlert(id, ShipSystem.LIFE_SUPPORT, "PPO2 Level", latestSensorData.getPpo2Level(), NORMAL_RANGES.get("ppo2Level"));
-    //         checkAndCreateAlert(id, ShipSystem.THERMAL_SYSTEM, "Internal Temperature", latestSensorData.getIntTemperature(), NORMAL_RANGES.get("intTemperature"));
-    //         checkAndCreateAlert(id, ShipSystem.SURROUNDINGS, "External Temperature", latestSensorData.getExtTemperature(), NORMAL_RANGES.get("extTemperature"));
-    //         checkAndCreateAlert(id, ShipSystem.LIFE_SUPPORT, "Humidity", latestSensorData.getHumidity(), NORMAL_RANGES.get("humidity"));
-    //         checkAndCreateAlert(id, ShipSystem.POWER_SYSTEM, "Battery", latestSensorData.getBattery(), NORMAL_RANGES.get("battery"));
-    //         checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Velocity", latestSensorData.getVelocity(), NORMAL_RANGES.get("velocity"));
-    //         checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Altitude", latestSensorData.getAltitude(), NORMAL_RANGES.get("altitude"));
-    //         checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Apogee", latestSensorData.getApogee(), NORMAL_RANGES.get("apogee"));
-    //         checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Perigee", latestSensorData.getPerigee(), NORMAL_RANGES.get("perigee"));
-    //         checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Inclination", latestSensorData.getInclination(), NORMAL_RANGES.get("inclination"));
-    //         checkAndCreateAlert(id, ShipSystem.NAVIGATION_SYSTEM, "Range", latestSensorData.getRange(), NORMAL_RANGES.get("range"));
-    //     }
-    // }
+    public List<Alert> checkSpaceshipStatus(Long spaceshipId, SpaceshipSensorData sensorData) {
+        List<Alert> alerts = new ArrayList<>();
+    
+        // Define normal ranges for each sensor
+        final Map<String, Map<String, Double>> NORMAL_RANGES = new HashMap<>();
+        NORMAL_RANGES.put("cabinTemperature", Map.of("min", 17.0, "max", 28.0));
+        NORMAL_RANGES.put("cabinPressure", Map.of("min", 0.95, "max", 1.50));
+        NORMAL_RANGES.put("co2Level", Map.of("min", 320.0, "max", 480.0));
+        NORMAL_RANGES.put("ppo2Level", Map.of("min", 20.0, "max", 23.0));
+        NORMAL_RANGES.put("intTemperature", Map.of("min", 12.0, "max", 33.0));
+        NORMAL_RANGES.put("extTemperature", Map.of("min", -90.0, "max", 40.0));
+        NORMAL_RANGES.put("humidity", Map.of("min", 25.0, "max", 75.0));
+        NORMAL_RANGES.put("battery", Map.of("min", 30.0, "max", 95.0));
+        NORMAL_RANGES.put("velocity", Map.of("min", 2000.0, "max", 7000.0));
+        NORMAL_RANGES.put("altitude", Map.of("min", 500.0, "max", 30000.0));
+        NORMAL_RANGES.put("apogee", Map.of("min", 400.0, "max", 300000.0));
+        NORMAL_RANGES.put("perigee", Map.of("min", 250.0, "max", 250000.0));
+        NORMAL_RANGES.put("inclination", Map.of("min", 10.0, "max", 130.0));
+        NORMAL_RANGES.put("range", Map.of("min", 150.0, "max", 2000.0));
+    
+        // Map each sensor name to the corresponding getter and ShipSystem
+        Map<String, ShipSystem> sensorToSystemMap = new HashMap<>();
+        sensorToSystemMap.put("cabinTemperature", ShipSystem.THERMAL_SYSTEM);
+        sensorToSystemMap.put("cabinPressure", ShipSystem.VENTILATION);
+        sensorToSystemMap.put("co2Level", ShipSystem.VENTILATION);
+        sensorToSystemMap.put("ppo2Level", ShipSystem.VENTILATION);
+        sensorToSystemMap.put("intTemperature", ShipSystem.THERMAL_SYSTEM);
+        sensorToSystemMap.put("extTemperature", ShipSystem.THERMAL_SYSTEM);
+        sensorToSystemMap.put("humidity", ShipSystem.VENTILATION);
+        sensorToSystemMap.put("battery", ShipSystem.POWER_SYSTEM);
+        sensorToSystemMap.put("velocity", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("altitude", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("apogee", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("perigee", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("inclination", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+        sensorToSystemMap.put("range", ShipSystem.SURROUNDINGS_AND_NAVIGATION);
+    
+        // Iterate over each sensor and check its value against normal ranges
+        for (Map.Entry<String, Map<String, Double>> entry : NORMAL_RANGES.entrySet()) {
+            String sensor = entry.getKey();
+            Map<String, Double> range = entry.getValue();
+    
+            // Retrieve the value of the sensor dynamically
+            double value;
+            try {
+                value = (double) SpaceshipSensorData.class
+                        .getMethod("get" + Character.toUpperCase(sensor.charAt(0)) + sensor.substring(1))
+                        .invoke(sensorData);
+            } catch (Exception e) {
+                throw new RuntimeException("Error reading sensor value: " + sensor, e);
+            }
+    
+            // Get the associated ship system
+            ShipSystem shipSystem = sensorToSystemMap.get(sensor);
+    
+            // Create alerts if the value is out of range
+            Alert a =  checkAndCreateAlert(spaceshipId, shipSystem, sensor, value, range);
+            if (a != null) {
+                alerts.add(a);
+            }
+        }
+    
+        return alerts;
+    }
+    
 
     // // Helper function to check if a value is outside the allowed range and create an alert
-    // private void checkAndCreateAlert(Long spaceshipId, ShipSystem shipSystem, String sensor ,double value, Map<String, Double> range) {
-    //     double min = range.get("min");
-    //     double max = range.get("max");
+    private Alert checkAndCreateAlert(Long spaceshipId, ShipSystem shipSystem, String sensor ,double value, Map<String, Double> range) {
+        double min = range.get("min");
+        double max = range.get("max");
 
-    //     //check the priority by how far the value is from the normal range, using the percentage of the range
-    //     double percentage = (value - min) / (max - min);
-    //     Priority priority;
-    //     if (percentage < 0.25) {
-    //         priority = Priority.LOW;
-    //     } else if (percentage < 0.5) {
-    //         priority = Priority.MEDIUM;
-    //     } else {
-    //         priority = Priority.HIGH;
-    //     }
+        //check the priority by how far the value is from the normal range, using the percentage of the range
+        double percentage = (value - min) / (max - min);
+        Priority priority;
+        if (percentage < 0.25) {
+            priority = Priority.LOW;
+        } else if (percentage < 0.75) {
+            priority = Priority.MEDIUM;
+        } else {
+            priority = Priority.HIGH;
+        }
         
-    //     // If the value is outside the range, create an alert
-    //     if (value < min) {
-    //         createAlert(spaceshipId, priority, "TO BE FIXED", shipSystem, sensor + " is below the normal range, should be above " + min);
-    //     } else if (value > max) {
-    //         createAlert(spaceshipId, priority, "TO BE FIXED", shipSystem, sensor + " is above the normal range, should be below " + max);
-    //     }
+        // If the value is outside the range, create an alert
+        Alert alert = null;
+        if (value < min) {
+            alert = createAlert(spaceshipId, priority, "TO BE FIXED", shipSystem, sensor + " is below the normal range, should be above " + min);
+        } else if (value > max) {
+            alert = createAlert(spaceshipId, priority, "TO BE FIXED", shipSystem, sensor + " is above the normal range, should be below " + max);
+        }
+        return alert;
 
-    //     //after 60 seconds, stabilize the value and emit an alert that the value is stable
-    //     // try {
-    //     //     Thread.sleep(10000);
-    //     // } catch (InterruptedException e) {
-    //     //     e.printStackTrace();
-    //     // } finally {
-    //     //     stabilizeValue(spaceshipId, shipSystem, sensor, value, range);
-    //     // }
-
-    // }
-
-    // // Helper function to create an alert
-    // private void createAlert(Long spaceshipId, Priority priority, String status, ShipSystem shipSystem, String cause) {
-    //     Alert alert = new Alert();
-    //     alert.setSpaceship(getSpaceshipById(spaceshipId));
-    //     alert.setPriority(priority);
-    //     alert.setStatus(status);
-    //     alert.setShipSystem(shipSystem);
-    //     alert.setCause(cause);
-    //     alert.setTimestamp(LocalDateTime.now());
-    //     alert.setResolved(false);
-    //     alertRepository.save(alert);  // Save the alert to the repository
-    // }
-
-    public Alert createAlert(Long spaceshipId, Alert alert) {
-        Spaceship spaceship = getSpaceshipById(spaceshipId);
-        alert.setSpaceship(spaceship);
-        return alertRepository.save(alert);
     }
-        
-    // //stabilize the value of the sensor data and emit an alert that the value is stable
-    // private void stabilizeValue(Long spaceshipId, ShipSystem shipSystem, String sensor, double value, Map<String, Double> range) {
-    //     Priority priority = Priority.FIXED;
 
+    // Helper function to create an alert
+    private Alert createAlert(Long spaceshipId, Priority priority, String status, ShipSystem shipSystem, String cause) {
+        Alert alert = new Alert();
+        alert.setSpaceship(getSpaceshipById(spaceshipId));
+        alert.setPriority(priority);
+        alert.setStatus(status);
+        alert.setShipSystem(shipSystem);
+        alert.setCause(cause);
+        alert.setTimestamp(LocalDateTime.now());
+        alert.setResolved(false);
+        alertRepository.save(alert);  // Save the alert to the repository
+        return alert;
+    }
+
+    // public Alert createAlert(Long spaceshipId, Alert alert) {
+    //     Spaceship spaceship = getSpaceshipById(spaceshipId);
+    //     alert.setSpaceship(spaceship);
+    //     return alertRepository.save(alert);
+    // }
+        
+    //stabilize the value of the sensor data and emit an alert that the value is stable
+    // private Alert stabilizeValue(Long spaceshipId, ShipSystem shipSystem, String sensor, double value, Map<String, Double> range) {
+    //     Priority priority = Priority.FIXED;
+    //     Alert alert = null;
     //     //set the value to a random value within the normal range
     //     double min = range.get("min");
     //     double max = range.get("max");
     //     double stabilizedValue = Math.random() * (max - min) + min;
 
     //     //create an alert that the value is stable
-    //     createAlert(spaceshipId, priority, "FIXED", shipSystem, sensor + " is now stable at " + stabilizedValue);
+    //     alert = createAlert(spaceshipId, priority, "FIXED", shipSystem, sensor + " is now stable at " + stabilizedValue);
+    //     return alert;
     // }
 
     public List<Alert> getAlerts(Long id) {
@@ -295,6 +311,29 @@ public class SpaceshipService {
                 .filter(data -> !data.getTimestamp().isBefore(start) && !data.getTimestamp().isAfter(end))
                 .collect(Collectors.toList());
 
+    }
+
+    @Transactional
+    public void cleanupOldSensorData() {
+        int MAX_RECORDS = 5000;
+        int BATCH_SIZE = 500;
+
+        long totalRecords = spaceshipSensorDataRepository.count();
+        
+        System.out.println("total sensor data = " + totalRecords); 
+
+        if (totalRecords > MAX_RECORDS) {
+            Pageable pageable = PageRequest.of(0, BATCH_SIZE); 
+            List<Long> oldestIds = spaceshipSensorDataRepository.findOldestIdsToRemove(pageable);
+            System.out.println("ids to remove: ");
+            System.out.println(oldestIds);
+
+            if (!oldestIds.isEmpty()) {
+                System.out.println("vai entrar no delete geral");
+                spaceshipSensorDataRepository.deleteAllByIdInBatch(oldestIds);
+                System.out.println("passou pelo delete geral");
+            }
+        }
     }
 
 }

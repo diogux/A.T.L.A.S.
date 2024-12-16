@@ -4,6 +4,7 @@ import ies.grupo202.ATLAS_api.spaceship.entities.MessageLog;
 import ies.grupo202.ATLAS_api.spaceship.entities.Spaceship;
 import ies.grupo202.ATLAS_api.spaceship.repositories.MessageLogRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
+import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
 
 import org.springframework.stereotype.Service;
@@ -17,6 +18,20 @@ public class MessageLogService {
 
     private MessageLogRepository messageLogRepository;
     private SpaceshipRepository spaceshipRepository;
+
+    // Create a default message log on init
+    @PostConstruct
+    public void init() {
+        createDefaultMessageLog();
+    }
+
+    public void createDefaultMessageLog() {
+        if (messageLogRepository.count() == 0) {
+            MessageLog messageLog = new MessageLog();
+            messageLog.setSpaceship(spaceshipRepository.findAll().get(0));
+            messageLogRepository.save(messageLog);
+        }
+    }
 
     public MessageLog createMessageLog(Long spaceship_id, MessageLog messageLog) {
         Spaceship spaceship = getSpaceshipById(spaceship_id);

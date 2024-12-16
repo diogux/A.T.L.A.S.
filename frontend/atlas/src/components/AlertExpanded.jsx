@@ -19,10 +19,10 @@ const AlertExpanded = ({ alert, onClose }) => {
     switch (shipSystem) {
       case "LIFE_SUPPORT":
         return "Life Support";
-      case "SURROUNDINGS":
-        return "Surroundings";
-      case "NAVIGATION_SYSTEM":
-        return "Navigation System";
+      case "SURROUNDINGS_AND_NAVIGATION":
+        return "Surroundings and Navigation";
+      case "VENTILATION":
+        return "Ventilation";
       case "THERMAL_SYSTEM":
         return "Thermal System";
       case "POWER_SYSTEM":

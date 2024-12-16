@@ -1,25 +1,24 @@
 package ies.grupo202.ATLAS_api.astronaut.controllers;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-
 
 import ies.grupo202.ATLAS_api.astronaut.entities.Astronaut;
 import ies.grupo202.ATLAS_api.astronaut.entities.VitalSigns;
 import ies.grupo202.ATLAS_api.astronaut.services.AstronautService;
-import ies.grupo202.ATLAS_api.spaceship.entities.SpaceshipSensorData;
-
-import java.util.List;
-import org.springframework.web.bind.annotation.CrossOrigin;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+ 
 
 @RestController
 @RequestMapping("/api/v1/astronaut")
@@ -67,9 +66,9 @@ public class AstronautController {
     @ApiResponse(responseCode = "200", description = "Vital signs found")
     @ApiResponse(responseCode = "404", description = "Vital signs not found")
     @GetMapping("/vitalSigns/{id}")
-    public ResponseEntity<VitalSigns> getVitalSignsById(@PathVariable Long id) {
-        VitalSigns vitalSigns = astronautService.getVitalSignsById(id);
-        return vitalSigns != null ? ResponseEntity.ok(vitalSigns) : ResponseEntity.badRequest().build();
+    public ResponseEntity<List<VitalSigns>> getVitalSignsById(@PathVariable Long id) {
+        List<VitalSigns> vitalSigns = astronautService.getVitalSignsById(id);
+        return vitalSigns.isEmpty() ? ResponseEntity.notFound().build() : ResponseEntity.ok(vitalSigns);
     }
 
     @Operation(summary = "Create new vital signs")
@@ -80,4 +79,11 @@ public class AstronautController {
         VitalSigns saved_vitalSigns = astronautService.createVitalSigns(id,vitalSigns);
         return new ResponseEntity<>(saved_vitalSigns, HttpStatus.CREATED);
     }
+
+    @DeleteMapping("/vitalSigns/cleanup")
+    public ResponseEntity<String> cleanupOldVitalSigns() {
+        astronautService.cleanupOldVitalSigns();
+        return ResponseEntity.ok().build();
+    }
+
 }

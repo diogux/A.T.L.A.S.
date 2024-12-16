@@ -1,5 +1,9 @@
 package ies.grupo202.ATLAS_api.user.config;
 
+import java.util.Arrays;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -13,10 +17,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.beans.factory.annotation.Value;
-
-import java.util.List;
-import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
@@ -44,8 +44,10 @@ public class SecurityConfiguration {
                 .cors((cors) -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(
                         req -> req.requestMatchers(
-                                "/auth/**",
-                                "/ws/**"
+                                "/api/v1/auth/**",
+                                "/ws/**",
+                                "/swagger-ui/**",
+                                "/api-docs/**"
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()

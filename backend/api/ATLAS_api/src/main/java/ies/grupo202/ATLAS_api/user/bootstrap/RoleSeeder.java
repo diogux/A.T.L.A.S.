@@ -1,13 +1,16 @@
 package ies.grupo202.ATLAS_api.user.bootstrap;
 
-import ies.grupo202.ATLAS_api.user.entities.Role;
-import ies.grupo202.ATLAS_api.user.entities.RoleEnum;
-import ies.grupo202.ATLAS_api.user.repositories.RoleRepository;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import ies.grupo202.ATLAS_api.user.entities.Role;
+import ies.grupo202.ATLAS_api.user.entities.RoleEnum;
+import ies.grupo202.ATLAS_api.user.repositories.RoleRepository;
 
 @Component
 public class RoleSeeder implements ApplicationListener<ContextRefreshedEvent> {
@@ -24,12 +27,11 @@ public class RoleSeeder implements ApplicationListener<ContextRefreshedEvent> {
     }
 
     private void loadRoles() {
-        RoleEnum[] roleNames = new RoleEnum[] { RoleEnum.CEO, RoleEnum.ASTRONAUT, RoleEnum.DIRECTOR, RoleEnum.ENGINEER };
+        RoleEnum[] roleNames = new RoleEnum[] { RoleEnum.CEO, RoleEnum.FLIGHT_DIRECTOR, RoleEnum.ASTRONAUT };
         Map<RoleEnum, String> roleDescriptionMap = Map.of(
             RoleEnum.CEO, "CEO role",
-            RoleEnum.ASTRONAUT, "Astronaut role",
-            RoleEnum.DIRECTOR, "Director role",
-            RoleEnum.ENGINEER, "Engineer role"
+            RoleEnum.FLIGHT_DIRECTOR, "Flight Director role",
+            RoleEnum.ASTRONAUT, "Astronaut role"
         );
 
         Arrays.stream(roleNames).forEach((roleName) -> {
