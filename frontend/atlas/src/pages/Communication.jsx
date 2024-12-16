@@ -29,7 +29,6 @@ function App() {
   const [userMessages, setUserMessages] = useState([]);
   const [systemMessages, setSystemMessages] = useState(() => {
     const localStorageMessages = localStorage.getItem("SystemMessages");
-    console.log("local storage system messages:", JSON.parse(localStorageMessages));
     return localStorageMessages ? JSON.parse(localStorageMessages) : [];
   });
   const [searchTerm, setSearchTerm] = useState("");
@@ -42,7 +41,6 @@ function App() {
     try {
       const data = await getAllAstronauts();
       setAstronauts(data);
-      console.log("Astronauts:", data);
     } catch (error) {
       console.error("Error fetching astronauts:", error);
     }
@@ -116,7 +114,6 @@ function App() {
       stompClient.subscribe("/topic/messages", (message) => {
         try {
           const parsedMessage = JSON.parse(message.body);
-          console.log("Received message:", parsedMessage);
   
           if (parsedMessage) {
             if (parsedMessage.sender_id !== 0) {
@@ -130,7 +127,6 @@ function App() {
             } else {
               const localSystemMessages = JSON.parse(localStorage.getItem("SystemMessages")) || [];
               localSystemMessages.push(parsedMessage);
-              console.log("Local system messages:", localSystemMessages);
               if (localSystemMessages.length > numSystemMessages) {
                 const localSystemMessages = localSystemMessages.shift();
               }
@@ -189,7 +185,6 @@ function App() {
                 yAxis={[{
                   colorMap: {
                     type: 'piecewise',
-                    // Limits definied in MessageConsumer.java
                     thresholds: [1000, 1200, 1500],
                     colors: ['blue', 'yellow', 'orange', 'red'],
                   }
