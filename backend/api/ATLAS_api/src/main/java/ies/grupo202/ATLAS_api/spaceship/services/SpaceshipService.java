@@ -177,7 +177,7 @@ public class SpaceshipService {
         NORMAL_RANGES.put("cabinPressure", Map.of("min", 0.95, "max", 1.50));
         NORMAL_RANGES.put("co2Level", Map.of("min", 320.0, "max", 480.0));
         NORMAL_RANGES.put("ppo2Level", Map.of("min", 20.0, "max", 23.0));
-        NORMAL_RANGES.put("intTemperature", Map.of("min", 12.0, "max", 33.0));
+        NORMAL_RANGES.put("intTemperature", Map.of("min", 12.0, "max", 30.0));
         NORMAL_RANGES.put("extTemperature", Map.of("min", -90.0, "max", 40.0));
         NORMAL_RANGES.put("humidity", Map.of("min", 25.0, "max", 75.0));
         NORMAL_RANGES.put("battery", Map.of("min", 30.0, "max", 95.0));

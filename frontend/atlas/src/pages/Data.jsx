@@ -83,6 +83,7 @@ function Data() {
                                 ...prevData.timestamps.slice(-maxPoints + 1),
                                 new Date(data.timestamp)
                             ];
+                            localStorage.setItem("selectedSeries", JSON.stringify(selectedSeries));
                             return updatedData;
                         });
                     }
@@ -102,10 +103,10 @@ function Data() {
         };
     }, []);
 
-    useEffect(() => {
-        // Save selectedSeries to localStorage whenever it changes
-        localStorage.setItem("selectedSeries", JSON.stringify(selectedSeries));
-    }, [selectedSeries]);
+    // useEffect(() => {
+    //     // Save selectedSeries to localStorage whenever it changes
+    //     localStorage.setItem("selectedSeries", JSON.stringify(selectedSeries));
+    // }, [selectedSeries]);
 
     const commonAxisStyle = {
         [`.${axisClasses.root}`]: {
