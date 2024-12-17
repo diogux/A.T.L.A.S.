@@ -44,32 +44,32 @@ function Navbar() {
       <ul className="navbar-links">
         <li className={location.pathname === "/home" ? "active" : ""}>
           <Link to="/home" className={checkRoleAccess("/home") ? "" : "disabled"}>
-            <FontAwesomeIcon icon={faTachometerAlt} className="nav-icon" /><br/> OVERVIEW
+            <FontAwesomeIcon icon={faTachometerAlt} className="nav-icon" /><br/> <strong> OVERVIEW </strong>
           </Link>
         </li>
         <li className={location.pathname === "/crew" ? "active" : ""}>
           <Link to="/crew" className={checkRoleAccess("/crew") ? "" : "disabled"}>
-            <FontAwesomeIcon icon={faUserAstronaut} className="nav-icon" /><br/> CREW
+            <FontAwesomeIcon icon={faUserAstronaut} className="nav-icon" /><br/> <strong> CREW </strong>
           </Link>
         </li>
         <li className={location.pathname === "/communication" ? "active" : ""}>
           <Link to="/communication" className={checkRoleAccess("/communication") ? "" : "disabled"}>
-            <FontAwesomeIcon icon={faSatellite} className="nav-icon" /><br/> COMMS
+            <FontAwesomeIcon icon={faSatellite} className="nav-icon" /><br/> <strong> COMMS </strong>
           </Link>
         </li>
         <li className={location.pathname === "/alerts" ? "active" : ""}>
           <Link to="/alerts" className={checkRoleAccess("/alerts") ? "" : "disabled"}>
-            <FontAwesomeIcon icon={faBell} className="nav-icon" /><br/> ALERTS
+            <FontAwesomeIcon icon={faBell} className="nav-icon" /><br/> <strong> ALERTS </strong>
           </Link>
         </li>
         <li className={location.pathname === "/reports" ? "active" : ""}>
           <Link to="/reports" className={checkRoleAccess("/reports") ? "" : "disabled"}>
-            <FontAwesomeIcon icon={faFileAlt} className="nav-icon" /><br/> REPORTS
+            <FontAwesomeIcon icon={faFileAlt} className="nav-icon" /><br/> <strong>REPORTS </strong>
           </Link>
         </li>
         <li className={location.pathname === "/data" ? "active" : ""}>
           <Link to="/data" className={checkRoleAccess("/data") ? "" : "disabled"}>
-            <FontAwesomeIcon icon={faDatabase} className="nav-icon" /><br/> DATA
+            <FontAwesomeIcon icon={faDatabase} className="nav-icon" /><br/> <strong> DATA </strong>
           </Link>
         </li>
       </ul>
