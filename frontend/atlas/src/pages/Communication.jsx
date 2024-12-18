@@ -9,10 +9,14 @@ import { axisClasses } from "@mui/x-charts/ChartsAxis";
 import UserProfile from "../components/UserProfile";
 import Logout from "../components/Logout";
 import {
-  getMessages,
-  getMessagesByMatchingSubstring,
-  getMessagesBySenderName,
-  getMessagesByMatchingSubstringAndSender,
+  // getMessages,
+  // getMessagesByMatchingSubstring,
+  // getMessagesBySenderName,
+  // getMessagesByMatchingSubstringAndSender,
+  getNLatestMessages,
+  getNLatestMessagesByMatchingSubstring,
+  getNLatestMessagesBySenderName,
+  getNLatestMessagesByMatchingSubstringAndSender,
   getNLatestSystemMessages
 } from "../api/communication-consumer";
 import { getAllAstronauts } from "../api/astronauts-consumer";
@@ -35,7 +39,8 @@ function App() {
   const [astronauts, setAstronauts] = useState([]);
   const [selectedAstronaut, setSelectedAstronaut] = useState("All Astronauts");
   const interval = 3000;
-  const numSystemMessages = 8;     
+  const numSystemMessages = 8;   
+  const numUserMessages = 30;  
   // Fetch all astronauts once
   const fetchAstronauts = async () => {
     try {
@@ -64,14 +69,14 @@ function App() {
       let systemMsgs;
 
       if (astronautName === "All Astronauts" && !term) {
-        userMsgs = await getMessages(1);
+        userMsgs = await getNLatestMessages(1, numUserMessages);
         userMsgs = userMsgs.filter((message) => message.sender !== null);
       } else if (astronautName === "All Astronauts") {
-        userMsgs = await getMessagesByMatchingSubstring(1, term);
+        userMsgs = await getNLatestMessagesByMatchingSubstring(1, numUserMessages, term);
       } else if (!term) {
-        userMsgs = await getMessagesBySenderName(1, astronautName);
+        userMsgs = await getNLatestMessagesBySenderName(1, numUserMessages, astronautName);
       } else {
-        userMsgs = await getMessagesByMatchingSubstringAndSender(1, astronautName, term);
+        userMsgs = await getNLatestMessagesByMatchingSubstringAndSender(1, numUserMessages, astronautName, term);
       }
 
       systemMsgs = await getNLatestSystemMessages(1, numSystemMessages);
@@ -188,6 +193,13 @@ function App() {
                     colors: ['blue', 'yellow', 'orange', 'red'],
                   }
                 }]}
+                slotProps={{
+                  legend: {
+                    labelStyle: {
+                      fill: 'white',
+                    },
+                  },
+                  }}
                 width={800}
                 height={300}
                 grid={{ vertical: true, horizontal: true }}

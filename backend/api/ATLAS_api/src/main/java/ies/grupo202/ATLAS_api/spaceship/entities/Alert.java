@@ -4,7 +4,6 @@ import ies.grupo202.ATLAS_api.spaceship.entities.Enums.Priority;
 import ies.grupo202.ATLAS_api.spaceship.entities.Enums.ShipSystem;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,14 +20,13 @@ import java.time.LocalDateTime;
 @Table(name = "spaceship_alerts")
 
 public class Alert {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    
     @ManyToOne(optional = false, fetch = FetchType.LAZY) // Not sure if lazy is correct
-    @JoinColumn(name = "spaceship_id",referencedColumnName = "id" ,nullable = false)
+    @JoinColumn(name = "spaceship_id", referencedColumnName = "id", nullable = false)
     @JsonBackReference
     private Spaceship spaceship;
 
@@ -49,4 +47,18 @@ public class Alert {
 
     @Column(nullable = false)
     private boolean resolved;
+
+    @Override
+    public String toString() {
+        return "Alert{" +
+                "id=" + id +
+                ", spaceship=" + spaceship +
+                ", priority=" + priority +
+                ", status='" + status + '\'' +
+                ", shipSystem=" + shipSystem +
+                ", cause='" + cause + '\'' +
+                ", timestamp=" + timestamp +
+                ", resolved=" + resolved +
+                '}';
+    }
 }

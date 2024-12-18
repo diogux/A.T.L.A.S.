@@ -139,14 +139,16 @@ public class MessageController {
     public ResponseEntity<List<Message>> getMessagesBySenderContaining(@RequestParam String sender,
             @RequestParam String substring) {
         List<Message> messages = messageService.getMessagesBySenderName(sender);
+
         messages.removeIf(message -> !message.getMessage().contains(substring));
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
+    // ------------------- System Message Endpoints -------------------
     @Operation(summary = "Get system messages, for a given messageLog", description = "Return all messages sent by the system (sender is null)")
     @ApiResponse(responseCode = "200", description = "Messages found")
     @ApiResponse(responseCode = "404", description = "Messages not found")
-    @GetMapping("/messages/{id}/system")
+    @GetMapping("/{id}/messages/system")
     public ResponseEntity<List<Message>> getSystemMessagesByMessageLogId(@PathVariable Long id) {
         List<Message> messages = messageService.getMessagesByMessageLogId(id);
         messages.removeIf(message -> message.getSender() != null);
@@ -156,11 +158,75 @@ public class MessageController {
     @Operation(summary = "Get the n latest system messages for a given messageLog", description = "Return the n latest messages sent by the system (sender is null)")
     @ApiResponse(responseCode = "200", description = "Messages found")
     @ApiResponse(responseCode = "404", description = "Messages not found")
-    @GetMapping("/messages/{id}/system/latest")
+    @GetMapping("/{id}/messages/system/latest")
     public ResponseEntity<List<Message>> getLatestSystemMessagesByMessageLogId(@PathVariable Long id,
             @RequestParam int n) {
         List<Message> messages = messageService.getMessagesByMessageLogId(id);
         messages.removeIf(message -> message.getSender() != null);
+        if (messages.size() > n) {
+            messages = messages.subList(messages.size() - n, messages.size());
+        }
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+    // ------------------------------------------------------------
+
+    // Same endpoints but working for the N latest messages in the system, linked to
+    // a specific message log.
+    @Operation(summary = "Get N latest messages in a messageLog")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/{id}/messages/latest")
+    public ResponseEntity<List<Message>> getLatestMessagesByMessageLogId(@PathVariable Long id, @RequestParam int n) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        // If there are more than n messages, return the last n
+        if (messages.size() > n) {
+            messages = messages.subList(messages.size() - n, messages.size());
+        }
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get N latest messages containing a substring, in a messageLog", description = "Given a substring, return the N latest messages containing it")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/{id}/messages/latest/search")
+    public ResponseEntity<List<Message>> getLatestMessagesByMessageLogIdContaining(@PathVariable Long id,
+            @RequestParam String substring, @RequestParam int n) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        String lowerCaseSubstring = substring.toLowerCase();
+        messages.removeIf(message -> !message.getMessage().toLowerCase().contains(lowerCaseSubstring));
+        if (messages.size() > n) {
+            messages = messages.subList(messages.size() - n, messages.size());
+        }
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get N latest messages by sender, in a messageLog", description = "Given a sender, return the N latest messages sent by it")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/{id}/messages/latest/sender")
+    public ResponseEntity<List<Message>> getLatestMessagesByMessageLogIdAndSender(@PathVariable Long id,
+            @RequestParam String sender, @RequestParam int n) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        if (sender != null) {
+            messages.removeIf(message -> message.getSender() == null || !message.getSender().getName().equals(sender));
+        }
+        if (messages.size() > n) {
+            messages = messages.subList(messages.size() - n, messages.size());
+        }
+        return new ResponseEntity<>(messages, HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get N latest messages by sender, containing a substring, in a messageLog", description = "Given a sender and a substring, return the N latest messages sent by the sender containing the substring, inside the given message Log")
+    @ApiResponse(responseCode = "200", description = "Messages found")
+    @ApiResponse(responseCode = "404", description = "Messages not found")
+    @GetMapping("/{id}/messages/latest/sender/search")
+    public ResponseEntity<List<Message>> getLatestMessagesByMessageLogIdAndSenderContaining(@PathVariable Long id,
+            @RequestParam String sender, @RequestParam String substring, @RequestParam int n) {
+        List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        String lowerCaseSubstring = substring.toLowerCase();
+        messages.removeIf(
+                message -> message.getSender() == null || !message.getSender().getName().equals(sender)
+                        || !message.getMessage().toLowerCase().contains(lowerCaseSubstring));
         if (messages.size() > n) {
             messages = messages.subList(messages.size() - n, messages.size());
         }

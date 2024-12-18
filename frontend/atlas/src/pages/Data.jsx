@@ -83,6 +83,7 @@ function Data() {
                                 ...prevData.timestamps.slice(-maxPoints + 1),
                                 new Date(data.timestamp)
                             ];
+                            localStorage.setItem("selectedSeries", JSON.stringify(selectedSeries));
                             return updatedData;
                         });
                     }
@@ -102,10 +103,10 @@ function Data() {
         };
     }, []);
 
-    useEffect(() => {
-        // Save selectedSeries to localStorage whenever it changes
-        localStorage.setItem("selectedSeries", JSON.stringify(selectedSeries));
-    }, [selectedSeries]);
+    // useEffect(() => {
+    //     // Save selectedSeries to localStorage whenever it changes
+    //     localStorage.setItem("selectedSeries", JSON.stringify(selectedSeries));
+    // }, [selectedSeries]);
 
     const commonAxisStyle = {
         [`.${axisClasses.root}`]: {
@@ -167,6 +168,13 @@ function Data() {
                                                     color: colorPalette[0],
                                                 },
                                             ]}
+                                            slotProps={{
+                                                legend: {
+                                                  labelStyle: {
+                                                    fill: 'white',
+                                                  },
+                                                },
+                                                }}
                                             width={400}
                                             height={250}
                                             grid={{ vertical: true, horizontal: true }}
@@ -188,6 +196,13 @@ function Data() {
                                                     color: colorPalette[1],
                                                 },
                                             ]}
+                                            slotProps={{
+                                                legend: {
+                                                  labelStyle: {
+                                                    fill: 'white',
+                                                  },
+                                                },
+                                                }}
                                             width={400}
                                             height={250}
                                             grid={{ vertical: true, horizontal: true }}
@@ -211,6 +226,13 @@ function Data() {
                                                     color: colorPalette[2],
                                                 },
                                             ]}
+                                            slotProps={{
+                                                legend: {
+                                                  labelStyle: {
+                                                    fill: 'white',
+                                                  },
+                                                },
+                                                }}
                                             width={400}
                                             height={250}
                                             grid={{ vertical: true, horizontal: true }}
@@ -232,6 +254,13 @@ function Data() {
                                                     color: colorPalette[3],
                                                 },
                                             ]}
+                                            slotProps={{
+                                                legend: {
+                                                  labelStyle: {
+                                                    fill: 'white',
+                                                  },
+                                                },
+                                                }}
                                             width={400}
                                             height={250}
                                             grid={{ vertical: true, horizontal: true }}
