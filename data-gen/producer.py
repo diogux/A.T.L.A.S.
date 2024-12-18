@@ -42,7 +42,7 @@ def generate_spaceship_data():
 
     last_sensor_data["battery"] -= drain_rate
     last_sensor_data["cabinTemperature"] += random.uniform(-0.95, 0.95)
-    last_sensor_data["intTemperature"] = last_sensor_data["cabinTemperature"]  + random.uniform(-0.5, 0.5)
+    last_sensor_data["intTemperature"] += random.uniform(-0.5, 0.5)
     last_sensor_data["cabinPressure"] += random.uniform(-0.30, 0.30)
     last_sensor_data["co2Level"] += random.uniform(-5.0, 5.0)
     last_sensor_data["ppo2Level"] += random.uniform(-1.3, 1.3)
@@ -58,8 +58,8 @@ def generate_spaceship_data():
 
     # limiting values and rounding
     last_sensor_data["battery"] = round(max(0, min(100, last_sensor_data["battery"])), 2)
-    last_sensor_data["cabinTemperature"] = round(max(15.0, min(50.0, last_sensor_data["cabinTemperature"])), 2)
-    last_sensor_data["intTemperature"] = round(max(15.0, min(50.0, last_sensor_data["intTemperature"])), 2)
+    last_sensor_data["cabinTemperature"] = round(max(15.0, min(32.0, last_sensor_data["cabinTemperature"])), 2)
+    last_sensor_data["intTemperature"] = round(max(8.0, min(35.0, last_sensor_data["intTemperature"])), 2)
     last_sensor_data["ppo2Level"] = round(max(19.5, min(23.5, last_sensor_data["ppo2Level"])), 2)
     last_sensor_data["extTemperature"] = round(max(-130.0, min(70.0, last_sensor_data["extTemperature"])), 2)
     last_sensor_data["humidity"] = round(max(20.0, min(100.0, last_sensor_data["humidity"])), 2)
@@ -77,7 +77,7 @@ def generate_spaceship_data():
 last_astronaut_data = {
     "astronaut_id": 1,
     "heartRate": 65.0,
-    "bloodPressure": 100.0,
+    "bloodPressure": 95.0,
     "bodyTemperature": 37.0,
     "oxygenLevel": 95.0,
     "lastUpdate": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
@@ -89,14 +89,14 @@ def generate_astronaut_data():
     for id in range(1,5):
         last_astronaut_data["astronaut_id"] = id
         last_astronaut_data["heartRate"] += random.uniform(-1.0, 1.0)
-        last_astronaut_data["bloodPressure"] += random.uniform(-1, 1)
+        last_astronaut_data["bloodPressure"] += random.uniform(-0.5, 0.5)
         last_astronaut_data["bodyTemperature"] += random.uniform(-0.3, 0.3)
         last_astronaut_data["oxygenLevel"] += random.uniform(-0.5, 0.5)
         last_astronaut_data["lastUpdate"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
-        last_astronaut_data["heartRate"] = round(max(50.0, min(120.0, last_astronaut_data["heartRate"])), 2) # they dead fr
-        last_astronaut_data["bloodPressure"] = round(max(90.0, min(105.0, last_astronaut_data["bloodPressure"])), 2) # they dead fr
-        last_astronaut_data["bodyTemperature"] = round(max(36.0, min(38.5, last_astronaut_data["bodyTemperature"])), 2) # they dead fr
+        last_astronaut_data["heartRate"] = round(max(50.0, min(120.0, last_astronaut_data["heartRate"])), 2) 
+        last_astronaut_data["bloodPressure"] = round(max(90.0, min(105.0, last_astronaut_data["bloodPressure"])), 2) 
+        last_astronaut_data["bodyTemperature"] = round(max(36.0, min(38.5, last_astronaut_data["bodyTemperature"])), 2)
         last_astronaut_data["oxygenLevel"] = round(max(90.0, min(100.0, last_astronaut_data["oxygenLevel"])), 2) 
         data.append(last_astronaut_data.copy())
     return data
@@ -167,6 +167,7 @@ def generate_astronaut_message():
         "I can't find my pen.",
         "The toilet needs fixing... again.",
         "Please stop leaving the windows open during spacewalks. It gets chilly inside :(",
+        "I love IES <3",
     ])
     message["timestamp"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
