@@ -193,6 +193,13 @@ function App() {
                     colors: ['blue', 'yellow', 'orange', 'red'],
                   }
                 }]}
+                slotProps={{
+                  legend: {
+                    labelStyle: {
+                      fill: 'white',
+                    },
+                  },
+                  }}
                 width={800}
                 height={300}
                 grid={{ vertical: true, horizontal: true }}
