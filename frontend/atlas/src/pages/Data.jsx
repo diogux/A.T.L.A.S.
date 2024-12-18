@@ -168,6 +168,13 @@ function Data() {
                                                     color: colorPalette[0],
                                                 },
                                             ]}
+                                            slotProps={{
+                                                legend: {
+                                                  labelStyle: {
+                                                    fill: 'white',
+                                                  },
+                                                },
+                                                }}
                                             width={400}
                                             height={250}
                                             grid={{ vertical: true, horizontal: true }}
@@ -189,6 +196,13 @@ function Data() {
                                                     color: colorPalette[1],
                                                 },
                                             ]}
+                                            slotProps={{
+                                                legend: {
+                                                  labelStyle: {
+                                                    fill: 'white',
+                                                  },
+                                                },
+                                                }}
                                             width={400}
                                             height={250}
                                             grid={{ vertical: true, horizontal: true }}
@@ -212,6 +226,13 @@ function Data() {
                                                     color: colorPalette[2],
                                                 },
                                             ]}
+                                            slotProps={{
+                                                legend: {
+                                                  labelStyle: {
+                                                    fill: 'white',
+                                                  },
+                                                },
+                                                }}
                                             width={400}
                                             height={250}
                                             grid={{ vertical: true, horizontal: true }}
@@ -233,6 +254,13 @@ function Data() {
                                                     color: colorPalette[3],
                                                 },
                                             ]}
+                                            slotProps={{
+                                                legend: {
+                                                  labelStyle: {
+                                                    fill: 'white',
+                                                  },
+                                                },
+                                                }}
                                             width={400}
                                             height={250}
                                             grid={{ vertical: true, horizontal: true }}
