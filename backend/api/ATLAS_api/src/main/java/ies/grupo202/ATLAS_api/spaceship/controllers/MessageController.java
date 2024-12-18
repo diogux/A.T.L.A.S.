@@ -139,6 +139,7 @@ public class MessageController {
     public ResponseEntity<List<Message>> getMessagesBySenderContaining(@RequestParam String sender,
             @RequestParam String substring) {
         List<Message> messages = messageService.getMessagesBySenderName(sender);
+
         messages.removeIf(message -> !message.getMessage().contains(substring));
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
@@ -184,14 +185,15 @@ public class MessageController {
         return new ResponseEntity<>(messages, HttpStatus.OK);
     }
 
-    @Operation(summary = "Get N latesst messages containing a substring, in a messageLog", description = "Given a substring, return the N latest messages containing it")
+    @Operation(summary = "Get N latest messages containing a substring, in a messageLog", description = "Given a substring, return the N latest messages containing it")
     @ApiResponse(responseCode = "200", description = "Messages found")
     @ApiResponse(responseCode = "404", description = "Messages not found")
     @GetMapping("/{id}/messages/latest/search")
     public ResponseEntity<List<Message>> getLatestMessagesByMessageLogIdContaining(@PathVariable Long id,
             @RequestParam String substring, @RequestParam int n) {
         List<Message> messages = messageService.getMessagesByMessageLogId(id);
-        messages.removeIf(message -> !message.getMessage().contains(substring));
+        String lowerCaseSubstring = substring.toLowerCase();
+        messages.removeIf(message -> !message.getMessage().toLowerCase().contains(lowerCaseSubstring));
         if (messages.size() > n) {
             messages = messages.subList(messages.size() - n, messages.size());
         }
@@ -221,9 +223,10 @@ public class MessageController {
     public ResponseEntity<List<Message>> getLatestMessagesByMessageLogIdAndSenderContaining(@PathVariable Long id,
             @RequestParam String sender, @RequestParam String substring, @RequestParam int n) {
         List<Message> messages = messageService.getMessagesByMessageLogId(id);
+        String lowerCaseSubstring = substring.toLowerCase();
         messages.removeIf(
                 message -> message.getSender() == null || !message.getSender().getName().equals(sender)
-                        || !message.getMessage().contains(substring));
+                        || !message.getMessage().toLowerCase().contains(lowerCaseSubstring));
         if (messages.size() > n) {
             messages = messages.subList(messages.size() - n, messages.size());
         }
