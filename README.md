@@ -14,13 +14,14 @@ Advanced Tracking Legendary Automated Spaceship, also known as A.T.L.A.S., serve
 | DevOps Master     | Diogo Fernandes   |         114137        |  [Diogo](https://github.com/diogux)  |
 
 
-### Architecture Diagram 
-(insert image afterwards)
-
+### Deploy
+http://deti-ies-07.ua.pt/
 
 ### Bookmarks
 [Report](https://docs.google.com/document/d/16gGilBfZF1LuVboUdbeBa7DO-dOnClDUpKn6aKX49dU/edit)
+
 [Git convention](https://medium.com/linkapi-solutions/conventional-commits-pattern-3778d1a1e657)
 
-#### The prototype is available in /reports too
-[Prototype](https://www.figma.com/design/SZoxjXor3TGKgqgDhrpsaq/A.T.L.A.S.?node-id=0-1&t=5eD8bmTdwOAOSKce-1)
+#### Prototype 
+[Prototype](https://www.figma.com/proto/SZoxjXor3TGKgqgDhrpsaq/A.T.L.A.S.?node-id=15-299&p=f&t=SMAVb3SNRRzmuhzM-1&scaling=contain&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=15%3A299)
+(it's available in /reports too)
