@@ -60,7 +60,7 @@ function App() {
       console.log("WebSocket disconnected");
     };
   }, []); 
-
+  
   const handleExpandAlert = (alert) => {
     setExpandedAlert(alert);
   };
