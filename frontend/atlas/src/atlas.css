@@ -409,19 +409,26 @@ body, html {
 }
 
 .alerts-container {
-  /* flex:1; */
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* Ensure no wrapping occurs */
   gap: 16px;
   padding: 20px;
   color: white;
   align-items: center;
-  /* justify-content: center; */
   justify-content: flex-start;
   width: 100%;
   margin-top: 10px;
+  overflow-y: auto; /* Enable vertical scrolling */
+  max-height: 450px; /* Set a maximum height for scrollability */
+  scrollbar-width: none; /* Hide scrollbar for Firefox */
 }
+
+.alerts-container::-webkit-scrollbar {
+  width: 0; /* Make the scrollbar invisible */
+  display: none; /* Hide the scrollbar for WebKit browsers */
+}
+
 
 .alert-card {
   display: flex;

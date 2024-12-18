@@ -39,8 +39,8 @@ public class AstronautService {
     public void init() {
         createDefaultAstronauts();
     }
-    
-    public void createDefaultAstronauts(){
+
+    public void createDefaultAstronauts() {
         if (astronautRepository.count() == 0) {
             Astronaut astronaut = new Astronaut();
             astronaut.setName("Saylor Twift");
@@ -66,7 +66,7 @@ public class AstronautService {
             astronaut5.setName("João Cuco");
             astronaut5.setRole(Role.SCIENTIST);
             astronautRepository.save(astronaut5);
-        } 
+        }
     }
 
     public Astronaut getAstronautById(Long id) {
@@ -97,12 +97,12 @@ public class AstronautService {
                 vitalSigns.add(v);
             }
         }
-        return vitalSigns;    
+        return vitalSigns;
     }
 
     public VitalSigns createVitalSigns(Long id, VitalSigns vitalSigns) {
         Astronaut astronaut = astronautRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Astronaut not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Astronaut not found"));
 
         vitalSigns.setAstronaut(astronaut);
         return vitalSignsRepository.save(vitalSigns);
@@ -123,21 +123,17 @@ public class AstronautService {
         int MAX_RECORDS = 5000;
         int BATCH_SIZE = 500;
 
-        long totalRecords = vitalSignsRepository.count(); 
-        System.out.println("total vital signs = " + totalRecords); 
+        long totalRecords = vitalSignsRepository.count();
 
         if (totalRecords > MAX_RECORDS) {
-            Pageable pageable = PageRequest.of(0, BATCH_SIZE); 
+            Pageable pageable = PageRequest.of(0, BATCH_SIZE);
             List<Long> oldestIds = vitalSignsRepository.findOldestIdsToRemove(pageable);
 
             if (!oldestIds.isEmpty()) {
-                System.out.println("vai entrar no delete geral");
                 vitalSignsRepository.deleteAllByIdInBatch(oldestIds);
-                System.out.println("passou pelo delete geral");
             }
         }
     }
-
 
     public VitalSigns createVitalSignsByMessage(Long astronautId, List<Double> values, LocalDateTime timestamp) {
         Astronaut astronaut = getAstronautById(astronautId);
@@ -160,7 +156,6 @@ public class AstronautService {
         NORMAL_RANGES.put("oxygenLevel", Map.of("min", 92.0, "max", 100.0));
         NORMAL_RANGES.put("bodyTemperature", Map.of("min", 36.5, "max", 38.0));
 
-
         Map<String, ShipSystem> vitalsToSystemMap = new HashMap<>();
         vitalsToSystemMap.put("heartRate", ShipSystem.LIFE_SUPPORT);
         vitalsToSystemMap.put("bloodPressure", ShipSystem.LIFE_SUPPORT);
@@ -174,7 +169,8 @@ public class AstronautService {
             // Retrieve the value of the vital dynamically
             double value;
             try {
-                value = (double) vitalSigns.getClass().getMethod("get" + vital.substring(0, 1).toUpperCase() + vital.substring(1)).invoke(vitalSigns);
+                value = (double) vitalSigns.getClass()
+                        .getMethod("get" + vital.substring(0, 1).toUpperCase() + vital.substring(1)).invoke(vitalSigns);
             } catch (Exception e) {
                 throw new RuntimeException("Error reading vital value: " + vital, e);
             }
@@ -182,7 +178,7 @@ public class AstronautService {
             ShipSystem system = vitalsToSystemMap.get(vital);
 
             // Create alerts if the value is out of range
-            Alert a =  checkAndCreateAlert(system, vital, value, range, astronautId);
+            Alert a = checkAndCreateAlert(system, vital, value, range, astronautId);
             if (a != null) {
                 alerts.add(a);
             }
@@ -190,13 +186,15 @@ public class AstronautService {
         return alerts;
     };
 
-    private Alert checkAndCreateAlert(ShipSystem shipSystem, String vital, double value, Map<String, Double> range, Long astronautId) {
+    private Alert checkAndCreateAlert(ShipSystem shipSystem, String vital, double value, Map<String, Double> range,
+            Long astronautId) {
         double min = range.get("min");
         double max = range.get("max");
 
         String astronautName = astronautRepository.findById(astronautId).get().getName();
 
-        //check the priority by how far the value is from the normal range, using the percentage of the range
+        // check the priority by how far the value is from the normal range, using the
+        // percentage of the range
         double percentage = (value - min) / (max - min);
         Priority priority;
         if (percentage < 0.25) {
@@ -206,13 +204,15 @@ public class AstronautService {
         } else {
             priority = Priority.HIGH;
         }
-        
+
         // If the value is outside the range, create an alert
         Alert alert = null;
         if (value < min) {
-            alert = createAlert(priority, "TO BE FIXED", shipSystem, vital + " for " + astronautName + " is below the normal range, should be above " + min);
+            alert = createAlert(priority, "TO BE FIXED", shipSystem,
+                    vital + " for " + astronautName + " is below the normal range, should be above " + min);
         } else if (value > max) {
-            alert = createAlert(priority, "TO BE FIXED", shipSystem, vital + " for " + astronautName + " is above the normal range, should be below " + max);
+            alert = createAlert(priority, "TO BE FIXED", shipSystem,
+                    vital + " for " + astronautName + " is above the normal range, should be below " + max);
         }
         return alert;
 
@@ -228,8 +228,8 @@ public class AstronautService {
         alert.setCause(cause);
         alert.setTimestamp(LocalDateTime.now());
         alert.setResolved(false);
-        alertRepository.save(alert);  // Save the alert to the repository
+        alertRepository.save(alert); // Save the alert to the repository
         return alert;
     }
-    
+
 }

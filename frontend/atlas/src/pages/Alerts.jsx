@@ -34,31 +34,32 @@ function App() {
     const url = import.meta.env.VITE_API_URL; // Base API URL from environment variable
     const socket = new SockJS(`${url}/ws`);
     const stompClient = Stomp.over(socket);
-    console.log("oi");
 
     stompClient.connect({}, () => {
       stompClient.subscribe("/topic/alerts", (message) => {
         try {
           const newAlert = JSON.parse(message.body); // Parse the incoming alert message
-          console.log(newAlert); 
-
           if (newAlert) {
             localStorage.setItem('alert', JSON.stringify(newAlert));
             setAlert(newAlert);
             setAlerts((prevAlerts) => {
              const alerts = [newAlert, ...prevAlerts];
-             return alerts.slice(0,5);
-
+             console.log("Updated alerts:", alerts);
+             return alerts.slice(0,10);
             });
           }
         } catch (error) {
           console.error("Failed to process alerts:", error);
         }
       });
-    });
-  });
-  
-  // const recentAlerts = alerts.slice(-5); // Get the last 5 alerts
+    }
+    );
+    // Cleanup function to disconnect WebSocket on component unmount
+    return () => {
+      stompClient.disconnect();
+      console.log("WebSocket disconnected");
+    };
+  }, []); 
 
   const handleExpandAlert = (alert) => {
     setExpandedAlert(alert);
