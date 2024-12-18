@@ -271,6 +271,7 @@ public class SpaceshipService {
         alert.setCause(cause);
         alert.setTimestamp(LocalDateTime.now());
         alert.setResolved(false);
+        cleanupOldAlerts();
         alertRepository.save(alert);  // Save the alert to the repository
         return alert;
     }
@@ -335,5 +336,24 @@ public class SpaceshipService {
             }
         }
     }
+
+    @Transactional
+    public void cleanupOldAlerts() {
+        int MAX_RECORDS = 200;
+        int BATCH_SIZE = 50;
+
+        long totalRecords = alertRepository.count(); 
+
+        if (totalRecords > MAX_RECORDS) {
+            Pageable pageable = PageRequest.of(0, BATCH_SIZE); 
+            List<Long> oldestIds = alertRepository.findOldestIdsToRemove(pageable);
+
+            if (!oldestIds.isEmpty()) {
+                alertRepository.deleteAllByIdInBatch(oldestIds);
+            }
+        }
+    }
+
+
 
 }

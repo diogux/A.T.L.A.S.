@@ -12,6 +12,9 @@ import ies.grupo202.ATLAS_api.spaceship.repositories.SpaceshipRepository;
 import ies.grupo202.ATLAS_api.spaceship.repositories.AlertRepository;
 import lombok.AllArgsConstructor;
 import ies.grupo202.ATLAS_api.kafka.Entities.MessageMsg;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.stereotype.Service;
 
@@ -50,6 +53,7 @@ public class MessageService {
         message.setMessage(messageMsg.getMessage());
         message.setTimestamp(messageMsg.getTimestamp());
         System.out.println("Message created: " + message);
+        cleanupOldMessages();
         return messageRepository.save(message);
     }
 
@@ -114,5 +118,23 @@ public class MessageService {
         alertRepository.save(alert);
         return alert;
     }
+
+    @Transactional
+    public void cleanupOldMessages() {
+        int MAX_RECORDS = 300;
+        int BATCH_SIZE = 100;
+
+        long totalRecords = messageRepository.count(); 
+
+        if (totalRecords > MAX_RECORDS) {
+            Pageable pageable = PageRequest.of(0, BATCH_SIZE); 
+            List<Long> oldestIds = messageRepository.findOldestIdsToRemove(pageable);
+
+            if (!oldestIds.isEmpty()) {
+                messageRepository.deleteAllByIdInBatch(oldestIds);
+            }
+        }
+    }
+
 
 }
